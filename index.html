@@ -3,1404 +3,500 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DLR FlightPrep Pro – Trainingsplattform für angehende Verkehrspiloten</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono für Cockpit-Zahlen -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            navy: {
-              950: '#060b14',
-              900: '#0a1120',
-              800: '#0f172a',
-              700: '#162238',
-              600: '#1e2f4d',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <title>DLR FlightPrep PRO – Trainingsplattform</title>
   <style>
-    body {
-      background-color: #0a1120;
-      color: #e2e8f0;
-      font-family: 'Inter', sans-serif;
+    :root {
+      --bg-950: #050a14;
+      --bg-900: #0a1120;
+      --bg-800: #0f172a;
+      --bg-700: #162238;
+      --border: rgba(56, 189, 248, 0.16);
+      --border-strong: rgba(34, 211, 238, 0.45);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #22d3ee;
+      --cyan-dark: #0891b2;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --indigo: #818cf8;
+      --radius: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
-    .cockpit-card {
-      background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(10, 17, 32, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.14);
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
-    }
-    .cockpit-card:hover {
-      border-color: rgba(34, 211, 238, 0.35);
-    }
-    .nav-item.active {
-      background: linear-gradient(90deg, rgba(6, 182, 212, 0.22), rgba(6, 182, 212, 0.05));
-      border-left: 3px solid #22d3ee;
-      color: #22d3ee;
-    }
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #0a1120; }
-    ::-webkit-scrollbar-thumb { background: #1e2f4d; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #06b6d4; }
 
-    /* Dezente Animation */
-    .fade-in { animation: fadeIn 0.25s ease-out; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background-color: var(--bg-900);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
-    .pulse-ring {
-      animation: pulseRing 1.5s infinite;
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
     }
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.55); }
-      70% { box-shadow: 0 0 0 12px rgba(34, 211, 238, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); }
+
+    /* Sidebar */
+    .sidebar {
+      width: 268px;
+      background: var(--bg-950);
+      border-right: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .brand {
+      padding: 20px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-left { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: linear-gradient(135deg, #06b6d4, #1d4ed8);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 18px rgba(6, 182, 212, 0.25);
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 800; color: #fff; letter-spacing: 0.3px; }
+    .brand-title span { color: var(--cyan); }
+    .brand-sub { font-size: 10px; font-family: var(--font-mono); color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+
+    .nav-list { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 12px;
+      width: 100%; padding: 12px 14px;
+      border: none; border-left: 3px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: #cbd5e1; font-size: 14px; font-weight: 600;
+      cursor: pointer; text-align: left;
+      transition: background 0.18s, color 0.18s, border-color 0.18s;
+    }
+    .nav-btn:hover { background: rgba(30, 41, 59, 0.65); color: #fff; }
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.22), rgba(6, 182, 212, 0.04));
+      border-left-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 11px; color: var(--text-dim);
+    }
+    .status-pill {
+      background: var(--bg-900);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .status-dot {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--emerald); margin-right: 6px;
+    }
+
+    /* Main Area */
+    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      background: rgba(10, 17, 32, 0.92);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 16px 26px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .topbar h2 { font-size: 20px; font-weight: 800; color: #fff; }
+    .topbar p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .topbar-stats { display: flex; gap: 8px; font-family: var(--font-mono); font-size: 12px; }
+    .chip {
+      background: var(--bg-800);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 8px;
+      padding: 6px 12px;
+      color: #cbd5e1;
+    }
+    .chip strong { color: var(--cyan); }
+    .chip.green strong { color: var(--emerald); }
+
+    .content { padding: 24px; max-width: 1280px; width: 100%; margin: 0 auto; flex: 1; }
+    .footer-note {
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      background: var(--bg-950);
+      padding: 14px 20px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(10, 17, 32, 0.98));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.6);
+    }
+    .card:hover { border-color: rgba(34, 211, 238, 0.32); }
+
+    .grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .span-2 { grid-column: span 2; }
+
+    /* KPI */
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-muted); font-weight: 700; }
+    .kpi-val { font-size: 28px; font-weight: 800; font-family: var(--font-mono); margin-top: 6px; color: #fff; }
+    .kpi-sub { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; font-family: var(--font-mono); font-weight: 700;
+      padding: 3px 8px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .badge-dlr { background: rgba(34, 211, 238, 0.14); color: var(--cyan); border: 1px solid rgba(34, 211, 238, 0.35); }
+    .badge-ext { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border-radius: 10px; border: 1px solid transparent;
+      padding: 10px 16px; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: all 0.18s;
+      font-family: var(--font-sans);
+    }
+    .btn-primary { background: var(--cyan-dark); color: #fff; }
+    .btn-primary:hover { background: #06b6d4; }
+    .btn-outline { background: var(--bg-800); border-color: rgba(148, 163, 184, 0.3); color: #e2e8f0; }
+    .btn-outline:hover { border-color: var(--cyan); color: #fff; }
+    .btn-danger { background: rgba(190, 18, 60, 0.25); border-color: rgba(251, 113, 133, 0.45); color: #fecdd3; }
+    .btn-danger:hover { background: rgba(190, 18, 60, 0.45); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
+    .btn-block { width: 100%; }
+
+    .input, .select {
+      width: 100%;
+      background: var(--bg-950);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 10px;
+      color: #fff;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--cyan); }
+
+    /* Progress Bar */
+    .bar-track {
+      height: 8px; width: 100%; border-radius: 99px;
+      background: rgba(30, 41, 59, 0.9); overflow: hidden; margin-top: 8px;
+    }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+
+    /* Fullscreen Focus Overlay */
+    #focus-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg-950);
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    #focus-overlay.open { display: flex; }
+    .focus-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 24px;
+      background: var(--bg-900);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .focus-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .focus-stage {
+      width: 100%;
+      max-width: 820px;
+    }
+    .opt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+    .opt-btn {
+      background: var(--bg-800);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 15px 16px;
+      color: #f1f5f9;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--cyan); background: var(--bg-700); }
+    .opt-btn:disabled { opacity: 0.7; cursor: default; }
+
+    /* Audio Waveform (RMS) */
+    .waveform { display: flex; align-items: center; justify-content: center; gap: 6px; height: 56px; margin: 18px 0; }
+    .wave-bar {
+      width: 7px; border-radius: 4px; background: var(--cyan);
+      animation: wavePulse 1s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.6s; }
+    @keyframes wavePulse {
+      0%, 100% { height: 14px; opacity: 0.5; }
+      50% { height: 50px; opacity: 1; }
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 10000;
+      background: var(--bg-800); border: 1px solid var(--border-strong);
+      color: #fff; padding: 12px 16px; border-radius: 10px;
+      font-size: 13px; font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      display: none;
+    }
+
+    /* Mobile Toggle */
+    .mobile-toggle {
+      display: none;
+      background: var(--bg-800); border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 14px;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .span-2 { grid-column: span 1; }
+    }
+    @media (max-width: 780px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
+      .mobile-toggle { display: inline-flex; }
+      .nav-list { display: none; }
+      .nav-list.open { display: flex; }
+      .grid-2, .grid-3, .grid-4, .opt-grid { grid-template-columns: 1fr; }
+      .content { padding: 16px; }
+      .topbar { padding: 14px 16px; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+<body>
 
-  <!-- Toast / Message Box (ersetzt alert/confirm) -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-cyan-500/40 bg-navy-800/95 px-4 py-3 text-sm text-slate-100 shadow-2xl backdrop-blur">
-    <div id="toast-text" class="font-medium"></div>
-  </div>
+  <!-- Toast Benachrichtigung -->
+  <div id="toast"></div>
 
-  <!-- Bestätigungs-Modal -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-    <div class="cockpit-card w-full max-w-md rounded-2xl p-6">
-      <h3 id="confirm-title" class="text-lg font-bold text-white">Bestätigung</h3>
-      <p id="confirm-msg" class="mt-2 text-sm text-slate-300"></p>
-      <div class="mt-6 flex justify-end gap-3">
-        <button id="confirm-cancel" class="rounded-lg border border-slate-600 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800">Abbrechen</button>
-        <button id="confirm-ok" class="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white hover:bg-cyan-500">Bestätigen</button>
-      </div>
+  <!-- Vollbild-Fokusansicht für Training & Prüfung -->
+  <div id="focus-overlay">
+    <div class="focus-header">
+      <button id="focus-cancel-btn" class="btn btn-danger btn-sm">✕ Abbrechen</button>
+      <div id="focus-title" style="font-size:13px;font-weight:700;color:#e2e8f0;font-family:var(--font-mono);text-transform:uppercase;">AUFGABE</div>
+      <div id="focus-timer" class="chip" style="font-family:var(--font-mono);color:var(--cyan);font-weight:700;">0.0s</div>
+    </div>
+    <div class="focus-body">
+      <div id="focus-stage" class="focus-stage"></div>
     </div>
   </div>
 
-  <!-- Sidebar Navigation (Desktop) / Header (Mobile) -->
-  <aside class="w-full lg:w-72 lg:min-h-screen bg-navy-950 border-b lg:border-b-0 lg:border-r border-slate-800/80 flex flex-col shrink-0">
-    <!-- Branding -->
-    <div class="p-5 border-b border-slate-800/80 flex items-center justify-between lg:block">
-      <div class="flex items-center gap-3">
-        <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center shadow-lg shadow-cyan-900/30">
-          <!-- Flugzeug-Icon SVG -->
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-base font-extrabold tracking-wide text-white leading-tight">DLR FlightPrep <span class="text-cyan-400">PRO</span></h1>
-          <p class="text-[11px] font-mono text-slate-400 uppercase tracking-wider">EFA / LH-Group Sim</p>
-        </div>
-      </div>
-      <!-- Mobile Nav Toggle -->
-      <button id="mobile-menu-btn" class="lg:hidden rounded-lg border border-slate-700 p-2 text-slate-300 hover:bg-slate-800" aria-label="Menü öffnen">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-      </button>
-    </div>
-
-    <!-- Navigation Links -->
-    <nav id="main-nav" class="hidden lg:flex flex-col gap-1 p-3 flex-1">
-      <button data-page="dashboard" class="nav-item active flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
-        Dashboard
-      </button>
-      <button data-page="training" class="nav-item flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-        Trainingsbereiche
-      </button>
-      <button data-page="guides" class="nav-item flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-        Lernhilfen &amp; Strategien
-      </button>
-      <button data-page="exam" class="nav-item flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        Prüfungssimulation
-      </button>
-
-      <div class="mt-auto pt-6 border-t border-slate-800/80 space-y-2 px-1">
-        <div class="rounded-xl bg-navy-900 border border-slate-800 p-3">
-          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Aktueller Modus</div>
-          <div class="mt-1 flex items-center gap-2 text-xs text-cyan-300 font-mono">
-            <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            LOCAL STORAGE AKTIV
+  <!-- Hauptlayout -->
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-left">
+          <div class="brand-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">DLR FlightPrep <span>PRO</span></div>
+            <div class="brand-sub">EFA / LH-Group Sim</div>
           </div>
         </div>
-        <p class="text-[11px] text-slate-500 leading-relaxed px-1">
-          Hinweis: Dies ist eine eigenständige Trainingssimulation und steht in keinem offiziellen Zusammenhang mit DLR, Lufthansa Group oder EFA.
-        </p>
+        <button id="mobile-menu-btn" class="mobile-toggle" aria-label="Menü">☰ Menü</button>
       </div>
-    </nav>
-  </aside>
 
-  <!-- Hauptbereich -->
-  <main class="flex-1 flex flex-col min-w-0">
-    <!-- Top Status Bar -->
-    <header class="bg-navy-900/90 backdrop-blur border-b border-slate-800/80 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h2 id="page-title" class="text-xl font-bold text-white">Dashboard &amp; Leistungsübersicht</h2>
-        <p id="page-subtitle" class="text-xs text-slate-400">Dein persönlicher Trainingsfortschritt für das Auswahlverfahren</p>
-      </div>
-      <div class="flex items-center gap-2 text-xs font-mono">
-        <span class="rounded-lg bg-navy-800 border border-slate-700 px-3 py-1.5 text-slate-300">
-          Aufgaben: <strong id="top-total-tasks" class="text-cyan-400">0</strong>
-        </span>
-        <span class="rounded-lg bg-navy-800 border border-slate-700 px-3 py-1.5 text-slate-300">
-          Quote: <strong id="top-accuracy" class="text-emerald-400">0%</strong>
-        </span>
-      </div>
-    </header>
+      <nav id="main-nav" class="nav-list">
+        <button class="nav-btn active" data-page="dashboard">📊 Dashboard</button>
+        <button class="nav-btn" data-page="training">🎯 Trainingsbereiche</button>
+        <button class="nav-btn" data-page="guides">📘 Lernhilfen &amp; Strategien</button>
+        <button class="nav-btn" data-page="exam">⏱ Prüfungssimulation</button>
+      </nav>
 
-    <!-- Dynamischer Seiteninhalt -->
-    <div id="content-area" class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
-      <!-- Wird durch JS befüllt -->
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <div style="font-size:10px;text-transform:uppercase;color:#94a3b8;font-weight:700;">Speichermodus</div>
+          <div id="storage-status" style="margin-top:4px;font-family:var(--font-mono);color:var(--cyan);font-size:11px;">
+            <span class="status-dot"></span>LOKAL AKTIV
+          </div>
+        </div>
+        <p>Eigenständige Trainingssimulation ohne offizielle Verbindung zu DLR, Lufthansa Group oder EFA.</p>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 id="page-title">Dashboard &amp; Leistungsübersicht</h2>
+          <p id="page-subtitle">Dein persönlicher Trainingsfortschritt für das Auswahlverfahren</p>
+        </div>
+        <div class="topbar-stats">
+          <div class="chip">Aufgaben: <strong id="top-total">0</strong></div>
+          <div class="chip green">Quote: <strong id="top-acc">0%</strong></div>
+        </div>
+      </header>
+
+      <main id="content-area" class="content"></main>
+
+      <footer class="footer-note">
+        <strong>Transparenz-Hinweis:</strong> Alle Aufgaben und Zeitlimits sind eigenständig entwickelte Übungsformate. Die angezeigten Prozentwerte spiegeln deine persönliche Trefferquote wider (kein offizielles DLR-Perzentil).
+      </footer>
     </div>
-
-    <!-- Footer mit rechtlichem / methodischem Hinweis -->
-    <footer class="border-t border-slate-800/80 bg-navy-950/80 px-6 py-4 text-center text-xs text-slate-500">
-      <p>
-        <strong>Wichtiger Hinweis zur Transparenz:</strong> Alle Aufgaben, Zeitlimits und Simulationen auf dieser Plattform sind <em>eigenständig entwickelte Übungsformate</em> auf Basis öffentlich bekannter kognitiver und technischer Anforderungen. Sie enthalten keine Originalprüfungsaufgaben und bilden kein offizielles DLR-Perzentil ab.
-      </p>
-    </footer>
-  </main>
+  </div>
 
   <script>
     // =========================================================================
-    // 1. KONFIGURATION & KATEGORIEN
+    // 1. SANDBOX-SICHERER SPEICHER (localStorage mit automatischem In-Memory-Fallback)
+    // =========================================================================
+    const STORAGE_KEY = 'dlr_flightprep_pro_v2';
+    let memoryFallback = null;
+    let usingFallbackStorage = false;
+
+    function createEmptyData() {
+      return { history: [], exams: [] };
+    }
+
+    function safeLoadData() {
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.history) && Array.isArray(parsed.exams)) {
+              return parsed;
+            }
+          }
+          return createEmptyData();
+        }
+      } catch (e) {
+        usingFallbackStorage = true;
+      }
+      if (!memoryFallback) memoryFallback = createEmptyData();
+      return memoryFallback;
+    }
+
+    function safeSaveData(data) {
+      memoryFallback = data;
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+      } catch (e) {
+        usingFallbackStorage = true;
+      }
+    }
+
+    let appData = safeLoadData();
+
+    // =========================================================================
+    // 2. KATEGORIEN & KONFIGURATION
     // =========================================================================
     const CATEGORIES = [
-      {
-        id: 'math',
-        code: 'A',
-        name: 'Mathematik & Numerisches Denken',
-        short: 'Mathematik',
-        color: '#22d3ee',
-        desc: 'Kopfrechnen, Prozentrechnung, Dreisatz, Zahlenreihen, Überschlag, Geschwindigkeit/Zeit/Entfernung und Einheitenumrechnung.',
-        skill: 'Schnelles, fehlerfreies numerisches Arbeiten unter Zeitdruck ohne Taschenrechner.',
-        rules: 'Löse die gestellte Aufgabe korrekt. Alle Aufgaben sind dynamisch generiert und orientieren sich am typischen Prüfungsniveau.',
-        example: 'Ein Flugzeug fliegt 240 kt (Knoten) über Grund. Welche Strecke legt es in 15 Minuten zurück?',
-        exampleSol: '15 Min = 0,25 Std. -> 240 × 0,25 = 60 NM (Seemeilen).'
-      },
-      {
-        id: 'physics',
-        code: 'B',
-        name: 'Physik',
-        short: 'Physik',
-        color: '#38bdf8',
-        desc: 'Mechanik, Kräfte, Hebelgesetz, Druck, Arbeit/Leistung, Geschwindigkeit/Beschleunigung und Elektrizität/Stromkreise.',
-        skill: 'Anwendung grundlegender physikalischer Gesetze und Einheitenkontrolle.',
-        rules: 'Wähle die physikalisch korrekte Antwort oder berechne den gesuchten Wert unter Beachtung der Einheiten.',
-        example: 'Ein Stromkreis hat U = 12 V und R = 4 Ω. Wie groß ist die Stromstärke I?',
-        exampleSol: 'Ohmsches Gesetz: I = U / R = 12 / 4 = 3 A.'
-      },
-      {
-        id: 'tech',
-        code: 'C',
-        name: 'Technisches Verständnis',
-        short: 'Technik',
-        color: '#818cf8',
-        desc: 'Zahnräder & Drehrichtung, Übersetzungsverhältnisse, Flaschenzüge, Hebel sowie Luft- und Flüssigkeitsdruck.',
-        skill: 'Analytisches Erkennen von Ursache-Wirkungs-Prinzipien in mechanischen Systemen.',
-        rules: 'Analysiere die beschriebene Anordnung Schritt für Schritt und bestimme Drehrichtung, Kraft oder Übersetzung.',
-        example: '3 Zahnräder greifen direkt ineinander. Rad 1 dreht im Uhrzeigersinn. Wie dreht Rad 3?',
-        exampleSol: 'Rad 1 (Uhrzeiger) -> Rad 2 (gegen) -> Rad 3 (Uhrzeigersinn). Ungerade Anzahl = gleiche Richtung.'
-      },
-      {
-        id: 'spatial',
-        code: 'D',
-        name: 'Räumliches Vorstellungsvermögen',
-        short: 'Räumliches Denken',
-        color: '#a78bfa',
-        desc: 'Mentale Drehung, Himmelsrichtungen & Winkel, Perspektivwechsel sowie Kursänderungen.',
-        skill: 'Sichere Orientierung im 2D/3D-Raum und schnelle Berechnung von Steuerkursen.',
-        rules: 'Berechne den neuen Kurs oder die neue Richtung nach der angegebenen Drehung.',
-        example: 'Kurs 350°, Rechtskurve um 30°. Welcher neue Steuerkurs liegt an?',
-        exampleSol: '350° + 30° = 380° -> 380° - 360° = 020°.'
-      },
-      {
-        id: 'memory',
-        code: 'E',
-        name: 'Merkfähigkeit',
-        short: 'Merkfähigkeit',
-        color: '#34d399',
-        desc: 'Zahlenfolgen und Buchstaben-/Callsign-Kombinationen merken mit kurzer Anzeigezeit.',
-        skill: 'Leistungsfähigkeit des Kurzzeit- und Arbeitsgedächtnisses.',
-        rules: 'Präge dir die angezeigte Folge innerhalb der kurzen Anzeigezeit ein und gib sie anschließend exakt ein.',
-        example: 'Anzeige: LH-492-K -> Eingabe nach Ausblendung: LH-492-K',
-        exampleSol: 'Nutze Chunking: Teile die Folge in sinnvolle Blöcke (Airline, Nummer, Buchstabe).'
-      },
-      {
-        id: 'concentration',
-        code: 'F',
-        name: 'Konzentration & Aufmerksamkeit',
-        short: 'Konzentration',
-        color: '#fbbf24',
-        desc: 'Zeichenfolgen vergleichen, Abweichungen/Fehler finden und visuelle Suchaufgaben unter Zeitdruck.',
-        skill: 'Dauerhafte Genauigkeit und schnelle Informationsverarbeitung bei eintönigen Aufgaben.',
-        rules: 'Prüfe die beiden Zeichenfolgen genau oder zähle das gesuchte Zielzeichen.',
-        example: 'Vergleiche: "Q8B7X2" und "Q8B7Z2" -> Abweichung?',
-        exampleSol: 'Ja, an Position 5 steht X statt Z.'
-      },
-      {
-        id: 'english',
-        code: 'G',
-        name: 'Englisch',
-        short: 'Englisch',
-        color: '#f472b6',
-        desc: 'Aviation-naher Wortschatz, Grammatik, Synonyme/Antonyme, Satzergänzungen und Verständnis englischer Anweisungen.',
-        skill: 'Sicheres Englischverständnis als Verkehrssprache der internationalen Luftfahrt.',
-        rules: 'Wähle die grammatikalisch oder semantisch passendste Antwort.',
-        example: 'Synonym for "mandatory":',
-        exampleSol: '"compulsory" / "required" (verpflichtend).'
-      },
-      {
-        id: 'psychomotor',
-        code: 'H',
-        name: 'Psychomotorik & Koordination',
-        short: 'Psychomotorik',
-        color: '#2dd4bf',
-        desc: 'Interaktive Reaktions- und Zielklick-Übung mit Live-Messung in Millisekunden (ms).',
-        skill: 'Auge-Hand-Koordination und schnelle motorische Reaktionsfähigkeit.',
-        rules: 'Klicke sofort auf das leuchtende Ziel im Cockpit-Raster. Gemessen werden Reaktionszeit und Treffsicherheit.',
-        example: 'Sobald ein Cyan-Ziel erscheint, schnellstmöglich anklicken.',
-        exampleSol: 'Ruhige Mausführung und Blick in die Mitte des Rasters reduzieren Suchzeiten.'
-      },
-      {
-        id: 'multitask',
-        code: 'I',
-        name: 'Multitasking & Mehrfacharbeit',
-        short: 'Multitasking',
-        color: '#fb7185',
-        desc: 'Gleichzeitiges Lösen einer Kopfrechenaufgabe und Reagieren auf ein visuelles Warnsignal.',
-        skill: 'Aufmerksamkeitsverteilung und Priorisierung unter paralleler Belastung.',
-        rules: 'Löse die Rechenaufgabe und bestätige sofort den "MASTER WARN"-Button, sobald er orange aufblinkt!',
-        example: 'Rechnen: 18 + 27 = ? und gleichzeitig Warnbutton quittieren.',
-        exampleSol: 'Erst kurz scannen, Warnung quittieren (Priorität), dann Rechnung abschließen.'
-      }
+      { id: 'math', code: 'A', name: 'Mathematik & Kopfrechnen', short: 'Mathematik', color: '#22d3ee', tag: 'dlr', desc: 'Kopfrechnen, Prozentrechnung, Dreisatz, Zahlenreihen sowie Geschwindigkeit/Zeit/Entfernung (NM).' },
+      { id: 'physics', code: 'B', name: 'Physik', short: 'Physik', color: '#38bdf8', tag: 'dlr', desc: 'Mechanik, Kräfte, Hebelgesetz, Arbeit/Leistung, Luftdruck und Stromkreise (Ohmsches Gesetz).' },
+      { id: 'tech', code: 'C', name: 'Technisches Verständnis', short: 'Technik', color: '#818cf8', tag: 'dlr', desc: 'Zahnräder & Drehrichtung, Übersetzungsverhältnisse, Flaschenzüge und mechanische Zusammenhänge.' },
+      { id: 'ppt', code: 'D1', name: 'Würfelklappen (PPT)', short: 'PPT Würfel', color: '#a78bfa', tag: 'dlr', desc: 'Geometrisch korrekte Kreuz-Würfelnetze mental falten und den passenden 3D-Würfel identifizieren.' },
+      { id: 'wfg', code: 'D2', name: 'Wegfiguren / Kurvenzählen (WFG)', short: 'WFG Kurven', color: '#c084fc', tag: 'dlr', desc: 'Verschlungene orthogonale Pfadfiguren von START bis ZIEL verfolgen und Links-/Rechtskurven exakt zählen.' },
+      { id: 'rms', code: 'E', name: 'Akustische Merkfähigkeit (RMS)', short: 'RMS Audio', color: '#34d399', tag: 'dlr', desc: 'Vorgelesene Ziffernfolgen (Web Speech API, mit visuellem Fallback) merken und RÜCKWÄRTS eingeben.' },
+      { id: 'concentration', code: 'F', name: 'Konzentration & Aufmerksamkeit', short: 'Konzentration', color: '#fbbf24', tag: 'dlr', desc: 'Zeichenketten unter Zeitdruck vergleichen und Abweichungen blitzschnell erkennen.' },
+      { id: 'english', code: 'G', name: 'Englisch', short: 'Englisch', color: '#f472b6', tag: 'dlr', desc: 'Aviation-Wortschatz, Grammatik, Synonyme/Antonyme und Satzergänzungen.' },
+      { id: 'psychomotor', code: 'H', name: 'Psychomotorik & Reaktion', short: 'Psychomotorik', color: '#2dd4bf', tag: 'ext', desc: 'Interaktive Zielklick- und Reaktionsübung mit Live-Messung in Millisekunden (ms).' },
+      { id: 'multitask', code: 'I', name: 'Multitasking & Mehrfacharbeit', short: 'Multitasking', color: '#fb7185', tag: 'ext', desc: 'Gleichzeitiges Lösen von Kopfrechenaufgaben und Quittieren von MASTER WARN Signalen.' }
+    ];
+
+    const GUIDES = [
+      { catId: 'rms', title: 'RMS – Akustische Merkfähigkeit (Reverse Memory Span)', method: ['Rhythmus hören: Teile lange Folgen in 2er- oder 3er-Blöcke auf (Chunking).', 'Wiederhole die Folge innerlich direkt vorwärts, dann lies sie von hinten nach vorne ab.', 'Während des Anhörens die Augen schließen oder auf einen ruhigen Punkt fokussieren.'], mistakes: 'Die ersten Zahlen vergessen, weil man schon während der Wiedergabe versucht umzudrehen.', tip: 'Speichere die Ziffern erst als Bildkette oder akustisches Echo und drehe sie erst im Eingabefeld um.' },
+      { catId: 'ppt', title: 'PPT – Würfelklappen (Paper Folding / Cube)', method: ['Bestimme zuerst gegenüberliegende Paare: Im Kreuznetz liegen immer zwei Felder mit genau einem Feld Abstand gegenüber.', 'Gegenüberliegende Flächen dürfen niemals gleichzeitig auf einem 3D-Würfel sichtbar sein.', 'Prüfe danach die Nachbarschafts-Orientierung im Uhrzeigersinn um die gemeinsame Ecke.'], mistakes: 'Gespiegelte Anordnungen (Links/Rechts vertauscht) übersehen.', tip: 'Ausschlussprinzip nutzen: Zwei gegenüberliegende Flächen auf einer Antwort eliminieren den Würfel sofort.' },
+      { catId: 'wfg', title: 'WFG – Wegfiguren & Kurvenzählen', method: ['Folge der Linie konsequent in Fahrtrichtung – nicht von oben/unten aus betrachtet.', 'Bei einer Abwärtsbewegung ist "rechts" in deinem Blickfeld tatsächlich eine Linkskurve!', 'Zähle Links (L) und Rechts (R) getrennt mit den Fingern oder leise im Kopf mit.'], mistakes: 'Beim Wechsel von Aufwärts- auf Abwärtsbewegung Links und Rechts vertauschen.', tip: 'Im Kopf mitfahren: Stell dir vor, du sitzt als Pilot in einem kleinen Flugzeug auf der Linie.' },
+      { catId: 'math', title: 'Mathematik & Kopfrechnen unter Zeitdruck', method: ['Zahlen zerlegen: 24 × 15 = 24 × 10 + 24 × 5 = 360.', 'Flugzeit in Stundenbrüche umrechnen: 15 min = 1/4, 20 min = 1/3, 30 min = 1/2.', 'Prozentrechnung immer über 10 % oder 1 % aufbauen.'], mistakes: 'Minuten und Stunden verwechseln.', tip: 'Überschlage zuerst grob die Größenordnung, um falsche Antworten sofort auszuschließen.' },
+      { catId: 'physics', title: 'Physik & Formeldreiecke', method: ['Einheiten zuerst prüfen (m, kg, s, V, A, Ω, N).', 'Formeln sicher abrufen: F = m·a, I = U/R, W = F·s, F1·l1 = F2·l2.', 'Plausibilitätscheck am Ende durchführen.'], mistakes: 'Formel falsch umstellen oder kW/W verwechseln.', tip: 'Je größer der Widerstand R, desto kleiner die Stromstärke I.' },
+      { catId: 'tech', title: 'Technisches Verständnis & Mechanik', method: ['Zahnradreihen: Ungerade Anzahl = gleiche Drehrichtung wie Rad 1, gerade = entgegengesetzt.', 'Großes Zahnrad dreht langsamer als kleines.', 'Flaschenzug: Nur tragende Seile an der beweglichen Last zählen.'], mistakes: 'Das Zugseil nach unten fälschlich mitzählen.', tip: 'Pfeile gedanklich immer von der Antriebsseite zur Last durchverfolgen.' },
+      { catId: 'concentration', title: 'Konzentration & Fehlererkennung', method: ['Zeichenketten in 3er-Blöcken abgleichen (links, Mitte, rechts).', 'Besondere Vorsicht bei 0/O, 8/B, 5/S, 2/Z.'], mistakes: 'Zu schnell lesen und Fehler automatisch im Kopf korrigieren.', tip: 'Sobald eine Abweichung erkannt ist, sofort entscheiden.' },
+      { catId: 'english', title: 'Aviation-Englisch & Grammatik', method: ['Signalwörter erkennen (if, yesterday, mandatory, since).', 'Zeitform und Singular/Plural abgleichen.', 'Wortstämme für Synonyme/Antonyme nutzen (de- = gegen/vermindern).'], mistakes: 'False Friends wie "actually" (eigentlich) falsch übersetzen.', tip: 'Den gesamten Satz mit der gewählten Option innerlich Probe lesen.' },
+      { catId: 'psychomotor', title: 'Psychomotorik & Reaktion', method: ['Blick ruhig im Zentrum des Spielfelds halten.', 'Peripheres Sehen nutzen statt Ecken abzuscannen.'], mistakes: 'Verkrampfte Hand oder überhastete Fehlklicks.', tip: 'Kurze, regelmäßige Sessions steigern die Reaktionszeit nachhaltig.' },
+      { catId: 'multitask', title: 'Multitasking & Priorisierung', method: ['Cockpit-Prinzip: Kritische Signale (MASTER WARN) sofort quittieren.', 'Rechenschritt kurz "parken", Warnung klicken, sofort weiterrechnen.'], mistakes: 'Im Rechnen festbeißen und das Warnsignal übersehen.', tip: 'Ruhiger Fokuswechsel spart mehr Zeit als Hektik.' }
     ];
 
     const DIFFICULTIES = [
-      { id: 'hard', label: 'Anspruchsvoll', mult: 1 },
-      { id: 'very_hard', label: 'Sehr anspruchsvoll', mult: 1.4 },
-      { id: 'extreme', label: 'Extrem anspruchsvoll', mult: 1.8 }
+      { id: 'hard', label: 'Anspruchsvoll' },
+      { id: 'very_hard', label: 'Sehr anspruchsvoll' },
+      { id: 'extreme', label: 'Extrem anspruchsvoll' }
     ];
 
-    const STORAGE_KEY = 'dlr_flightprep_data_v1';
-
-    // Standard-Datenstruktur (mit Demo-Option oder leerem Start)
-    function createEmptyData() {
-      return {
-        isDemo: false,
-        history: [], // Einzelne gelöste Aufgaben: { id, date, category, difficulty, correct, timeMs, mode, userAnswer, expectedAnswer, explanation }
-        exams: []    // Abgeschlossene Prüfungen: { id, date, total, correct, avgTimeMs, difficulty, byCategory, errors }
-      };
-    }
-
-    function loadData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {
-        console.error('Fehler beim Laden aus LocalStorage:', e);
-      }
-      return createEmptyData();
-    }
-
-    function saveData(data) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      } catch (e) {
-        console.error('Fehler beim Speichern:', e);
-      }
-    }
-
-    let appData = loadData();
+    // =========================================================================
+    // 3. HILFSFUNKTIONEN
+    // =========================================================================
     let currentPage = 'dashboard';
-    let currentTrainingCat = null;
     let currentDifficulty = 'hard';
-
-    // Timer-Referenzen zum sauberen Bereinigen beim Seitenwechsel
     let activeTimers = [];
-    function clearAllTimers() {
+
+    function clearTimers() {
       activeTimers.forEach(t => { clearTimeout(t); clearInterval(t); });
       activeTimers = [];
+      try {
+        if (typeof window !== 'undefined' && window.speechSynthesis) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
     }
 
-    // =========================================================================
-    // 2. HELFER & UI-KOMPONENTEN
-    // =========================================================================
-    function showToast(msg, type = 'info') {
+    function showToast(msg) {
       const el = document.getElementById('toast');
-      const txt = document.getElementById('toast-text');
-      txt.textContent = msg;
-      el.className = 'fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border px-4 py-3 text-sm shadow-2xl backdrop-blur fade-in ' +
-        (type === 'success' ? 'border-emerald-500/50 bg-emerald-950/90 text-emerald-100' :
-         type === 'error' ? 'border-rose-500/50 bg-rose-950/90 text-rose-100' :
-         'border-cyan-500/40 bg-navy-800/95 text-slate-100');
-      el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 3200);
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2800);
     }
 
-    function showConfirm(title, message, onConfirm) {
-      const modal = document.getElementById('confirm-modal');
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-msg').textContent = message;
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-
-      const okBtn = document.getElementById('confirm-ok');
-      const cancelBtn = document.getElementById('confirm-cancel');
-      const cleanup = () => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        okBtn.onclick = null;
-        cancelBtn.onclick = null;
-      };
-      okBtn.onclick = () => { cleanup(); onConfirm(); };
-      cancelBtn.onclick = cleanup;
-    }
-
-    function randInt(min, max) {
-      return Math.floor(Math.random() * (max - min + 1)) + min;
-    }
-    function pick(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
-    }
+    function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
     function shuffle(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
+        [a[i], a[j]] = [a[j], a[i]];
       }
-      return copy;
+      return a;
     }
 
-    function updateTopBar() {
+    function updateHeaderStats() {
       const total = appData.history.length;
-      const correct = appData.history.filter(x => x.correct).length;
-      const acc = total > 0 ? Math.round((correct / total) * 100) : 0;
-      document.getElementById('top-total-tasks').textContent = total;
-      document.getElementById('top-accuracy').textContent = acc + '%';
-    }
-
-    // =========================================================================
-    // 3. DYNAMISCHE AUFGABENGENERATOREN (A bis G + H/I separat)
-    // =========================================================================
-    function generateTask(catId, difficulty = 'hard') {
-      const level = difficulty === 'extreme' ? 3 : difficulty === 'very_hard' ? 2 : 1;
-      const id = `${catId}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
-
-      if (catId === 'math') {
-        const sub = randInt(1, 5);
-        if (sub === 1) {
-          // Kopfrechnen / Multiplikation
-          const a = level === 1 ? randInt(12, 35) : level === 2 ? randInt(24, 65) : randInt(45, 98);
-          const b = level === 1 ? randInt(4, 12) : level === 2 ? randInt(7, 19) : randInt(12, 27);
-          const ans = a * b;
-          const opts = shuffle([ans, ans + randInt(1, 4) * 5, ans - randInt(1, 3) * 10, ans + b]);
-          return {
-            id, category: catId, difficulty, type: 'mc',
-            prompt: `Berechne im Kopf: ${a} × ${b} = ?`,
-            options: opts.map(String),
-            answer: String(ans),
-            explanation: `Zerlegung: ${a} × ${Math.floor(b/10)*10} + ${a} × ${b%10} = ${ans}.`
-          };
-        } else if (sub === 2) {
-          // Geschwindigkeit, Zeit, Entfernung (Aviation!)
-          const speed = level === 1 ? pick([120, 180, 240, 300]) : level === 2 ? pick([150, 210, 270, 360, 420]) : pick([190, 260, 330, 450, 480]);
-          const mins = level === 1 ? pick([15, 20, 30, 45]) : level === 2 ? pick([10, 12, 20, 40, 50]) : pick([6, 15, 24, 36, 48]);
-          const ans = Math.round((speed * mins) / 60);
-          const opts = shuffle([ans, ans + 10, Math.max(5, ans - 15), Math.round(ans * 1.25)]);
-          return {
-            id, category: catId, difficulty, type: 'mc',
-            prompt: `Ein Flugzeug fliegt mit ${speed} kt (NM/h). Welche Strecke legt es in ${mins} Minuten zurück?`,
-            options: [...new Set(opts.map(v => `${v} NM`))].slice(0, 4).length === 4
-              ? shuffle([`${ans} NM`, `${ans + 12} NM`, `${Math.max(4, ans - 10)} NM`, `${ans + 20} NM`])
-              : shuffle([`${ans} NM`, `${ans + 12} NM`, `${Math.max(4, ans - 10)} NM`, `${ans + 20} NM`]),
-            answer: `${ans} NM`,
-            explanation: `Distanz = Geschwindigkeit × (Minuten / 60) = ${speed} × (${mins}/60) = ${ans} NM.`
-          };
-        } else if (sub === 3) {
-          // Prozentrechnung
-          const base = level === 1 ? pick([200, 300, 400, 500]) : level === 2 ? pick([250, 450, 600, 800]) : pick([320, 560, 750, 960]);
-          const pct = level === 1 ? pick([10, 15, 20, 25]) : level === 2 ? pick([12, 18, 35, 45]) : pick([15, 22, 35, 65]);
-          const ans = Math.round((base * pct) / 100);
-          return {
-            id, category: catId, difficulty, type: 'mc',
-            prompt: `Wie viel sind ${pct} % von ${base}?`,
-            options: shuffle([String(ans), String(ans + 10), String(Math.max(1, ans - 10)), String(ans + Math.round(base * 0.05))]),
-            answer: String(ans),
-            explanation: `10 % von ${base} sind ${base/10}. Daraus ergibt sich ${pct} % = ${ans}.`
-          };
-        } else if (sub === 4) {
-          // Zahlenreihe
-          const start = randInt(2, 15);
-          const step1 = randInt(2, 6) + level;
-          const seq = [start];
-          for (let i = 1; i < 5; i++) {
-            seq.push(seq[i - 1] + step1 + (level >= 2 ? i : 0));
-          }
-          const next = seq[4] + step1 + (level >= 2 ? 5 : 0);
-          return {
-            id, category: catId, difficulty, type: 'mc',
-            prompt: `Setze die Zahlenreihe fort: ${seq.join(', ')}, ?`,
-            options: shuffle([String(next), String(next + 2), String(next - 3), String(next + step1)]),
-            answer: String(next),
-            explanation: level >= 2
-              ? `Die Differenzen steigen jeweils um +1 an. Nächste Differenz ist +${step1 + 5} -> ${next}.`
-              : `Konstante Differenz von +${step1} zwischen den Zahlen -> ${next}.`
-          };
-        } else {
-          // Einheitenumrechnung (ft / m oder kt / km/h)
-          const feet = pick([1000, 2000, 3000, 5000, 10000]);
-          const ans = Math.round(feet * 0.3048);
-          return {
-            id, category: catId, difficulty, type: 'mc',
-            prompt: `Rechne die Flughöhe um: ${feet.toLocaleString('de-DE')} ft entsprechen etwa wie vielen Metern? (1 ft ≈ 0,305 m)`,
-            options: shuffle([`${ans} m`, `${Math.round(ans * 1.3)} m`, `${Math.round(ans * 0.7)} m`, `${Math.round(feet * 0.5)} m`]),
-            answer: `${ans} m`,
-            explanation: `${feet} × 0,3048 ≈ ${ans} m (Faustformel: ft × 0,3).`
-          };
-        }
+      const ok = appData.history.filter(x => x.correct).length;
+      const acc = total ? Math.round((ok / total) * 100) : 0;
+      const elT = document.getElementById('top-total');
+      const elA = document.getElementById('top-acc');
+      const elS = document.getElementById('storage-status');
+      if (elT) elT.textContent = total;
+      if (elA) elA.textContent = acc + '%';
+      if (elS) {
+        elS.innerHTML = `<span class="status-dot" style="background:${usingFallbackStorage ? '#fbbf24' : '#34d399'}"></span>${usingFallbackStorage ? 'IN-MEMORY AKTIV' : 'LOKAL AKTIV'}`;
       }
-
-      if (catId === 'physics') {
-        const bank = [
-          () => {
-            const u = pick([12, 24, 36, 48]);
-            const r = pick([2, 3, 4, 6]);
-            const i = u / r;
-            return {
-              prompt: `In einem Stromkreis liegt eine Spannung von U = ${u} V an. Der Widerstand beträgt R = ${r} Ω. Wie groß ist die Stromstärke I?`,
-              options: shuffle([`${i} A`, `${i * 2} A`, `${u * r} A`, `${i + 2} A`]),
-              answer: `${i} A`,
-              explanation: `Ohmsches Gesetz: I = U / R = ${u} / ${r} = ${i} A.`
-            };
-          },
-          () => {
-            const f1 = pick([20, 30, 40, 50]);
-            const l1 = pick([2, 3, 4]);
-            const l2 = pick([1, 2, 5]);
-            const f2 = (f1 * l1) / l2;
-            if (!Number.isInteger(f2)) {
-              return {
-                prompt: `Ein Körper der Masse m = 5 kg wird mit a = 4 m/s² beschleunigt. Wie groß ist die wirkende Kraft F?`,
-                options: shuffle(['20 N', '9 N', '1,25 N', '40 N']),
-                answer: '20 N',
-                explanation: '2. Newtonsches Gesetz: F = m × a = 5 kg × 4 m/s² = 20 N.'
-              };
-            }
-            return {
-              prompt: `Hebelgesetz: Auf der linken Seite wirkt F1 = ${f1} N am Hebelarm l1 = ${l1} m. Welche Kraft F2 wird rechts am Hebelarm l2 = ${l2} m für Gleichgewicht benötigt?`,
-              options: shuffle([`${f2} N`, `${f1} N`, `${f2 + 10} N`, `${Math.max(5, f2 - 10)} N`]),
-              answer: `${f2} N`,
-              explanation: `F1 × l1 = F2 × l2 -> F2 = (${f1} × ${l1}) / ${l2} = ${f2} N.`
-            };
-          },
-          () => {
-            const f = pick([100, 200, 400, 500]);
-            const s = pick([2, 4, 5, 10]);
-            const w = f * s;
-            return {
-              prompt: `Welche mechanische Arbeit W wird verrichtet, wenn eine Kraft von ${f} N einen Körper über eine Strecke von ${s} m bewegt?`,
-              options: shuffle([`${w} J`, `${f / s} J`, `${w * 2} J`, `${f + s} J`]),
-              answer: `${w} J`,
-              explanation: `W = F × s = ${f} N × ${s} m = ${w} Nm (Joule).`
-            };
-          },
-          () => ({
-            prompt: `Warum sinkt der Luftdruck mit zunehmender Flughöhe?`,
-            options: shuffle([
-              'Weil die Gewichtskraft der darüberliegenden Luftsäule abnimmt',
-              'Weil die Temperatur in der Atmosphäre immer steigt',
-              'Weil der Sauerstoffgehalt prozentual stark abnimmt',
-              'Weil die Erdanziehungskraft in 10 km Höhe fast Null ist'
-            ]),
-            answer: 'Weil die Gewichtskraft der darüberliegenden Luftsäule abnimmt',
-            explanation: 'Luftdruck entsteht durch das Gewicht der über einem Punkt befindlichen Luftsäule. Mit steigender Höhe wird diese Säule kürzer und leichter.'
-          })
-        ];
-        const chosen = pick(bank)();
-        return { id, category: catId, difficulty, type: 'mc', ...chosen };
-      }
-
-      if (catId === 'tech') {
-        const sub = randInt(1, 3);
-        if (sub === 1) {
-          const gears = level === 1 ? randInt(3, 5) : randInt(4, 9);
-          const firstDir = pick(['im Uhrzeigersinn', 'gegen den Uhrzeigersinn']);
-          const same = gears % 2 === 1;
-          const ans = same ? firstDir : (firstDir === 'im Uhrzeigersinn' ? 'gegen den Uhrzeigersinn' : 'im Uhrzeigersinn');
-          return {
-            id, category: catId, difficulty, type: 'mc',
-            prompt: `${gears} Zahnräder sind in einer Reihe direkt ineinander verzahnt. Das 1. Rad dreht sich ${firstDir}. In welche Richtung dreht sich das ${gears}. Rad?`,
-            options: shuffle(['im Uhrzeigersinn', 'gegen den Uhrzeigersinn', 'Es blockiert', 'Steht still']),
-            answer: ans,
-            explanation: `Bei direkter Verzahnung wechselt die Drehrichtung bei jedem Rad. Ungerade Anzahl (${gears}) = gleiche Drehrichtung wie Rad 1.`
-          };
-        } else if (sub === 2) {
-          const z1 = pick([10, 12, 16, 20]);
-          const z2 = z1 * pick([2, 3, 4]);
-          const rpm1 = pick([600, 900, 1200]);
-          const rpm2 = Math.round((rpm1 * z1) / z2);
-          return {
-            id, category: catId, difficulty, type: 'mc',
-            prompt: `Zahnrad A (${z1} Zähne, ${rpm1} U/min) treibt Zahnrad B (${z2} Zähne) an. Mit welcher Drehzahl dreht sich Rad B?`,
-            options: shuffle([`${rpm2} U/min`, `${rpm1} U/min`, `${rpm2 * 2} U/min`, `${Math.round(rpm1 * (z2 / z1))} U/min`]),
-            answer: `${rpm2} U/min`,
-            explanation: `Übersetzungsverhältnis: n2 = n1 × (z1 / z2) = ${rpm1} × (${z1}/${z2}) = ${rpm2} U/min.`
-          };
-        } else {
-          const load = pick([100, 160, 200, 400]);
-          const ropes = pick([2, 4]);
-          const ans = load / ropes;
-          return {
-            id, category: catId, difficulty, type: 'mc',
-            prompt: `Ein Flaschenzug besitzt ${ropes} tragende Seile. Welche Zugkraft (ohne Reibung) wird benötigt, um eine Last von ${load} N zu halten?`,
-            options: shuffle([`${ans} N`, `${load} N`, `${ans / 2} N`, `${load * ropes} N`]),
-            answer: `${ans} N`,
-            explanation: `Die Gewichtskraft verteilt sich gleichmäßig auf alle tragenden Seile: ${load} N / ${ropes} = ${ans} N.`
-          };
-        }
-      }
-
-      if (catId === 'spatial') {
-        const startHdg = randInt(0, 35) * 10;
-        const turnDir = pick(['Rechtskurve', 'Linkskurve']);
-        const delta = level === 1 ? pick([30, 45, 90, 120]) : level === 2 ? pick([65, 115, 135, 150]) : pick([145, 175, 210, 245]);
-        let newHdg = turnDir === 'Rechtskurve' ? startHdg + delta : startHdg - delta;
-        newHdg = ((newHdg % 360) + 360) % 360;
-        const fmt = n => String(n === 0 ? 360 : n).padStart(3, '0') + '°';
-        return {
-          id, category: catId, difficulty, type: 'mc',
-          prompt: `Du fliegst Steuerkurs ${fmt(startHdg)} und leitest eine ${turnDir} um ${delta}° ein. Welcher neue Kurs liegt an?`,
-          options: shuffle([fmt(newHdg), fmt((newHdg + 20) % 360), fmt((newHdg + 340) % 360), fmt((newHdg + 180) % 360)]),
-          answer: fmt(newHdg),
-          explanation: `${fmt(startHdg)} ${turnDir === 'Rechtskurve' ? '+' : '−'} ${delta}° = ${newHdg}° (auf 360°-Kompasskreis normiert: ${fmt(newHdg)}).`
-        };
-      }
-
-      if (catId === 'memory') {
-        const len = level === 1 ? 5 : level === 2 ? 7 : 9;
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        let seq = '';
-        for (let i = 0; i < len; i++) seq += chars[randInt(0, chars.length - 1)];
-        return {
-          id, category: catId, difficulty, type: 'memory',
-          prompt: 'Präge dir die folgende Code-Folge genau ein!',
-          memoryText: seq,
-          showMs: level === 1 ? 3500 : level === 2 ? 3000 : 2500,
-          answer: seq,
-          explanation: `Die korrekte Folge lautete "${seq}". Nutze Chunking (z.B. in 2er- oder 3er-Blöcken merken).`
-        };
-      }
-
-      if (catId === 'concentration') {
-        const len = level === 1 ? 7 : level === 2 ? 9 : 11;
-        const pool = '0123456789ABCDEFHKLMNPQRSTVWXYZ';
-        let s1 = '';
-        for (let i = 0; i < len; i++) s1 += pool[randInt(0, pool.length - 1)];
-        const isDifferent = Math.random() < 0.55;
-        let s2 = s1;
-        let diffPos = -1;
-        if (isDifferent) {
-          diffPos = randInt(0, len - 1);
-          let replacement = pool[randInt(0, pool.length - 1)];
-          while (replacement === s1[diffPos]) replacement = pool[randInt(0, pool.length - 1)];
-          s2 = s1.slice(0, diffPos) + replacement + s1.slice(diffPos + 1);
-        }
-        return {
-          id, category: catId, difficulty, type: 'mc',
-          prompt: `Sind die beiden Zeichenfolgen exakt identisch?\nA: ${s1}\nB: ${s2}`,
-          options: ['Identisch', 'Abweichung vorhanden'],
-          answer: isDifferent ? 'Abweichung vorhanden' : 'Identisch',
-          explanation: isDifferent
-            ? `Es gibt eine Abweichung an Stelle ${diffPos + 1}: "${s1[diffPos]}" vs. "${s2[diffPos]}".`
-            : 'Beide Zeichenfolgen stimmen Zeichen für Zeichen überein.'
-        };
-      }
-
-      if (catId === 'english') {
-        const bank = [
-          {
-            prompt: 'Which word is the closest synonym for "mandatory"?',
-            options: shuffle(['compulsory', 'optional', 'temporary', 'flexible']),
-            answer: 'compulsory',
-            explanation: '"mandatory" und "compulsory" bedeuten beide "verpflichtend / vorgeschrieben".'
-          },
-          {
-            prompt: 'Complete the sentence: "The aircraft ____ cleared for takeoff by the tower."',
-            options: shuffle(['was', 'were', 'are', 'have']),
-            answer: 'was',
-            explanation: 'Singular Subjekt ("The aircraft") im Passiv der Vergangenheit -> "was cleared".'
-          },
-          {
-            prompt: 'What is the opposite (antonym) of "accelerate"?',
-            options: shuffle(['decelerate', 'climb', 'maintain', 'proceed']),
-            answer: 'decelerate',
-            explanation: '"accelerate" = beschleunigen, "decelerate" = abbremsen / verzögern.'
-          },
-          {
-            prompt: 'What does "visibility" mean in an aviation weather report (METAR)?',
-            options: shuffle(['Sichtweite', 'Windgeschwindigkeit', 'Wolkendecke', 'Luftdruck']),
-            answer: 'Sichtweite',
-            explanation: '"Visibility" bezeichnet die horizontale Sichtweite am Boden oder im Flug.'
-          },
-          {
-            prompt: 'Choose the correct form: "If the weather ____ worse, we will divert."',
-            options: shuffle(['gets', 'got', 'will get', 'getting']),
-            answer: 'gets',
-            explanation: 'If-Satz Typ 1: If + Simple Present ("gets"), Hauptsatz mit "will".'
-          }
-        ];
-        return { id, category: catId, difficulty, type: 'mc', ...pick(bank) };
-      }
-
-      return generateTask('math', difficulty);
-    }
-
-    // =========================================================================
-    // 4. LERNHILFEN & STRATEGIEN INHALTE
-    // =========================================================================
-    const GUIDES = [
-      {
-        catId: 'math',
-        title: 'Kopfrechnen & Aviation-Mathematik unter Zeitdruck',
-        desc: 'Wie du Prozent-, Geschwindigkeits- und Multiplikationsaufgaben ohne Taschenrechner blitzschnell löst.',
-        steps: [
-          'Zahlen zerlegen: 24 × 15 = 24 × 10 + 24 × 5 = 240 + 120 = 360.',
-          'Für NM/Minuten: Immer auf Stundenbrüche umrechnen (15 min = 1/4, 20 min = 1/3, 30 min = 1/2).',
-          'Bei Prozentrechnung erst 10 % oder 1 % bestimmen und hochrechnen.'
-        ],
-        example: '180 kt für 20 min = 180 × (1/3) = 60 NM.',
-        mistakes: 'Einheiten vergessen (Minuten vs. Stunden) oder sich bei hohen Zahlen festbeißen statt zu überschlagen.',
-        tips: 'Ausschlussverfahren nutzen: Oft reicht die letzte Ziffer oder die grobe Größenordnung, um 2–3 falsche Optionen zu streichen.'
-      },
-      {
-        catId: 'physics',
-        title: 'Physikalische Zusammenhänge & Einheitenkontrolle',
-        desc: 'Sichere Anwendung von Ohmschem Gesetz, Hebelgesetz, Newton und Druckformeln.',
-        steps: [
-          'Gegebene und gesuchte Größe mit Einheit herausschreiben.',
-          'Formel prüfen: F = m·a, I = U/R, W = F·s, F1·l1 = F2·l2.',
-          'Ergebnis auf Plausibilität testen (z. B. größerer Widerstand = kleinerer Strom).'
-        ],
-        example: 'U = 24 V, R = 6 Ω -> I = 24 / 6 = 4 A.',
-        mistakes: 'Formel falsch umstellen oder kW/W bzw. cm/m verwechseln.',
-        tips: 'Merke dir das Formeldreieck (U oben, R und I unten) für sofortigen Zugriff.'
-      },
-      {
-        catId: 'tech',
-        title: 'Mechanik, Zahnräder & Flaschenzüge systematisch lösen',
-        desc: 'Ursache-Wirkungs-Prinzipien in wenigen Sekunden durchschauen.',
-        steps: [
-          'Bei Zahnradreihen: Ungerade Anzahl = gleiche Drehrichtung wie Rad 1, gerade = entgegengesetzt.',
-          'Übersetzung: Großes Rad dreht langsamer als kleines Rad.',
-          'Flaschenzug: Zähle nur die Seile, die direkt an der beweglichen Last ziehen.'
-        ],
-        example: '5 Zahnräder in Reihe -> Rad 5 dreht genauso wie Rad 1.',
-        mistakes: 'Das Zugseil, an dem nach unten gezogen wird, fälschlich als tragendes Seil mitzählen.',
-        tips: 'Pfeile im Kopf einzeichnen und immer vom Antrieb zur Last arbeiten.'
-      },
-      {
-        catId: 'spatial',
-        title: 'Räumliches Denken & Steuerkurs-Berechnung',
-        desc: 'Sichere Orientierung im 360°-Kompasskreis und mentale Rotation.',
-        steps: [
-          'Rechtskurve = Kurs addieren (+), Linkskurve = Kurs subtrahieren (−).',
-          'Bei Überschreitung von 360° ziehst du 360 ab; unter 0° addierst du 360.',
-          'Große Kurven (z. B. 180°) direkt als Gegenkurs ablesen.'
-        ],
-        example: 'Kurs 020°, Linkskurve 50° -> 20 − 50 = −30 -> −30 + 360 = 330°.',
-        mistakes: 'Links und rechts bei der Kurvenrechnung verwechseln.',
-        tips: 'Stell dir das Zifferblatt einer Uhr vor: 12 = 360°, 3 = 090°, 6 = 180°, 9 = 270°.'
-      },
-      {
-        catId: 'memory',
-        title: 'Merkfähigkeit & Chunking-Technik',
-        desc: 'Wie du lange Zahlen- und Callsign-Folgen zuverlässig im Kurzzeitgedächtnis hältst.',
-        steps: [
-          'Chunking: Zerlege 8 Zeichen in 2er- oder 3er-Gruppen (z. B. AB7-9K2).',
-          'Rhythmus nutzen: Sprich dir die Blöcke innerlich laut vor.',
-          'Sofort nach Ausblendung eintippen, bevor du abgelenkt wirst.'
-        ],
-        example: 'L4K9P2 -> "L4 – K9 – P2" (3 einfache Einheiten statt 6).',
-        mistakes: 'Alle Zeichen einzeln als endlose Kette lesen.',
-        tips: 'Verbinde Buchstabenpaare blitzschnell mit vertrauten Abkürzungen.'
-      },
-      {
-        catId: 'concentration',
-        title: 'Konzentration & Fehlererkennung',
-        desc: 'Gleichmäßig schnell und fehlerfrei Zeichenketten abgleichen.',
-        steps: [
-          'Vergleiche in kleinen Blöcken (3 Zeichen links, Mitte, rechts).',
-          'Achte besonders auf ähnlich aussehende Zeichen: 0/O, 8/B, 5/S, 2/Z.',
-          'Sobald du eine Abweichung findest, sofort entscheiden.'
-        ],
-        example: 'Q8B7X2 vs. Q8B7Z2 -> erst Q8B, dann 7X2 vs. 7Z2 -> sofort erkannt!',
-        mistakes: 'Zu schnell drüberfliegen und ähnliche Zeichen "korrigiert" lesen.',
-        tips: 'Geschwindigkeit entsteht durch Struktur, nicht durch Hektik.'
-      },
-      {
-        catId: 'english',
-        title: 'Aviation-Englisch & Grammatik-Shortcuts',
-        desc: 'Typische Prüfungsfallen in Wortschatz und Satzbau sicher umgehen.',
-        steps: [
-          'Signalwörter in der Frage suchen (if, since, yesterday, mandatory).',
-          'Zeitform prüfen: Simple Present, Past Simple oder Passiv?',
-          'Synonyme/Antonyme über Wortstämme ableiten (de- = gegen/vermindern).'
-        ],
-        example: '"accelerate" vs. "decelerate" (Präfix "de-" kehrt die Bedeutung um).',
-        mistakes: 'Falsche Freunde (False Friends) wie "actually" (eigentlich, nicht aktuell).',
-        tips: 'Lies den fertigen Satz mit deiner gewählten Option im Kopf einmal flüssig durch.'
-      },
-      {
-        catId: 'psychomotor',
-        title: 'Psychomotorik & Reaktionsoptimierung',
-        desc: 'Schnelle Auge-Hand-Koordination bei Zielklick- und Tracking-Aufgaben.',
-        steps: [
-          'Blick auf das Zentrum des Feldes richten (peripheres Sehen nutzen).',
-          'Hand locker auf der Maus halten, nicht verkrampfen.',
-          'Präzision vor überhasteten Fehlklicks priorisieren.'
-        ],
-        example: 'Unter 450 ms pro Zielklick gilt in dieser Übung als sehr stark.',
-        mistakes: 'Mit den Augen die Ecken einzeln abscannen statt aus der Mitte zu reagieren.',
-        tips: 'Regelmäßige kurze Einheiten (3–5 Min.) wirken besser als langes Durchpowern.'
-      },
-      {
-        catId: 'multitask',
-        title: 'Multitasking & Priorisierung (Cockpit-Prinzip)',
-        desc: 'Umgang mit parallelen Informationskanälen ohne Blockade.',
-        steps: [
-          'Rechnen starten, aber Warnsignale (MASTER WARN) sofort als Priorität 1 abarbeiten.',
-          'Zwischenergebnis im Kopf "parken", Warnbutton klicken, sofort weiterrechnen.',
-          'Ruhig bleiben – Stress kostet mehr Zeit als die Aufgabe selbst.'
-        ],
-        example: 'Aviate, Navigate, Communicate: Erst das kritische Signal, dann die Nebenaufgabe.',
-        mistakes: 'Sich komplett in der Rechenaufgabe verlieren und das Signal übersehen.',
-        tips: 'Übe bewusst den schnellen Fokuswechsel zwischen Text und Warnlampe.'
-      }
-    ];
-
-    // =========================================================================
-    // 5. NAVIGATION & SEITEN-RENDERING
-    // =========================================================================
-    function navigateTo(page, param = null) {
-      clearAllTimers();
-      currentPage = page;
-      document.querySelectorAll('.nav-item').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.page === page);
-      });
-      // Mobile Menü nach Klick schließen
-      const nav = document.getElementById('main-nav');
-      if (window.innerWidth < 1024) nav.classList.add('hidden');
-
-      const titleEl = document.getElementById('page-title');
-      const subEl = document.getElementById('page-subtitle');
-
-      if (page === 'dashboard') {
-        titleEl.textContent = 'Dashboard & Leistungsübersicht';
-        subEl.textContent = 'Dein persönlicher Trainingsfortschritt für das Auswahlverfahren';
-        renderDashboard();
-      } else if (page === 'training') {
-        if (param) {
-          currentTrainingCat = param;
-          const cat = CATEGORIES.find(c => c.id === param);
-          titleEl.textContent = `${cat.code}. ${cat.name}`;
-          subEl.textContent = 'Einzeltraining mit Sofort-Feedback und Erklärung';
-          renderTrainingView(cat);
-        } else {
-          currentTrainingCat = null;
-          titleEl.textContent = 'Trainingsbereiche';
-          subEl.textContent = 'Wähle einen Bereich für gezieltes Training auf Prüfungsniveau';
-          renderTrainingHub();
-        }
-      } else if (page === 'guides') {
-        titleEl.textContent = 'Lernhilfen & Strategien';
-        subEl.textContent = 'Systematische Lösungsprinzipien für schnelles & sicheres Arbeiten';
-        renderGuides(param);
-      } else if (page === 'exam') {
-        titleEl.textContent = 'Prüfungssimulation (Trainingssimulation)';
-        subEl.textContent = 'Zufällige Aufgabenmischung unter Zeitdruck ohne Lernhilfen';
-        renderExamSetup();
-      }
-      updateTopBar();
-    }
-
-    // -------------------------------------------------------------------------
-    // SEITE 1: DASHBOARD
-    // -------------------------------------------------------------------------
-    function renderDashboard() {
-      const container = document.getElementById('content-area');
-      const hist = appData.history;
-      const total = hist.length;
-      const correct = hist.filter(h => h.correct).length;
-      const wrong = total - correct;
-      const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
-      const avgTime = total > 0 ? (hist.reduce((s, h) => s + (h.timeMs || 0), 0) / total / 1000).toFixed(1) : '0.0';
-      const totalTimeMin = total > 0 ? Math.round(hist.reduce((s, h) => s + (h.timeMs || 0), 0) / 60000) : 0;
-      const bestExam = appData.exams.length > 0 ? Math.max(...appData.exams.map(e => Math.round((e.correct / e.total) * 100))) : null;
-
-      // Kategorien-Statistik
-      const catStats = CATEGORIES.map(cat => {
-        const items = hist.filter(h => h.category === cat.id);
-        const c = items.filter(h => h.correct).length;
-        const acc = items.length > 0 ? Math.round((c / items.length) * 100) : null;
-        return { ...cat, total: items.length, correct: c, accuracy: acc };
-      });
-      const practiced = catStats.filter(c => c.total > 0);
-      const strongest = practiced.length ? practiced.reduce((a, b) => a.accuracy >= b.accuracy ? a : b) : null;
-      const weakest = practiced.length ? practiced.reduce((a, b) => a.accuracy <= b.accuracy ? a : b) : null;
-      const progressPct = Math.min(100, Math.round((practiced.length / CATEGORIES.length) * 100));
-
-      container.innerHTML = `
-        <div class="fade-in space-y-6">
-          <!-- Info Banner Perzentil-Hinweis -->
-          <div class="rounded-2xl border border-cyan-500/30 bg-cyan-950/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="text-xs sm:text-sm text-cyan-100 leading-relaxed">
-              <strong class="text-cyan-300">Transparenz-Hinweis:</strong> Die angezeigten Prozentwerte sind deine <strong>eigene Trefferquote</strong> – kein erfundenes DLR-Perzentil gegenüber anderen Bewerbern.
-            </div>
-            <div class="flex gap-2 shrink-0">
-              <button id="btn-export-json" class="rounded-lg bg-navy-800 border border-slate-600 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-cyan-400">JSON Export</button>
-              <label class="cursor-pointer rounded-lg bg-navy-800 border border-slate-600 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-cyan-400">
-                JSON Import
-                <input id="input-import-json" type="file" accept=".json" class="hidden" />
-              </label>
-              <button id="btn-reset-data" class="rounded-lg bg-rose-950/70 border border-rose-500/40 px-3 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-900">Reset</button>
-            </div>
-          </div>
-
-          <!-- KPI Karten -->
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div class="cockpit-card rounded-2xl p-5">
-              <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Gesamtfortschritt</div>
-              <div class="mt-2 text-3xl font-extrabold font-mono text-cyan-400">${progressPct}%</div>
-              <div class="mt-1 text-xs text-slate-500">${practiced.length} / ${CATEGORIES.length} Bereiche geübt</div>
-            </div>
-            <div class="cockpit-card rounded-2xl p-5">
-              <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Trefferquote</div>
-              <div class="mt-2 text-3xl font-extrabold font-mono text-emerald-400">${accuracy}%</div>
-              <div class="mt-1 text-xs text-slate-500">${correct} richtig / ${wrong} falsch</div>
-            </div>
-            <div class="cockpit-card rounded-2xl p-5">
-              <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Bearbeitungszeit (Ø)</div>
-              <div class="mt-2 text-3xl font-extrabold font-mono text-white">${avgTime}s</div>
-              <div class="mt-1 text-xs text-slate-500">Gesamt: ${totalTimeMin} Min. Training</div>
-            </div>
-            <div class="cockpit-card rounded-2xl p-5">
-              <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Beste Prüfung</div>
-              <div class="mt-2 text-3xl font-extrabold font-mono text-amber-400">${bestExam !== null ? bestExam + '%' : '—'}</div>
-              <div class="mt-1 text-xs text-slate-500">${appData.exams.length} Prüfung(en) absolviert</div>
-            </div>
-          </div>
-
-          <!-- Diagramm & Empfehlung -->
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="cockpit-card rounded-2xl p-5 lg:col-span-2 flex flex-col">
-              <div class="flex items-center justify-between mb-4">
-                <div>
-                  <h3 class="text-base font-bold text-white">Leistungsentwicklung</h3>
-                  <p class="text-xs text-slate-400">Trefferquote der letzten Trainingseinheiten</p>
-                </div>
-                <span class="text-xs font-mono text-cyan-400">${total} Datenpunkte</span>
-              </div>
-              <div class="relative h-56 w-full flex items-center justify-center bg-navy-950/60 rounded-xl border border-slate-800/80 p-3">
-                <canvas id="perf-chart" class="w-full h-full"></canvas>
-              </div>
-            </div>
-
-            <div class="cockpit-card rounded-2xl p-5 flex flex-col justify-between gap-4">
-              <div>
-                <h3 class="text-base font-bold text-white mb-3">Analyse &amp; Empfehlung</h3>
-                <div class="space-y-3 text-sm">
-                  <div class="rounded-xl bg-emerald-950/30 border border-emerald-500/20 p-3">
-                    <div class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">Stärkster Bereich</div>
-                    <div class="mt-1 font-semibold text-white">${strongest ? `${strongest.short} (${strongest.accuracy}%)` : 'Noch keine Daten'}</div>
-                  </div>
-                  <div class="rounded-xl bg-rose-950/30 border border-rose-500/20 p-3">
-                    <div class="text-[11px] uppercase tracking-wider text-rose-400 font-semibold">Schwächster Bereich</div>
-                    <div class="mt-1 font-semibold text-white">${weakest ? `${weakest.short} (${weakest.accuracy}%)` : 'Noch keine Daten'}</div>
-                  </div>
-                </div>
-              </div>
-              <div class="rounded-xl bg-navy-800 border border-cyan-500/30 p-3">
-                <div class="text-xs text-cyan-300 font-semibold">Nächster Schritt</div>
-                <p class="mt-1 text-xs text-slate-300">
-                  ${weakest
-                    ? `Trainiere als Nächstes <strong>${weakest.short}</strong>, um deine Quote anzuheben.`
-                    : 'Starte dein erstes Modul im Bereich Trainingsbereiche oder teste dich in der Prüfungssimulation.'}
-                </p>
-                <button onclick="navigateTo('training', '${weakest ? weakest.id : 'math'}')" class="mt-3 w-full rounded-lg bg-cyan-600 hover:bg-cyan-500 py-2 text-xs font-bold text-white transition">
-                  Jetzt trainieren →
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Einzelbewertung aller Bereiche -->
-          <div class="cockpit-card rounded-2xl p-6">
-            <h3 class="text-base font-bold text-white mb-4">Leistung nach Testbereich</h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              ${catStats.map(c => `
-                <div class="rounded-xl bg-navy-900/80 border border-slate-800 p-4 hover:border-cyan-500/40 transition cursor-pointer" onclick="navigateTo('training', '${c.id}')">
-                  <div class="flex items-center justify-between text-sm">
-                    <span class="font-semibold text-slate-200">${c.code}. ${c.short}</span>
-                    <span class="font-mono font-bold ${c.accuracy === null ? 'text-slate-500' : c.accuracy >= 75 ? 'text-emerald-400' : c.accuracy >= 50 ? 'text-amber-400' : 'text-rose-400'}">
-                      ${c.accuracy !== null ? c.accuracy + '%' : '—'}
-                    </span>
-                  </div>
-                  <div class="mt-2.5 h-2 w-full rounded-full bg-slate-800 overflow-hidden">
-                    <div class="h-full rounded-full transition-all duration-500" style="width: ${c.accuracy || 0}%; background-color: ${c.color};"></div>
-                  </div>
-                  <div class="mt-2 flex justify-between text-[11px] text-slate-500 font-mono">
-                    <span>${c.total} Aufgaben</span>
-                    <span>${c.correct} richtig</span>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-
-      // Canvas Chart zeichnen
-      drawPerfChart(hist);
-
-      // Export / Import / Reset Events
-      document.getElementById('btn-export-json').onclick = () => {
-        const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `dlr-flightprep-backup-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('Trainingsdaten als JSON exportiert.', 'success');
-      };
-
-      document.getElementById('input-import-json').onchange = (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(reader.result);
-            if (!Array.isArray(parsed.history)) throw new Error('Ungültiges Format');
-            appData = parsed;
-            saveData(appData);
-            showToast('Daten erfolgreich importiert!', 'success');
-            navigateTo('dashboard');
-          } catch (err) {
-            showToast('Fehler beim Import: Ungültige JSON-Datei.', 'error');
-          }
-        };
-        reader.readAsText(file);
-      };
-
-      document.getElementById('btn-reset-data').onclick = () => {
-        showConfirm('Daten zurücksetzen', 'Möchtest du wirklich alle gespeicherten Trainingsergebnisse und Prüfungen dauerhaft löschen?', () => {
-          appData = createEmptyData();
-          saveData(appData);
-          showToast('Alle Daten wurden zurückgesetzt.', 'info');
-          navigateTo('dashboard');
-        });
-      };
-    }
-
-    function drawPerfChart(hist) {
-      const canvas = document.getElementById('perf-chart');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const rect = canvas.parentElement.getBoundingClientRect();
-      canvas.width = Math.max(300, rect.width - 24);
-      canvas.height = Math.max(160, rect.height - 24);
-
-      const w = canvas.width, h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      // Gitterlinien
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
-      ctx.lineWidth = 1;
-      for (let i = 0; i <= 4; i++) {
-        const y = 18 + (i * (h - 38)) / 4;
-        ctx.beginPath(); ctx.moveTo(36, y); ctx.lineTo(w - 14, y); ctx.stroke();
-        ctx.fillStyle = '#64748b';
-        ctx.font = '10px JetBrains Mono';
-        ctx.fillText(`${100 - i * 25}%`, 2, y + 3);
-      }
-
-      if (hist.length === 0) {
-        ctx.fillStyle = '#64748b';
-        ctx.font = '13px Inter';
-        ctx.textAlign = 'center';
-        ctx.fillText('Noch keine Trainingsdaten vorhanden – absolviere erste Aufgaben!', w / 2, h / 2);
-        return;
-      }
-
-      // Gleitende Trefferquote in Blöcken (max. 12 Punkte)
-      const slice = hist.slice(-60);
-      const chunkSize = Math.max(1, Math.ceil(slice.length / 10));
-      const points = [];
-      for (let i = 0; i < slice.length; i += chunkSize) {
-        const ch = slice.slice(i, i + chunkSize);
-        const acc = Math.round((ch.filter(x => x.correct).length / ch.length) * 100);
-        points.push(acc);
-      }
-      if (points.length === 1) points.push(points[0]);
-
-      const stepX = (w - 56) / (points.length - 1);
-      ctx.beginPath();
-      points.forEach((p, idx) => {
-        const x = 38 + idx * stepX;
-        const y = 18 + ((100 - p) / 100) * (h - 38);
-        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.strokeStyle = '#22d3ee';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-
-      // Punkte
-      points.forEach((p, idx) => {
-        const x = 38 + idx * stepX;
-        const y = 18 + ((100 - p) / 100) * (h - 38);
-        ctx.beginPath();
-        ctx.arc(x, y, 4, 0, Math.PI * 2);
-        ctx.fillStyle = '#06b6d4';
-        ctx.fill();
-        ctx.strokeStyle = '#0a1120';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      });
-    }
-
-    // -------------------------------------------------------------------------
-    // SEITE 2: TRAININGSBEREICHE HUB
-    // -------------------------------------------------------------------------
-    function renderTrainingHub() {
-      const container = document.getElementById('content-area');
-      container.innerHTML = `
-        <div class="fade-in grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          ${CATEGORIES.map(cat => {
-            const items = appData.history.filter(h => h.category === cat.id);
-            const acc = items.length ? Math.round((items.filter(x => x.correct).length / items.length) * 100) : null;
-            return `
-              <div class="cockpit-card rounded-2xl p-6 flex flex-col justify-between gap-4">
-                <div>
-                  <div class="flex items-center justify-between">
-                    <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg font-mono font-bold text-sm text-navy-950" style="background:${cat.color}">${cat.code}</span>
-                    <span class="text-xs font-mono text-slate-400">${acc !== null ? `Quote: ${acc}%` : 'Neu'}</span>
-                  </div>
-                  <h3 class="mt-4 text-lg font-bold text-white">${cat.name}</h3>
-                  <p class="mt-2 text-xs text-slate-400 leading-relaxed">${cat.desc}</p>
-                </div>
-                <div class="flex gap-2 pt-2">
-                  <button onclick="navigateTo('training', '${cat.id}')" class="flex-1 rounded-xl bg-cyan-600 hover:bg-cyan-500 py-2.5 text-xs font-bold text-white transition">Training starten</button>
-                  <button onclick="navigateTo('guides', '${cat.id}')" class="rounded-xl border border-slate-700 hover:border-cyan-400 px-3 py-2.5 text-xs font-semibold text-slate-300 transition">Lernhilfe</button>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    }
-
-    // -------------------------------------------------------------------------
-    // SEITE 2b: EINZELNE TRAININGSANSICHT
-    // -------------------------------------------------------------------------
-    function renderTrainingView(cat) {
-      const container = document.getElementById('content-area');
-      const items = appData.history.filter(h => h.category === cat.id);
-      const correct = items.filter(x => x.correct).length;
-      const acc = items.length ? Math.round((correct / items.length) * 100) : 0;
-
-      container.innerHTML = `
-        <div class="fade-in space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <button onclick="navigateTo('training')" class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-800">← Alle Bereiche</button>
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-slate-400">Schwierigkeit:</span>
-              <select id="train-difficulty" class="rounded-lg bg-navy-800 border border-slate-600 px-3 py-1.5 text-xs text-white focus:border-cyan-400 outline-none">
-                ${DIFFICULTIES.map(d => `<option value="${d.id}" ${d.id === currentDifficulty ? 'selected' : ''}>${d.label}</option>`).join('')}
-              </select>
-              <button onclick="navigateTo('guides', '${cat.id}')" class="rounded-lg border border-cyan-500/40 bg-cyan-950/40 px-3 py-1.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-900/50">Lernhilfe öffnen</button>
-            </div>
-          </div>
-
-          <!-- Info Card -->
-          <div class="cockpit-card rounded-2xl p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2 space-y-2 text-sm">
-              <h3 class="text-lg font-bold text-white">${cat.name}</h3>
-              <p class="text-slate-300"><strong class="text-cyan-400">Getestete Fähigkeit:</strong> ${cat.skill}</p>
-              <p class="text-slate-400"><strong class="text-slate-200">Regeln:</strong> ${cat.rules}</p>
-              <div class="mt-3 rounded-xl bg-navy-950/70 border border-slate-800 p-3 text-xs">
-                <span class="text-cyan-400 font-semibold">Beispiel:</span> ${cat.example}<br/>
-                <span class="text-emerald-400 font-semibold">Lösungsweg:</span> ${cat.exampleSol}
-              </div>
-            </div>
-            <div class="rounded-xl bg-navy-900 border border-slate-800 p-4 flex flex-col justify-center gap-2 text-center">
-              <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Deine Statistik</div>
-              <div class="text-4xl font-extrabold font-mono text-cyan-400">${items.length ? acc + '%' : '—'}</div>
-              <div class="text-xs text-slate-400 font-mono">${correct} von ${items.length} richtig</div>
-              <button id="btn-start-session" class="mt-3 w-full rounded-xl bg-cyan-600 hover:bg-cyan-500 py-2.5 text-sm font-bold text-white transition">
-                Übung starten
-              </button>
-            </div>
-          </div>
-
-          <!-- Aktiver Übungsbereich -->
-          <div id="training-arena" class="cockpit-card rounded-2xl p-6 hidden"></div>
-        </div>
-      `;
-
-      document.getElementById('train-difficulty').onchange = (e) => {
-        currentDifficulty = e.target.value;
-      };
-      document.getElementById('btn-start-session').onclick = () => {
-        const arena = document.getElementById('training-arena');
-        arena.classList.remove('hidden');
-        if (cat.id === 'psychomotor') runPsychomotorArena(arena);
-        else if (cat.id === 'multitask') runMultitaskArena(arena);
-        else runStandardQuestion(arena, cat);
-      };
-    }
-
-    function runStandardQuestion(arena, cat) {
-      clearAllTimers();
-      const task = generateTask(cat.id, currentDifficulty);
-      const startTime = Date.now();
-
-      if (task.type === 'memory') {
-        arena.innerHTML = `
-          <div class="text-center space-y-5 py-6">
-            <div class="text-xs font-mono text-cyan-400 uppercase tracking-widest">Merkphase – Präge dir den Code ein</div>
-            <div class="inline-block rounded-2xl bg-navy-950 border-2 border-cyan-500 px-10 py-6 text-4xl font-mono font-bold tracking-[0.25em] text-white">${task.memoryText}</div>
-            <p class="text-xs text-slate-400">Wird in wenigen Sekunden ausgeblendet...</p>
-          </div>
-        `;
-        const t = setTimeout(() => {
-          arena.innerHTML = `
-            <div class="max-w-md mx-auto space-y-4 py-4">
-              <h4 class="text-base font-bold text-white text-center">Gib die gemerkte Zeichenfolge ein:</h4>
-              <input id="mem-input" type="text" autocomplete="off" placeholder="z.B. A7K9P" class="w-full rounded-xl bg-navy-950 border border-slate-600 px-4 py-3 text-center text-xl font-mono tracking-widest uppercase text-white focus:border-cyan-400 outline-none" />
-              <button id="mem-submit" class="w-full rounded-xl bg-cyan-600 hover:bg-cyan-500 py-3 font-bold text-white">Antwort prüfen</button>
-              <div id="feedback-box"></div>
-            </div>
-          `;
-          const inp = document.getElementById('mem-input');
-          inp.focus();
-          const submit = () => {
-            const val = inp.value.trim().toUpperCase();
-            const isOk = val === task.answer;
-            const timeMs = Date.now() - startTime;
-            recordAnswer(cat.id, currentDifficulty, isOk, timeMs, 'training', val, task.answer, task.explanation);
-            showInlineFeedback(arena, cat, isOk, val || '(leer)', task.answer, task.explanation, timeMs);
-          };
-          document.getElementById('mem-submit').onclick = submit;
-          inp.onkeydown = e => { if (e.key === 'Enter') submit(); };
-        }, task.showMs);
-        activeTimers.push(t);
-        return;
-      }
-
-      // Multiple-Choice Aufgabe
-      arena.innerHTML = `
-        <div class="space-y-5">
-          <div class="flex items-center justify-between text-xs font-mono text-slate-400">
-            <span>SCHWIERIGKEIT: ${DIFFICULTIES.find(d => d.id === currentDifficulty).label.toUpperCase()}</span>
-            <span id="live-timer">0.0s</span>
-          </div>
-          <div class="rounded-xl bg-navy-950 border border-slate-800 p-6 text-lg font-semibold text-white whitespace-pre-line leading-relaxed">
-            ${task.prompt}
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="options-grid">
-            ${task.options.map(opt => `
-              <button data-opt="${opt.replace(/"/g, '&quot;')}" class="opt-btn rounded-xl border border-slate-700 bg-navy-900 hover:border-cyan-400 hover:bg-navy-800 p-4 text-left text-sm font-semibold text-slate-100 transition">
-                ${opt}
-              </button>
-            `).join('')}
-          </div>
-          <div id="feedback-box"></div>
-        </div>
-      `;
-
-      const timerInt = setInterval(() => {
-        const el = document.getElementById('live-timer');
-        if (el) el.textContent = ((Date.now() - startTime) / 1000).toFixed(1) + 's';
-      }, 100);
-      activeTimers.push(timerInt);
-
-      document.querySelectorAll('.opt-btn').forEach(btn => {
-        btn.onclick = () => {
-          clearInterval(timerInt);
-          const chosen = btn.dataset.opt;
-          const isOk = chosen === task.answer;
-          const timeMs = Date.now() - startTime;
-          document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
-          recordAnswer(cat.id, currentDifficulty, isOk, timeMs, 'training', chosen, task.answer, task.explanation);
-          showInlineFeedback(arena, cat, isOk, chosen, task.answer, task.explanation, timeMs);
-        };
-      });
-    }
-
-    function showInlineFeedback(arena, cat, isOk, userAns, correctAns, explanation, timeMs) {
-      const box = document.getElementById('feedback-box');
-      if (!box) return;
-      box.innerHTML = `
-        <div class="mt-4 rounded-xl border p-4 fade-in ${isOk ? 'border-emerald-500/40 bg-emerald-950/30' : 'border-rose-500/40 bg-rose-950/30'}">
-          <div class="flex items-center justify-between">
-            <span class="font-bold ${isOk ? 'text-emerald-400' : 'text-rose-400'}">${isOk ? '✓ Richtig!' : '✕ Leider falsch'}</span>
-            <span class="text-xs font-mono text-slate-400">Zeit: ${(timeMs / 1000).toFixed(1)}s</span>
-          </div>
-          <p class="mt-2 text-sm text-slate-200">Deine Antwort: <strong>${userAns}</strong> · Richtige Lösung: <strong class="text-emerald-300">${correctAns}</strong></p>
-          <p class="mt-1 text-xs text-slate-300">${explanation}</p>
-          <button id="btn-next-q" class="mt-4 rounded-lg bg-cyan-600 hover:bg-cyan-500 px-5 py-2 text-xs font-bold text-white transition">Nächste Aufgabe →</button>
-        </div>
-      `;
-      document.getElementById('btn-next-q').onclick = () => runStandardQuestion(arena, cat);
-    }
-
-    // Psychomotorik Live-Übung
-    function runPsychomotorArena(arena) {
-      clearAllTimers();
-      let round = 0;
-      const maxRounds = 5;
-      let times = [];
-      let targetStart = 0;
-
-      arena.innerHTML = `
-        <div class="space-y-4">
-          <div class="flex justify-between items-center text-xs font-mono text-slate-400">
-            <span>PSYCHOMOTORIK – 5 ZIELE SO SCHNELL WIE MÖGLICH ANKLICKEN</span>
-            <span id="psy-status">Runde 0 / ${maxRounds}</span>
-          </div>
-          <div id="psy-field" class="relative h-72 w-full rounded-2xl bg-navy-950 border border-slate-700 overflow-hidden"></div>
-          <div id="psy-result" class="text-sm text-slate-300"></div>
-        </div>
-      `;
-
-      const field = document.getElementById('psy-field');
-      function nextTarget() {
-        field.innerHTML = '';
-        if (round >= maxRounds) {
-          const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
-          const ok = avg <= 900;
-          recordAnswer('psychomotor', currentDifficulty, ok, avg, 'training', `${avg} ms`, '≤ 900 ms', `Durchschnittliche Reaktionszeit über 5 Ziele: ${avg} ms.`);
-          document.getElementById('psy-result').innerHTML = `
-            <div class="rounded-xl border border-cyan-500/40 bg-cyan-950/30 p-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div class="font-bold text-white">Durchgang beendet! Ø Reaktionszeit: <span class="text-cyan-400 font-mono">${avg} ms</span></div>
-                <div class="text-xs text-slate-300">Einzelwerte: ${times.map(t => t + ' ms').join(', ')}</div>
-              </div>
-              <button id="psy-restart" class="rounded-lg bg-cyan-600 hover:bg-cyan-500 px-4 py-2 text-xs font-bold text-white">Nochmal starten</button>
-            </div>
-          `;
-          document.getElementById('psy-restart').onclick = () => runPsychomotorArena(arena);
-          return;
-        }
-        round++;
-        document.getElementById('psy-status').textContent = `Runde ${round} / ${maxRounds}`;
-        const delay = randInt(400, 1100);
-        const t = setTimeout(() => {
-          const btn = document.createElement('button');
-          const x = randInt(5, 85);
-          const y = randInt(8, 78);
-          btn.className = 'absolute h-12 w-12 rounded-full bg-cyan-400 border-4 border-white shadow-lg pulse-ring cursor-pointer transition-transform active:scale-90';
-          btn.style.left = x + '%';
-          btn.style.top = y + '%';
-          targetStart = Date.now();
-          btn.onclick = () => {
-            times.push(Date.now() - targetStart);
-            nextTarget();
-          };
-          field.appendChild(btn);
-        }, delay);
-        activeTimers.push(t);
-      }
-      nextTarget();
-    }
-
-    // Multitasking Live-Übung
-    function runMultitaskArena(arena) {
-      clearAllTimers();
-      let warnCount = 0;
-      let warnHits = 0;
-      let mathOk = false;
-      let warnActive = false;
-      const startTime = Date.now();
-      const a = randInt(14, 39), b = randInt(12, 29);
-      const ans = a + b;
-      const opts = shuffle([ans, ans + 2, ans - 3, ans + 10]);
-
-      arena.innerHTML = `
-        <div class="space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <span class="text-xs font-mono text-cyan-400 uppercase">Löse die Aufgabe &amp; quittiere jedes MASTER WARN Signal!</span>
-            <button id="master-warn-btn" class="rounded-xl border border-slate-700 bg-navy-900 px-5 py-2.5 text-xs font-bold text-slate-400 transition">
-              MASTER WARN (INAKTIV)
-            </button>
-          </div>
-          <div class="rounded-xl bg-navy-950 border border-slate-800 p-6 text-center text-2xl font-bold text-white">
-            ${a} + ${b} = ?
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="mt-opts">
-            ${opts.map(o => `<button data-v="${o}" class="mt-opt rounded-xl border border-slate-700 bg-navy-900 hover:border-cyan-400 py-3 font-mono font-bold text-white">${o}</button>`).join('')}
-          </div>
-          <div id="mt-feedback"></div>
-        </div>
-      `;
-
-      const warnBtn = document.getElementById('master-warn-btn');
-      const warnTimer = setInterval(() => {
-        if (!warnActive && warnCount < 2) {
-          warnActive = true;
-          warnCount++;
-          warnBtn.className = 'rounded-xl border border-amber-300 bg-amber-500 px-5 py-2.5 text-xs font-extrabold text-navy-950 animate-pulse cursor-pointer';
-          warnBtn.textContent = '⚠ MASTER WARN! KLICKEN!';
-        }
-      }, 2200);
-      activeTimers.push(warnTimer);
-
-      warnBtn.onclick = () => {
-        if (warnActive) {
-          warnActive = false;
-          warnHits++;
-          warnBtn.className = 'rounded-xl border border-emerald-500/40 bg-emerald-950/50 px-5 py-2.5 text-xs font-bold text-emerald-300';
-          warnBtn.textContent = `QUITTiert (${warnHits})`;
-        }
-      };
-
-      document.querySelectorAll('.mt-opt').forEach(btn => {
-        btn.onclick = () => {
-          clearInterval(warnTimer);
-          const v = Number(btn.dataset.v);
-          mathOk = v === ans;
-          const totalOk = mathOk && (warnCount === 0 || warnHits >= 1);
-          const timeMs = Date.now() - startTime;
-          recordAnswer('multitask', currentDifficulty, totalOk, timeMs, 'training', `${v} / Warn: ${warnHits}`, `${ans} / Warn quittiert`, 'Sowohl Rechnung als auch visuelles Signal müssen parallel verarbeitet werden.');
-          document.getElementById('mt-feedback').innerHTML = `
-            <div class="rounded-xl border p-4 ${totalOk ? 'border-emerald-500/40 bg-emerald-950/30' : 'border-rose-500/40 bg-rose-950/30'}">
-              <div class="font-bold ${totalOk ? 'text-emerald-400' : 'text-rose-400'}">${totalOk ? '✓ Starke Leistung!' : '✕ Ausbaufähig'}</div>
-              <p class="text-xs text-slate-200 mt-1">Rechnung: ${mathOk ? 'Richtig' : 'Falsch'} (${ans}) · Quittierte Warnungen: ${warnHits}/${warnCount}</p>
-              <button id="mt-next" class="mt-3 rounded-lg bg-cyan-600 hover:bg-cyan-500 px-4 py-2 text-xs font-bold text-white">Nächste Übung →</button>
-            </div>
-          `;
-          document.getElementById('mt-next').onclick = () => runMultitaskArena(arena);
-        };
-      });
     }
 
     function recordAnswer(category, difficulty, correct, timeMs, mode, userAnswer, expectedAnswer, explanation) {
@@ -1410,316 +506,1067 @@
         category, difficulty, correct, timeMs, mode,
         userAnswer, expectedAnswer, explanation
       });
-      saveData(appData);
-      updateTopBar();
+      safeSaveData(appData);
+      updateHeaderStats();
     }
 
-    // -------------------------------------------------------------------------
-    // SEITE 3: LERNHILFEN & STRATEGIEN
-    // -------------------------------------------------------------------------
-    function renderGuides(filterCat = null) {
-      const container = document.getElementById('content-area');
-      const selected = filterCat || 'all';
-      container.innerHTML = `
-        <div class="fade-in space-y-6">
-          <div class="flex flex-col sm:flex-row gap-3 justify-between">
-            <input id="guide-search" type="text" placeholder="Nach Strategie, Begriff oder Kategorie suchen..." class="flex-1 rounded-xl bg-navy-900 border border-slate-700 px-4 py-2.5 text-sm text-white focus:border-cyan-400 outline-none" />
-            <select id="guide-filter" class="rounded-xl bg-navy-900 border border-slate-700 px-4 py-2.5 text-sm text-white focus:border-cyan-400 outline-none">
-              <option value="all" ${selected === 'all' ? 'selected' : ''}>Alle Bereiche</option>
-              ${CATEGORIES.map(c => `<option value="${c.id}" ${selected === c.id ? 'selected' : ''}>${c.code}. ${c.short}</option>`).join('')}
-            </select>
-          </div>
-          <div id="guides-list" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
-        </div>
+    // =========================================================================
+    // 4. SPEZIAL-GENERATOREN: RMS, PPT (Würfelklappen), WFG (Wegfiguren)
+    // =========================================================================
+
+    // A) PPT – Würfelklappen (Geometrisch korrektes Kreuznetz + 4 isometrische SVG-Würfel)
+    function renderIsoCubeSVG(topSym, leftSym, rightSym, size = 108) {
+      return `
+        <svg viewBox="0 0 120 120" width="${size}" height="${size}" aria-label="3D Würfel">
+          <!-- Top -->
+          <polygon points="60,14 104,38 60,62 16,38" fill="#1e293b" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Left -->
+          <polygon points="16,38 60,62 60,108 16,84" fill="#0f172a" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Right -->
+          <polygon points="104,38 60,62 60,108 104,84" fill="#162238" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Symbole -->
+          <text x="60" y="45" text-anchor="middle" fill="#22d3ee" font-size="22" font-weight="800" font-family="ui-monospace, monospace">${topSym}</text>
+          <text x="38" y="80" text-anchor="middle" fill="#f8fafc" font-size="20" font-weight="800" font-family="ui-monospace, monospace">${leftSym}</text>
+          <text x="82" y="80" text-anchor="middle" fill="#94a3b8" font-size="20" font-weight="800" font-family="ui-monospace, monospace">${rightSym}</text>
+        </svg>
       `;
-
-      const listEl = document.getElementById('guides-list');
-      const searchEl = document.getElementById('guide-search');
-      const filterEl = document.getElementById('guide-filter');
-
-      function draw() {
-        const q = searchEl.value.toLowerCase().trim();
-        const catF = filterEl.value;
-        const filtered = GUIDES.filter(g => {
-          const matchCat = catF === 'all' || g.catId === catF;
-          const matchQ = !q || g.title.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q) || g.tips.toLowerCase().includes(q);
-          return matchCat && matchQ;
-        });
-
-        listEl.innerHTML = filtered.map(g => {
-          const cat = CATEGORIES.find(c => c.id === g.catId);
-          return `
-            <article class="cockpit-card rounded-2xl p-6 flex flex-col justify-between gap-4">
-              <div class="space-y-3">
-                <div class="flex items-center justify-between">
-                  <span class="rounded-md px-2.5 py-1 text-[11px] font-mono font-bold text-navy-950" style="background:${cat.color}">${cat.code}. ${cat.short}</span>
-                </div>
-                <h3 class="text-lg font-bold text-white">${g.title}</h3>
-                <p class="text-xs text-slate-400">${g.desc}</p>
-                <div class="rounded-xl bg-navy-950/70 border border-slate-800 p-3 space-y-1.5 text-xs">
-                  <div class="font-semibold text-cyan-400">Schritt-für-Schritt-Methode:</div>
-                  <ul class="list-disc pl-4 space-y-1 text-slate-300">
-                    ${g.steps.map(s => `<li>${s}</li>`).join('')}
-                  </ul>
-                </div>
-                <div class="text-xs text-slate-300"><strong class="text-emerald-400">Beispiel:</strong> ${g.example}</div>
-                <div class="text-xs text-slate-300"><strong class="text-rose-400">Typische Fehler:</strong> ${g.mistakes}</div>
-                <div class="text-xs text-slate-300"><strong class="text-amber-400">Speed-Tipp:</strong> ${g.tips}</div>
-              </div>
-              <button onclick="navigateTo('training', '${g.catId}')" class="w-full rounded-xl bg-cyan-600/20 border border-cyan-500/40 hover:bg-cyan-600 py-2.5 text-xs font-bold text-cyan-200 hover:text-white transition">
-                Direkt üben: ${cat.short} →
-              </button>
-            </article>
-          `;
-        }).join('') || `<div class="col-span-2 text-center py-10 text-slate-400 text-sm">Keine passende Lernhilfe gefunden.</div>`;
-      }
-
-      searchEl.oninput = draw;
-      filterEl.onchange = draw;
-      draw();
     }
 
-    // -------------------------------------------------------------------------
-    // SEITE 4: PRÜFUNGSSIMULATION
-    // -------------------------------------------------------------------------
-    function renderExamSetup() {
-      const container = document.getElementById('content-area');
-      const lastExams = appData.exams.slice(-3).reverse();
-
-      container.innerHTML = `
-        <div class="fade-in max-w-3xl mx-auto space-y-6">
-          <div class="cockpit-card rounded-2xl p-6 sm:p-8 space-y-6">
-            <div>
-              <span class="rounded-full bg-amber-500/20 border border-amber-500/40 px-3 py-1 text-[11px] font-mono font-bold text-amber-300">TRAININGSSIMULATION</span>
-              <h3 class="mt-3 text-2xl font-extrabold text-white">Prüfungsmodus starten</h3>
-              <p class="mt-2 text-sm text-slate-300 leading-relaxed">
-                Dich erwartet eine zufällige Mischung aus den Bereichen A–G unter Zeitdruck. Während der Prüfung gibt es <strong>keine Lernhilfen</strong>, <strong>keine Lösungen</strong> und <strong>kein sofortiges Feedback</strong>.
-              </p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-slate-400 uppercase mb-2">Anzahl Aufgaben</label>
-                <select id="exam-count" class="w-full rounded-xl bg-navy-950 border border-slate-700 px-4 py-3 text-sm text-white focus:border-cyan-400 outline-none">
-                  <option value="10">10 Aufgaben (ca. 4 Min.)</option>
-                  <option value="20" selected>20 Aufgaben (ca. 8 Min.)</option>
-                  <option value="30">30 Aufgaben (ca. 12 Min.)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-400 uppercase mb-2">Schwierigkeitsgrad</label>
-                <select id="exam-diff" class="w-full rounded-xl bg-navy-950 border border-slate-700 px-4 py-3 text-sm text-white focus:border-cyan-400 outline-none">
-                  ${DIFFICULTIES.map(d => `<option value="${d.id}">${d.label}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-
-            <button id="btn-launch-exam" class="w-full rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 py-3.5 text-sm font-extrabold text-white shadow-lg transition">
-              Prüfungssimulation jetzt starten
-            </button>
-          </div>
-
-          ${lastExams.length ? `
-            <div class="cockpit-card rounded-2xl p-6">
-              <h4 class="text-sm font-bold text-white mb-3">Letzte Prüfungsergebnisse</h4>
-              <div class="space-y-2">
-                ${lastExams.map(ex => {
-                  const pct = Math.round((ex.correct / ex.total) * 100);
-                  return `
-                    <div class="flex items-center justify-between rounded-xl bg-navy-950/70 border border-slate-800 px-4 py-3 text-xs">
-                      <span class="text-slate-300 font-mono">${new Date(ex.date).toLocaleDateString('de-DE')} · ${ex.total} Aufgaben</span>
-                      <span class="font-bold font-mono ${pct >= 75 ? 'text-emerald-400' : pct >= 50 ? 'text-amber-400' : 'text-rose-400'}">${pct}% (${ex.correct}/${ex.total})</span>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          ` : ''}
-        </div>
+    function renderCubeNetSVG(faces) {
+      // faces: { top, back, left, bottom, right, front }
+      // Kreuznetz:
+      //        [back]
+      // [left] [top]  [right]
+      //        [front]
+      //        [bottom]
+      const cell = (x, y, label, fill = '#0f172a') => `
+        <g>
+          <rect x="${x}" y="${y}" width="46" height="46" rx="4" fill="${fill}" stroke="#38bdf8" stroke-width="2"/>
+          <text x="${x + 23}" y="${y + 30}" text-anchor="middle" fill="#22d3ee" font-size="20" font-weight="800" font-family="ui-monospace, monospace">${label}</text>
+        </g>
       `;
+      return `
+        <svg viewBox="0 0 180 210" width="168" height="196" style="display:block;margin:0 auto;">
+          ${cell(67, 8, faces.back)}
+          ${cell(19, 56, faces.left)}
+          ${cell(67, 56, faces.top, '#162238')}
+          ${cell(115, 56, faces.right)}
+          ${cell(67, 104, faces.front)}
+          ${cell(67, 152, faces.bottom)}
+        </svg>
+      `;
+    }
 
-      document.getElementById('btn-launch-exam').onclick = () => {
-        const count = Number(document.getElementById('exam-count').value);
-        const diff = document.getElementById('exam-diff').value;
-        startExamSession(count, diff);
+    function generatePPTTask(difficulty) {
+      const symbolSets = [
+        ['▲', '●', '■', '◆', '★', '✚'],
+        ['A', 'B', 'C', 'D', 'E', 'F'],
+        ['1', '2', '3', '4', '5', '6'],
+        ['N', 'E', 'S', 'W', 'X', 'O']
+      ];
+      const syms = shuffle(pick(symbolSets));
+      // Im Kreuznetz: Gegenüberliegende Paare sind (top, bottom), (back, front), (left, right)
+      const faces = { top: syms[0], bottom: syms[1], back: syms[2], front: syms[3], left: syms[4], right: syms[5] };
+
+      // Korrekte Ecke von vorne-oben: Top = top, Left = left, Right = front (oder zyklisch gedreht)
+      const validTriples = [
+        [faces.top, faces.left, faces.front],
+        [faces.top, faces.front, faces.right],
+        [faces.top, faces.right, faces.back],
+        [faces.top, faces.back, faces.left]
+      ];
+      const correct = pick(validTriples);
+
+      // Distraktoren:
+      // 1. Gespiegelt (left/right vertauscht)
+      const d1 = [correct[0], correct[2], correct[1]];
+      // 2. Gegenüberliegendes Paar enthalten (top + bottom)
+      const d2 = [faces.top, faces.bottom, faces.front];
+      // 3. Gegenüberliegendes Paar (left + right)
+      const d3 = [faces.front, faces.left, faces.right];
+
+      const allOptions = shuffle([
+        { label: 'A', triple: correct, isCorrect: true },
+        { label: 'B', triple: d1, isCorrect: false },
+        { label: 'C', triple: d2, isCorrect: false },
+        { label: 'D', triple: d3, isCorrect: false }
+      ]).map((o, i) => ({ ...o, letter: ['A', 'B', 'C', 'D'][i] }));
+
+      const rightLetter = allOptions.find(o => o.isCorrect).letter;
+      return {
+        id: 'ppt-' + Date.now(),
+        category: 'ppt',
+        difficulty,
+        type: 'ppt',
+        faces,
+        options: allOptions,
+        answer: rightLetter,
+        explanation: `Korrekt ist Würfel ${rightLetter}. Gegenüberliegende Paare im Netz sind (${faces.top}/${faces.bottom}), (${faces.back}/${faces.front}) und (${faces.left}/${faces.right}) – diese dürfen nie gleichzeitig sichtbar sein. Zudem stimmt nur bei ${rightLetter} die Drehrichtung der Flächen.`
       };
     }
 
-    function startExamSession(totalCount, difficulty) {
-      clearAllTimers();
-      const examCats = ['math', 'physics', 'tech', 'spatial', 'concentration', 'english'];
-      const tasks = Array.from({ length: totalCount }, () => generateTask(pick(examCats), difficulty));
-      const answers = [];
-      let idx = 0;
-      const examStart = Date.now();
-      let remainingSec = totalCount * 24;
-      let qStart = Date.now();
+    // B) WFG – Wegfiguren / Kurvenzählen (Nicht-überlappender orthogonaler Pfad + Kreuzprodukt)
+    function generateWFGTask(difficulty) {
+      const targetSteps = difficulty === 'extreme' ? 11 : difficulty === 'very_hard' ? 8 : 6;
+      const dirs = [
+        { dx: 1, dy: 0 },  // rechts
+        { dx: 0, dy: 1 },  // unten
+        { dx: -1, dy: 0 }, // links
+        { dx: 0, dy: -1 }  // oben
+      ];
 
-      const container = document.getElementById('content-area');
+      let pts = [];
+      let leftCount = 0;
+      let rightCount = 0;
 
-      function finishExam() {
-        clearAllTimers();
-        const correctCount = answers.filter(a => a.correct).length;
-        const pct = Math.round((correctCount / totalCount) * 100);
-        const avgMs = answers.length ? Math.round(answers.reduce((s, a) => s + a.timeMs, 0) / answers.length) : 0;
-        const errors = answers.filter(a => !a.correct);
+      // Versuche einen sauberen, nicht-überlappenden Pfad zu erzeugen
+      for (let attempt = 0; attempt < 25; attempt++) {
+        pts = [{ x: 0, y: 0 }];
+        const visited = new Set(['0,0']);
+        let dirIdx = randInt(0, 3);
+        leftCount = 0; rightCount = 0;
+        let ok = true;
 
-        // In Prüfungs-Historie speichern
-        appData.exams.push({
-          id: 'ex-' + Date.now(),
-          date: new Date().toISOString(),
-          total: totalCount,
-          correct: correctCount,
-          avgTimeMs: avgMs,
-          difficulty
-        });
-        saveData(appData);
-        updateTopBar();
-
-        // Auswertung nach Testbereich
-        const byCat = {};
-        answers.forEach(a => {
-          if (!byCat[a.category]) byCat[a.category] = { ok: 0, total: 0 };
-          byCat[a.category].total++;
-          if (a.correct) byCat[a.category].ok++;
-        });
-
-        container.innerHTML = `
-          <div class="fade-in max-w-4xl mx-auto space-y-6">
-            <div class="cockpit-card rounded-2xl p-6 sm:p-8 text-center">
-              <span class="text-xs font-mono text-cyan-400 uppercase tracking-widest">Auswertung abgeschlossen</span>
-              <h3 class="mt-2 text-3xl font-extrabold text-white">${pct}% Trefferquote</h3>
-              <p class="mt-1 text-sm text-slate-300">${correctCount} von ${totalCount} Aufgaben richtig · Ø ${(avgMs / 1000).toFixed(1)}s pro Aufgabe</p>
-              <div class="mt-6 flex justify-center gap-3">
-                <button onclick="navigateTo('exam')" class="rounded-xl bg-cyan-600 hover:bg-cyan-500 px-5 py-2.5 text-xs font-bold text-white">Neue Prüfung</button>
-                <button onclick="navigateTo('dashboard')" class="rounded-xl border border-slate-600 hover:bg-slate-800 px-5 py-2.5 text-xs font-semibold text-slate-200">Zum Dashboard</button>
-              </div>
-            </div>
-
-            <div class="cockpit-card rounded-2xl p-6">
-              <h4 class="text-base font-bold text-white mb-4">Leistung nach Testbereich</h4>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                ${Object.entries(byCat).map(([cid, st]) => {
-                  const cat = CATEGORIES.find(c => c.id === cid);
-                  const cp = Math.round((st.ok / st.total) * 100);
-                  return `
-                    <div class="rounded-xl bg-navy-950 border border-slate-800 p-4">
-                      <div class="text-xs text-slate-400">${cat ? cat.short : cid}</div>
-                      <div class="mt-1 text-xl font-mono font-bold ${cp >= 75 ? 'text-emerald-400' : cp >= 50 ? 'text-amber-400' : 'text-rose-400'}">${cp}% (${st.ok}/${st.total})</div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-
-            <div class="cockpit-card rounded-2xl p-6">
-              <h4 class="text-base font-bold text-white mb-4">Fehleranalyse (${errors.length})</h4>
-              ${errors.length === 0
-                ? `<p class="text-sm text-emerald-400 font-semibold">Perfekt! Keine Fehler in dieser Prüfungssimulation.</p>`
-                : `<div class="space-y-3">
-                    ${errors.map(err => `
-                      <div class="rounded-xl bg-rose-950/20 border border-rose-500/30 p-4 text-xs space-y-1">
-                        <div class="font-semibold text-white whitespace-pre-line">${err.prompt}</div>
-                        <div class="text-rose-300">Deine Antwort: <strong>${err.userAnswer}</strong></div>
-                        <div class="text-emerald-300">Richtige Lösung: <strong>${err.expectedAnswer}</strong></div>
-                        <div class="text-slate-300 pt-1">${err.explanation}</div>
-                      </div>
-                    `).join('')}
-                  </div>`
+        for (let s = 0; s < targetSteps; s++) {
+          // Nur 90°-Abbiegung links (-1) oder rechts (+1)
+          const turnOptions = shuffle([-1, 1]);
+          let moved = false;
+          for (const turn of turnOptions) {
+            const nextDir = (dirIdx + turn + 4) % 4;
+            const nx = pts[pts.length - 1].x + dirs[nextDir].dx;
+            const ny = pts[pts.length - 1].y + dirs[nextDir].dy;
+            const key = `${nx},${ny}`;
+            if (!visited.has(key)) {
+              visited.add(key);
+              // Kreuzprodukt für exakte Links/Rechts-Berechnung in Bildschirmkoordinaten (y nach unten)
+              const prev = dirs[dirIdx];
+              const curr = dirs[nextDir];
+              const cross = prev.dx * curr.dy - prev.dy * curr.dx;
+              if (s > 0) {
+                if (cross > 0) rightCount++;
+                else if (cross < 0) leftCount++;
               }
+              pts.push({ x: nx, y: ny });
+              dirIdx = nextDir;
+              moved = true;
+              break;
+            }
+          }
+          if (!moved) { ok = false; break; }
+        }
+        if (ok && (leftCount + rightCount) >= 3) break;
+      }
+
+      // Normieren für SVG viewBox
+      const minX = Math.min(...pts.map(p => p.x));
+      const maxX = Math.max(...pts.map(p => p.x));
+      const minY = Math.min(...pts.map(p => p.y));
+      const maxY = Math.max(...pts.map(p => p.y));
+      const step = 48;
+      const pad = 42;
+      const width = Math.max(220, (maxX - minX) * step + pad * 2);
+      const height = Math.max(180, (maxY - minY) * step + pad * 2);
+
+      const mapped = pts.map(p => ({
+        x: pad + (p.x - minX) * step,
+        y: pad + (p.y - minY) * step
+      }));
+      const pathStr = mapped.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+      const startPt = mapped[0];
+      const endPt = mapped[mapped.length - 1];
+
+      const svg = `
+        <svg viewBox="0 0 ${width} ${height}" width="100%" style="max-height:280px;display:block;margin:0 auto;">
+          <defs>
+            <marker id="wfg-arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L0,6 L9,3 z" fill="#22d3ee" />
+            </marker>
+          </defs>
+          <path d="${pathStr}" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#wfg-arrow)"/>
+          <circle cx="${startPt.x}" cy="${startPt.y}" r="8" fill="#34d399" stroke="#050a14" stroke-width="2"/>
+          <text x="${startPt.x}" y="${startPt.y - 13}" text-anchor="middle" fill="#34d399" font-size="11" font-weight="800" font-family="ui-monospace, monospace">START</text>
+          <text x="${endPt.x}" y="${endPt.y + 20}" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="800" font-family="ui-monospace, monospace">ZIEL</text>
+        </svg>
+      `;
+
+      const ansText = `${leftCount} Links / ${rightCount} Rechts`;
+      const wrongSet = new Set([
+        `${rightCount} Links / ${leftCount} Rechts`,
+        `${leftCount + 1} Links / ${Math.max(0, rightCount - 1)} Rechts`,
+        `${Math.max(0, leftCount - 1)} Links / ${rightCount + 1} Rechts`,
+        `${leftCount + 1} Links / ${rightCount} Rechts`
+      ]);
+      wrongSet.delete(ansText);
+      const options = shuffle([ansText, ...Array.from(wrongSet).slice(0, 3)]);
+
+      return {
+        id: 'wfg-' + Date.now(),
+        category: 'wfg',
+        difficulty,
+        type: 'wfg',
+        svg,
+        prompt: 'Verfolge die Pfeillinie in Fahrtrichtung von START bis ZIEL. Wie viele Links- und Rechtskurven liegen auf dem Weg?',
+        options,
+        answer: ansText,
+        explanation: `Exakte Berechnung entlang der Fahrtrichtung: ${leftCount} Linkskurve(n) und ${rightCount} Rechtskurve(n).`
+      };
+    }
+
+    // C) Standard-Aufgabengenerator (Mathe, Physik, Technik, Konzentration, Englisch)
+    function generateStandardTask(catId, difficulty = 'hard') {
+      if (catId === 'ppt') return generatePPTTask(difficulty);
+      if (catId === 'wfg') return generateWFGTask(difficulty);
+
+      const level = difficulty === 'extreme' ? 3 : difficulty === 'very_hard' ? 2 : 1;
+      const id = `${catId}-${Date.now()}-${randInt(100, 999)}`;
+
+      if (catId === 'math') {
+        const sub = randInt(1, 3);
+        if (sub === 1) {
+          const speed = pick([120, 180, 240, 300, 360]);
+          const mins = pick([10, 15, 20, 30, 45]);
+          const ans = Math.round((speed * mins) / 60);
+          return {
+            id, category: 'math', difficulty, type: 'mc',
+            prompt: `Ein Flugzeug fliegt mit ${speed} kt (NM/h). Welche Strecke legt es in ${mins} Minuten zurück?`,
+            options: shuffle([`${ans} NM`, `${ans + 10} NM`, `${Math.max(5, ans - 10)} NM`, `${ans + 20} NM`]),
+            answer: `${ans} NM`,
+            explanation: `Distanz = ${speed} × (${mins} / 60) = ${ans} NM.`
+          };
+        } else if (sub === 2) {
+          const a = level === 1 ? randInt(12, 28) : randInt(22, 58);
+          const b = level === 1 ? randInt(6, 14) : randInt(8, 19);
+          const ans = a * b;
+          return {
+            id, category: 'math', difficulty, type: 'mc',
+            prompt: `Kopfrechnen: ${a} × ${b} = ?`,
+            options: shuffle([String(ans), String(ans + 10), String(ans - 10), String(ans + b)]),
+            answer: String(ans),
+            explanation: `${a} × ${b} = ${ans}.`
+          };
+        } else {
+          const base = pick([200, 300, 400, 500, 600]);
+          const pct = pick([10, 15, 20, 25, 35]);
+          const ans = Math.round((base * pct) / 100);
+          return {
+            id, category: 'math', difficulty, type: 'mc',
+            prompt: `Wie viel sind ${pct} % von ${base}?`,
+            options: shuffle([String(ans), String(ans + 15), String(Math.max(5, ans - 10)), String(ans + 25)]),
+            answer: String(ans),
+            explanation: `${pct}% von ${base} = ${base} × ${pct / 100} = ${ans}.`
+          };
+        }
+      }
+
+      if (catId === 'physics') {
+        const u = pick([12, 24, 36, 48]);
+        const r = pick([2, 3, 4, 6]);
+        const i = u / r;
+        return {
+          id, category: 'physics', difficulty, type: 'mc',
+          prompt: `Stromkreis: U = ${u} V, R = ${r} Ω. Wie groß ist die Stromstärke I?`,
+          options: shuffle([`${i} A`, `${i * 2} A`, `${u * r} A`, `${i + 2} A`]),
+          answer: `${i} A`,
+          explanation: `Ohmsches Gesetz: I = U / R = ${u} / ${r} = ${i} A.`
+        };
+      }
+
+      if (catId === 'tech') {
+        const gears = randInt(3, 8);
+        const dir = pick(['im Uhrzeigersinn', 'gegen den Uhrzeigersinn']);
+        const same = gears % 2 === 1;
+        const ans = same ? dir : (dir === 'im Uhrzeigersinn' ? 'gegen den Uhrzeigersinn' : 'im Uhrzeigersinn');
+        return {
+          id, category: 'tech', difficulty, type: 'mc',
+          prompt: `${gears} Zahnräder greifen in einer Reihe direkt ineinander. Rad 1 dreht ${dir}. Wie dreht Rad ${gears}?`,
+          options: shuffle(['im Uhrzeigersinn', 'gegen den Uhrzeigersinn', 'Es blockiert', 'Steht still']),
+          answer: ans,
+          explanation: `Ungerade Anzahl (${gears}) = gleiche Richtung wie Rad 1, gerade Anzahl = entgegengesetzt.`
+        };
+      }
+
+      if (catId === 'concentration') {
+        const len = level === 1 ? 7 : level === 2 ? 9 : 11;
+        const pool = '0123456789ABCDEFHKLMNPQRSTVWXYZ';
+        let s1 = '';
+        for (let i = 0; i < len; i++) s1 += pool[randInt(0, pool.length - 1)];
+        const diff = Math.random() < 0.55;
+        let s2 = s1;
+        let pos = -1;
+        if (diff) {
+          pos = randInt(0, len - 1);
+          let ch = pool[randInt(0, pool.length - 1)];
+          while (ch === s1[pos]) ch = pool[randInt(0, pool.length - 1)];
+          s2 = s1.slice(0, pos) + ch + s1.slice(pos + 1);
+        }
+        return {
+          id, category: 'concentration', difficulty, type: 'mc',
+          prompt: `Sind beide Zeichenfolgen exakt identisch?\nA: ${s1}\nB: ${s2}`,
+          options: ['Identisch', 'Abweichung vorhanden'],
+          answer: diff ? 'Abweichung vorhanden' : 'Identisch',
+          explanation: diff ? `Abweichung an Position ${pos + 1}: "${s1[pos]}" vs. "${s2[pos]}".` : 'Beide Zeichenketten sind exakt identisch.'
+        };
+      }
+
+      const englishBank = [
+        { prompt: 'Closest synonym for "mandatory":', options: shuffle(['compulsory', 'optional', 'temporary', 'flexible']), answer: 'compulsory', explanation: '"mandatory" und "compulsory" bedeuten beide verpflichtend.' },
+        { prompt: 'Opposite (antonym) of "accelerate":', options: shuffle(['decelerate', 'climb', 'maintain', 'proceed']), answer: 'decelerate', explanation: '"decelerate" bedeutet abbremsen / verzögern.' },
+        { prompt: 'What does "visibility" mean in a METAR weather report?', options: shuffle(['Sichtweite', 'Windgeschwindigkeit', 'Wolkendecke', 'Luftdruck']), answer: 'Sichtweite', explanation: '"Visibility" bezeichnet die horizontale Sichtweite.' },
+        { prompt: '"The aircraft ____ cleared for takeoff."', options: shuffle(['was', 'were', 'are', 'have']), answer: 'was', explanation: 'Singular Subjekt im Passiv -> "was cleared".' }
+      ];
+      return { id, category: 'english', difficulty, type: 'mc', ...pick(englishBank) };
+    }
+
+    // =========================================================================
+    // 5. VOLLBILD-FOKUSANSICHT (#focus-overlay)
+    // =========================================================================
+    function openFocusOverlay(titleText, onCancel) {
+      const ov = document.getElementById('focus-overlay');
+      const title = document.getElementById('focus-title');
+      const cancelBtn = document.getElementById('focus-cancel-btn');
+      title.textContent = titleText;
+      ov.classList.add('open');
+      cancelBtn.onclick = () => {
+        clearTimers();
+        ov.classList.remove('open');
+        if (onCancel) onCancel();
+      };
+      return document.getElementById('focus-stage');
+    }
+
+    function closeFocusOverlay() {
+      clearTimers();
+      document.getElementById('focus-overlay').classList.remove('open');
+      if (currentPage === 'dashboard') renderDashboard();
+      else if (currentPage === 'training') renderTrainingHub();
+      else if (currentPage === 'exam') renderExamSetup();
+    }
+
+    // Startet ein einzelnes Training im Vollbild-Overlay
+    function startTrainingModule(catId) {
+      const cat = CATEGORIES.find(c => c.id === catId);
+      if (!cat) return;
+      const stage = openFocusOverlay(`TRAINING · ${cat.short}`, closeFocusOverlay);
+
+      if (catId === 'rms') { runRMSArena(stage); return; }
+      if (catId === 'psychomotor') { runPsychomotorArena(stage); return; }
+      if (catId === 'multitask') { runMultitaskArena(stage); return; }
+      runQuestionArena(stage, cat);
+    }
+
+    // Standard- / PPT- / WFG-Frage im Fokus-Overlay
+    function runQuestionArena(stage, cat) {
+      clearTimers();
+      const task = generateStandardTask(cat.id, currentDifficulty);
+      const startTime = Date.now();
+      const timerEl = document.getElementById('focus-timer');
+      const timerInt = setInterval(() => {
+        timerEl.textContent = ((Date.now() - startTime) / 1000).toFixed(1) + 's';
+      }, 100);
+      activeTimers.push(timerInt);
+
+      if (task.type === 'ppt') {
+        stage.innerHTML = `
+          <div class="card" style="padding:24px;">
+            <div style="text-align:center;margin-bottom:14px;">
+              <span class="badge badge-dlr">DLR-nahes Format · PPT Würfelklappen</span>
+              <h3 style="margin-top:8px;color:#fff;font-size:18px;">Welcher 3D-Würfel entsteht aus diesem Würfelnetz?</h3>
             </div>
+            <div style="background:var(--bg-950);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:18px;">
+              ${renderCubeNetSVG(task.faces)}
+            </div>
+            <div class="grid grid-4" id="ppt-options">
+              ${task.options.map(o => `
+                <button class="opt-btn" data-opt="${o.letter}" style="text-align:center;padding:12px;">
+                  <div style="font-family:var(--font-mono);color:var(--cyan);font-weight:800;margin-bottom:4px;">Würfel ${o.letter}</div>
+                  ${renderIsoCubeSVG(o.triple[0], o.triple[1], o.triple[2], 96)}
+                </button>
+              `).join('')}
+            </div>
+            <div id="focus-feedback"></div>
+          </div>
+        `;
+      } else if (task.type === 'wfg') {
+        stage.innerHTML = `
+          <div class="card" style="padding:24px;">
+            <div style="text-align:center;margin-bottom:14px;">
+              <span class="badge badge-dlr">DLR-nahes Format · WFG Wegfiguren</span>
+              <h3 style="margin-top:8px;color:#fff;font-size:17px;">${task.prompt}</h3>
+            </div>
+            <div style="background:var(--bg-950);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:16px;">
+              ${task.svg}
+            </div>
+            <div class="opt-grid">
+              ${task.options.map(opt => `<button class="opt-btn" data-opt="${opt}">${opt}</button>`).join('')}
+            </div>
+            <div id="focus-feedback"></div>
+          </div>
+        `;
+      } else {
+        stage.innerHTML = `
+          <div class="card" style="padding:28px;">
+            <span class="badge ${cat.tag === 'dlr' ? 'badge-dlr' : 'badge-ext'}">${cat.name}</span>
+            <div style="margin-top:16px;background:var(--bg-950);border:1px solid var(--border);border-radius:12px;padding:22px;font-size:19px;font-weight:700;color:#fff;white-space:pre-line;">
+              ${task.prompt}
+            </div>
+            <div class="opt-grid">
+              ${task.options.map(opt => `<button class="opt-btn" data-opt="${opt.replace(/"/g, '&quot;')}">${opt}</button>`).join('')}
+            </div>
+            <div id="focus-feedback"></div>
           </div>
         `;
       }
 
-      function renderCurrentQ() {
-        if (idx >= tasks.length) { finishExam(); return; }
-        const t = tasks[idx];
-        const cat = CATEGORIES.find(c => c.id === t.category);
-        qStart = Date.now();
-        const pct = Math.round((idx / tasks.length) * 100);
+      stage.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.onclick = () => {
+          clearInterval(timerInt);
+          const chosen = btn.dataset.opt;
+          const isOk = chosen === task.answer;
+          const timeMs = Date.now() - startTime;
+          stage.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+          recordAnswer(cat.id, currentDifficulty, isOk, timeMs, 'training', chosen, task.answer, task.explanation);
 
-        container.innerHTML = `
-          <div class="fade-in max-w-3xl mx-auto space-y-5">
-            <div class="flex items-center justify-between text-xs font-mono">
-              <span class="text-slate-300">AUFGABE ${idx + 1} / ${tasks.length} · ${cat ? cat.short.toUpperCase() : ''}</span>
-              <span id="exam-countdown" class="rounded-lg bg-navy-800 border border-cyan-500/40 px-3 py-1 text-cyan-300 font-bold"></span>
+          const fb = document.getElementById('focus-feedback');
+          fb.innerHTML = `
+            <div style="margin-top:18px;border-radius:12px;padding:16px;border:1px solid ${isOk ? 'rgba(52,211,153,0.45)' : 'rgba(251,113,133,0.45)'};background:${isOk ? 'rgba(6,78,59,0.28)' : 'rgba(136,19,55,0.28)'};">
+              <div style="font-weight:800;color:${isOk ? 'var(--emerald)' : 'var(--rose)'};">${isOk ? '✓ Richtig!' : '✕ Leider falsch'} · ${(timeMs / 1000).toFixed(1)}s</div>
+              <p style="font-size:13px;margin-top:6px;color:#e2e8f0;">Deine Antwort: <strong>${chosen}</strong> · Lösung: <strong style="color:#6ee7b7;">${task.answer}</strong></p>
+              <p style="font-size:12px;margin-top:4px;color:#cbd5e1;">${task.explanation}</p>
+              <button id="next-task-btn" class="btn btn-primary btn-sm" style="margin-top:12px;">Nächste Aufgabe →</button>
             </div>
-            <div class="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
-              <div class="h-full bg-cyan-500 transition-all" style="width:${pct}%"></div>
-            </div>
+          `;
+          document.getElementById('next-task-btn').onclick = () => runQuestionArena(stage, cat);
+        };
+      });
+    }
 
-            <div class="cockpit-card rounded-2xl p-6 sm:p-8 space-y-6">
-              <div class="text-lg font-semibold text-white whitespace-pre-line leading-relaxed">${t.prompt}</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                ${t.options.map(opt => `
-                  <button data-opt="${opt.replace(/"/g, '&quot;')}" class="ex-opt rounded-xl border border-slate-700 bg-navy-900 hover:border-cyan-400 hover:bg-navy-800 p-4 text-left text-sm font-semibold text-slate-100 transition">
-                    ${opt}
-                  </button>
-                `).join('')}
+    // RMS – Akustische Merkfähigkeit (Reverse Memory Span) mit try/catch Audio & Fallback
+    function runRMSArena(stage) {
+      clearTimers();
+      const len = currentDifficulty === 'extreme' ? 7 : currentDifficulty === 'very_hard' ? 6 : 5;
+      const digits = Array.from({ length: len }, () => randInt(1, 9));
+      const reversed = [...digits].reverse().join('');
+      const timerEl = document.getElementById('focus-timer');
+      timerEl.textContent = 'AUDIO';
+
+      stage.innerHTML = `
+        <div class="card" style="padding:28px;text-align:center;">
+          <span class="badge badge-dlr">DLR-nahes Format · RMS Akustische Merkfähigkeit</span>
+          <h3 style="margin-top:12px;color:#fff;font-size:20px;">Zahlenfolge merken &amp; RÜCKWÄRTS eingeben</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:6px;">
+            Es werden <strong>${len} Ziffern</strong> einmalig vorgelesen. Während der Wiedergabe bleiben sie verborgen.
+          </p>
+          <div id="rms-area" style="margin-top:20px;">
+            <button id="rms-play-btn" class="btn btn-primary">▶ Wiedergabe starten (${len} Ziffern)</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('rms-play-btn').onclick = () => {
+        const rmsArea = document.getElementById('rms-area');
+        let speechOk = false;
+        try {
+          if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(digits.join(', '));
+            utter.lang = 'de-DE';
+            utter.rate = currentDifficulty === 'extreme' ? 1.15 : 0.92;
+            speechOk = true;
+
+            rmsArea.innerHTML = `
+              <div class="waveform">
+                <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
               </div>
-            </div>
+              <div style="font-size:12px;font-family:var(--font-mono);color:var(--cyan);">AUDIO LÄUFT – ZIFFERN BLEIBEN VERBORGEN...</div>
+            `;
 
-            <div class="flex justify-end">
-              <button id="btn-abort-exam" class="rounded-lg border border-rose-500/40 px-4 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-950/50">Prüfung abbrechen</button>
+            let finished = false;
+            const showInput = () => {
+              if (finished) return;
+              finished = true;
+              renderRMSInput(stage, digits, reversed);
+            };
+            utter.onend = () => setTimeout(showInput, 250);
+            utter.onerror = () => {
+              // Visueller Fallback falls Audio in Sandbox blockiert
+              runRMSVisualFallback(rmsArea, digits, () => showInput());
+            };
+            window.speechSynthesis.speak(utter);
+
+            // Sicherheits-Timeout falls Vorschau onend nie feuert
+            const guard = setTimeout(() => {
+              if (!finished) runRMSVisualFallback(rmsArea, digits, () => showInput());
+            }, (len * 1100) + 1800);
+            activeTimers.push(guard);
+          }
+        } catch (e) {
+          speechOk = false;
+        }
+        if (!speechOk) {
+          runRMSVisualFallback(rmsArea, digits, () => renderRMSInput(stage, digits, reversed));
+        }
+      };
+    }
+
+    function runRMSVisualFallback(rmsArea, digits, done) {
+      let i = 0;
+      rmsArea.innerHTML = `
+        <div style="font-size:12px;color:var(--amber);margin-bottom:8px;">Audio in Vorschau eingeschränkt – visueller Fallback aktiv:</div>
+        <div id="rms-flash" style="font-size:48px;font-family:var(--font-mono);font-weight:800;color:var(--cyan);min-height:64px;"></div>
+      `;
+      const flashEl = document.getElementById('rms-flash');
+      const iv = setInterval(() => {
+        if (i >= digits.length) {
+          clearInterval(iv);
+          done();
+          return;
+        }
+        flashEl.textContent = digits[i];
+        i++;
+      }, 750);
+      activeTimers.push(iv);
+    }
+
+    function renderRMSInput(stage, digits, reversed) {
+      const startTime = Date.now();
+      const timerEl = document.getElementById('focus-timer');
+      const ti = setInterval(() => { timerEl.textContent = ((Date.now() - startTime) / 1000).toFixed(1) + 's'; }, 100);
+      activeTimers.push(ti);
+
+      const rmsArea = document.getElementById('rms-area');
+      if (!rmsArea) return;
+      rmsArea.innerHTML = `
+        <div style="max-width:360px;margin:0 auto;">
+          <label style="display:block;font-size:13px;color:#e2e8f0;margin-bottom:8px;">Gib die Ziffernfolge <strong>RÜCKWÄRTS</strong> ein:</label>
+          <input id="rms-input" class="input" type="text" autocomplete="off" placeholder="z.B. 59284" style="text-align:center;font-size:22px;font-family:var(--font-mono);letter-spacing:4px;" />
+          <button id="rms-submit" class="btn btn-primary btn-block" style="margin-top:12px;">Prüfen</button>
+          <div id="focus-feedback"></div>
+        </div>
+      `;
+      const inp = document.getElementById('rms-input');
+      inp.focus();
+      const check = () => {
+        clearInterval(ti);
+        const user = inp.value.replace(/\D/g, '');
+        const isOk = user === reversed;
+        const timeMs = Date.now() - startTime;
+        recordAnswer('rms', currentDifficulty, isOk, timeMs, 'training', user || '(leer)', reversed, `Original: ${digits.join('-')} → Rückwärts: ${reversed}`);
+        document.getElementById('focus-feedback').innerHTML = `
+          <div style="margin-top:16px;border-radius:12px;padding:14px;border:1px solid ${isOk ? 'rgba(52,211,153,0.45)' : 'rgba(251,113,133,0.45)'};background:${isOk ? 'rgba(6,78,59,0.28)' : 'rgba(136,19,55,0.28)'};">
+            <div style="font-weight:800;color:${isOk ? 'var(--emerald)' : 'var(--rose)'};">${isOk ? '✓ Exakt richtig!' : '✕ Leider falsch'}</div>
+            <p style="font-size:12px;margin-top:4px;color:#e2e8f0;">Original: ${digits.join(' – ')}<br/>Erwartet (rückwärts): <strong>${reversed}</strong> · Eingabe: <strong>${user || '(leer)'}</strong></p>
+            <button id="rms-next" class="btn btn-primary btn-sm" style="margin-top:10px;">Neue Folge →</button>
+          </div>
+        `;
+        document.getElementById('rms-next').onclick = () => runRMSArena(stage);
+      };
+      document.getElementById('rms-submit').onclick = check;
+      inp.onkeydown = e => { if (e.key === 'Enter') check(); };
+    }
+
+    // Psychomotorik (Klick-Reaktion)
+    function runPsychomotorArena(stage) {
+      clearTimers();
+      let round = 0;
+      const maxRounds = 5;
+      const times = [];
+      let tStart = 0;
+      document.getElementById('focus-timer').textContent = '0 / 5';
+
+      stage.innerHTML = `
+        <div class="card" style="padding:20px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-family:var(--font-mono);color:var(--text-muted);margin-bottom:10px;">
+            <span>Klicke sofort auf den erscheinenden Cyan-Kreis!</span>
+            <span id="psy-round">Runde 0 / ${maxRounds}</span>
+          </div>
+          <div id="psy-box" style="position:relative;height:300px;background:var(--bg-950);border:1px solid var(--border);border-radius:12px;overflow:hidden;"></div>
+          <div id="focus-feedback"></div>
+        </div>
+      `;
+      const box = document.getElementById('psy-box');
+      const next = () => {
+        box.innerHTML = '';
+        if (round >= maxRounds) {
+          const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+          const isOk = avg <= 850;
+          recordAnswer('psychomotor', currentDifficulty, isOk, avg, 'training', `${avg} ms`, '≤ 850 ms', `Ø Reaktionszeit über ${maxRounds} Ziele.`);
+          document.getElementById('focus-feedback').innerHTML = `
+            <div style="margin-top:14px;padding:14px;border-radius:10px;border:1px solid var(--border-strong);background:rgba(8,145,178,0.18);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div><strong>Durchgang beendet! Ø ${avg} ms</strong> (${times.map(t => t + ' ms').join(', ')})</div>
+              <button id="psy-again" class="btn btn-primary btn-sm">Nochmal starten</button>
+            </div>
+          `;
+          document.getElementById('psy-again').onclick = () => runPsychomotorArena(stage);
+          return;
+        }
+        round++;
+        document.getElementById('psy-round').textContent = `Runde ${round} / ${maxRounds}`;
+        document.getElementById('focus-timer').textContent = `${round} / ${maxRounds}`;
+        const to = setTimeout(() => {
+          const dot = document.createElement('button');
+          dot.style.cssText = `position:absolute;left:${randInt(6, 84)}%;top:${randInt(10, 76)}%;width:48px;height:48px;border-radius:50%;background:#22d3ee;border:4px solid #fff;cursor:pointer;box-shadow:0 0 18px rgba(34,211,238,0.8);`;
+          tStart = Date.now();
+          dot.onclick = () => { times.push(Date.now() - tStart); next(); };
+          box.appendChild(dot);
+        }, randInt(350, 950));
+        activeTimers.push(to);
+      };
+      next();
+    }
+
+    // Multitasking (Kopfrechnen + MASTER WARN)
+    function runMultitaskArena(stage) {
+      clearTimers();
+      const a = randInt(14, 42), b = randInt(12, 34);
+      const ans = a + b;
+      const opts = shuffle([ans, ans + 2, ans - 3, ans + 10]);
+      let warnCount = 0, warnHits = 0, warnActive = false;
+      const startTime = Date.now();
+
+      stage.innerHTML = `
+        <div class="card" style="padding:24px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+            <span class="badge badge-ext">Multitasking · Priorisierung</span>
+            <button id="mw-btn" class="btn btn-outline btn-sm">MASTER WARN (INAKTIV)</button>
+          </div>
+          <div style="background:var(--bg-950);border:1px solid var(--border);border-radius:12px;padding:24px;text-align:center;font-size:28px;font-weight:800;color:#fff;">
+            ${a} + ${b} = ?
+          </div>
+          <div class="opt-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+            ${opts.map(o => `<button class="opt-btn" style="text-align:center;" data-opt="${o}">${o}</button>`).join('')}
+          </div>
+          <div id="focus-feedback"></div>
+        </div>
+      `;
+
+      const mwBtn = document.getElementById('mw-btn');
+      const warnInt = setInterval(() => {
+        if (!warnActive && warnCount < 2) {
+          warnActive = true; warnCount++;
+          mwBtn.style.background = '#f59e0b';
+          mwBtn.style.color = '#050a14';
+          mwBtn.textContent = '⚠ MASTER WARN! KLICKEN!';
+        }
+      }, 2000);
+      activeTimers.push(warnInt);
+
+      mwBtn.onclick = () => {
+        if (warnActive) {
+          warnActive = false; warnHits++;
+          mwBtn.style.background = '#065f46';
+          mwBtn.style.color = '#d1fae5';
+          mwBtn.textContent = `QUITTIERT (${warnHits})`;
+        }
+      };
+
+      stage.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.onclick = () => {
+          clearInterval(warnInt);
+          const v = Number(btn.dataset.opt);
+          const mathOk = v === ans;
+          const totalOk = mathOk && (warnCount === 0 || warnHits >= 1);
+          const timeMs = Date.now() - startTime;
+          recordAnswer('multitask', currentDifficulty, totalOk, timeMs, 'training', `${v} / Warn:${warnHits}`, `${ans} / Warn quittiert`, 'Sowohl Rechnung als auch MASTER WARN müssen beachtet werden.');
+          document.getElementById('focus-feedback').innerHTML = `
+            <div style="margin-top:16px;padding:14px;border-radius:10px;border:1px solid ${totalOk ? 'rgba(52,211,153,0.45)' : 'rgba(251,113,133,0.45)'};background:${totalOk ? 'rgba(6,78,59,0.28)' : 'rgba(136,19,55,0.28)'};">
+              <strong style="color:${totalOk ? 'var(--emerald)' : 'var(--rose)'};">${totalOk ? '✓ Sehr gut!' : '✕ Ausbaufähig'}</strong>
+              <p style="font-size:12px;margin-top:4px;">Rechnung: ${mathOk ? 'Richtig' : 'Falsch'} (${ans}) · Quittierte Warnungen: ${warnHits}/${warnCount}</p>
+              <button id="mt-next" class="btn btn-primary btn-sm" style="margin-top:10px;">Nächste Übung →</button>
+            </div>
+          `;
+          document.getElementById('mt-next').onclick = () => runMultitaskArena(stage);
+        };
+      });
+    }
+
+    // =========================================================================
+    // 6. SEITEN-RENDERER (Dashboard, Trainingsbereiche, Lernhilfen, Prüfung)
+    // =========================================================================
+    function navigateTo(page) {
+      clearTimers();
+      currentPage = page;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+      document.getElementById('main-nav').classList.remove('open');
+
+      const title = document.getElementById('page-title');
+      const sub = document.getElementById('page-subtitle');
+      if (page === 'dashboard') {
+        title.textContent = 'Dashboard & Leistungsübersicht';
+        sub.textContent = 'Dein persönlicher Trainingsfortschritt für das Auswahlverfahren';
+        renderDashboard();
+      } else if (page === 'training') {
+        title.textContent = 'Trainingsbereiche';
+        sub.textContent = 'Alle Module starten ablenkungsfrei im Vollbild-Fokusmodus';
+        renderTrainingHub();
+      } else if (page === 'guides') {
+        title.textContent = 'Lernhilfen & Strategien';
+        sub.textContent = 'Systematische Methoden für RMS, PPT, WFG und alle weiteren Bereiche';
+        renderGuides();
+      } else if (page === 'exam') {
+        title.textContent = 'Prüfungssimulation';
+        sub.textContent = 'Trainingssimulation unter Zeitdruck ohne Lernhilfen';
+        renderExamSetup();
+      }
+      updateHeaderStats();
+    }
+
+    function renderDashboard() {
+      const content = document.getElementById('content-area');
+      const hist = appData.history;
+      const total = hist.length;
+      const ok = hist.filter(h => h.correct).length;
+      const wrong = total - ok;
+      const acc = total ? Math.round((ok / total) * 100) : 0;
+      const avgSec = total ? (hist.reduce((s, h) => s + (h.timeMs || 0), 0) / total / 1000).toFixed(1) : '0.0';
+      const totalMin = total ? Math.round(hist.reduce((s, h) => s + (h.timeMs || 0), 0) / 60000) : 0;
+      const bestExam = appData.exams.length ? Math.max(...appData.exams.map(e => Math.round((e.correct / e.total) * 100))) : null;
+
+      const stats = CATEGORIES.map(cat => {
+        const items = hist.filter(h => h.category === cat.id);
+        const c = items.filter(h => h.correct).length;
+        return { ...cat, total: items.length, correct: c, acc: items.length ? Math.round((c / items.length) * 100) : null };
+      });
+      const practiced = stats.filter(s => s.total > 0);
+      const weakest = practiced.length ? practiced.reduce((a, b) => a.acc <= b.acc ? a : b) : null;
+      const progressPct = Math.round((practiced.length / CATEGORIES.length) * 100);
+
+      // Einfaches SVG-Liniendiagramm
+      let chartSvg = `<div style="text-align:center;color:var(--text-dim);font-size:13px;padding:48px 0;">Noch keine Trainingsdaten vorhanden – absolviere erste Aufgaben!</div>`;
+      if (hist.length > 0) {
+        const slice = hist.slice(-40);
+        const chunk = Math.max(1, Math.ceil(slice.length / 8));
+        const pts = [];
+        for (let i = 0; i < slice.length; i += chunk) {
+          const ch = slice.slice(i, i + chunk);
+          pts.push(Math.round((ch.filter(x => x.correct).length / ch.length) * 100));
+        }
+        if (pts.length === 1) pts.push(pts[0]);
+        const coords = pts.map((v, idx) => {
+          const x = 35 + (idx * (460 / (pts.length - 1)));
+          const y = 135 - (v / 100) * 110;
+          return `${x},${y}`;
+        });
+        chartSvg = `
+          <svg viewBox="0 0 520 160" width="100%" style="max-height:175px;">
+            <line x1="35" y1="25" x2="495" y2="25" stroke="rgba(148,163,184,0.16)" stroke-dasharray="4"/>
+            <line x1="35" y1="80" x2="495" y2="80" stroke="rgba(148,163,184,0.16)" stroke-dasharray="4"/>
+            <line x1="35" y1="135" x2="495" y2="135" stroke="rgba(148,163,184,0.22)"/>
+            <text x="6" y="29" fill="#64748b" font-size="10" font-family="monospace">100%</text>
+            <text x="12" y="84" fill="#64748b" font-size="10" font-family="monospace">50%</text>
+            <text x="18" y="139" fill="#64748b" font-size="10" font-family="monospace">0%</text>
+            <polyline fill="none" stroke="#22d3ee" stroke-width="3" points="${coords.join(' ')}"/>
+            ${coords.map(c => { const [cx, cy] = c.split(','); return `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#06b6d4" stroke="#050a14" stroke-width="1.5"/>`; }).join('')}
+          </svg>
+        `;
+      }
+
+      content.innerHTML = `
+        <div class="grid" style="gap:20px;">
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-color:rgba(34,211,238,0.35);background:rgba(8,145,178,0.12);">
+            <div style="font-size:13px;color:#cffafe;">
+              <strong>Transparenz:</strong> Die Prozentwerte sind deine <strong>eigene Trefferquote</strong> (kein offizielles DLR-Perzentil).
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btn-export" class="btn btn-outline btn-sm">JSON Export</button>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">JSON Import<input id="input-import" type="file" accept=".json" style="display:none;"/></label>
+              <button id="btn-reset" class="btn btn-danger btn-sm">Reset</button>
+            </div>
+          </div>
+
+          <div class="grid grid-4">
+            <div class="card"><div class="kpi-label">Gesamtfortschritt</div><div class="kpi-val" style="color:var(--cyan);">${progressPct}%</div><div class="kpi-sub">${practiced.length} / ${CATEGORIES.length} Bereiche</div></div>
+            <div class="card"><div class="kpi-label">Trefferquote</div><div class="kpi-val" style="color:var(--emerald);">${acc}%</div><div class="kpi-sub">${ok} richtig / ${wrong} falsch</div></div>
+            <div class="card"><div class="kpi-label">Bearbeitungszeit (Ø)</div><div class="kpi-val">${avgSec}s</div><div class="kpi-sub">Gesamt: ${totalMin} Min.</div></div>
+            <div class="card"><div class="kpi-label">Beste Prüfung</div><div class="kpi-val" style="color:var(--amber);">${bestExam !== null ? bestExam + '%' : '—'}</div><div class="kpi-sub">${appData.exams.length} Prüfung(en)</div></div>
+          </div>
+
+          <div class="grid grid-3">
+            <div class="card span-2">
+              <div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:8px;">Leistungsentwicklung</div>
+              ${chartSvg}
+            </div>
+            <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+              <div>
+                <div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:8px;">Nächste Empfehlung</div>
+                <p style="font-size:13px;color:var(--text-muted);">
+                  ${weakest
+                    ? `Dein aktuell schwächster Bereich ist <strong style="color:#fff;">${weakest.short} (${weakest.acc}%)</strong>.`
+                    : 'Starte dein erstes DLR-nahes Modul wie RMS, PPT oder WFG.'}
+                </p>
+              </div>
+              <button class="btn btn-primary btn-block" onclick="startTrainingModule('${weakest ? weakest.id : 'rms'}')">Jetzt trainieren →</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:14px;">Leistung nach Testbereich</div>
+            <div class="grid grid-3">
+              ${stats.map(s => `
+                <div style="background:var(--bg-950);border:1px solid rgba(148,163,184,0.16);border-radius:12px;padding:14px;cursor:pointer;" onclick="startTrainingModule('${s.id}')">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <span style="font-size:13px;font-weight:700;color:#e2e8f0;">${s.code}. ${s.short}</span>
+                    <span style="font-family:var(--font-mono);font-size:13px;font-weight:700;color:${s.acc === null ? '#64748b' : s.acc >= 75 ? '#34d399' : s.acc >= 50 ? '#fbbf24' : '#fb7185'};">${s.acc !== null ? s.acc + '%' : '—'}</span>
+                  </div>
+                  <div style="margin-top:6px;">
+                    <span class="badge ${s.tag === 'dlr' ? 'badge-dlr' : 'badge-ext'}">${s.tag === 'dlr' ? 'DLR-nahes Format' : 'Ergänzende Übung'}</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${s.acc || 0}%;background:${s.color};"></div></div>
+                  <div style="margin-top:6px;font-size:11px;font-family:var(--font-mono);color:var(--text-dim);display:flex;justify-content:space-between;">
+                    <span>${s.total} Aufg.</span><span>${s.correct} richtig</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-export').onclick = () => {
+        try {
+          const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = 'dlr-flightprep-backup.json'; a.click();
+          URL.revokeObjectURL(url);
+          showToast('Daten exportiert.');
+        } catch (e) { showToast('Export in Sandbox blockiert.'); }
+      };
+      document.getElementById('input-import').onchange = e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const p = JSON.parse(r.result);
+            if (!Array.isArray(p.history)) throw new Error();
+            appData = p; safeSaveData(appData); showToast('Import erfolgreich!'); navigateTo('dashboard');
+          } catch (err) { showToast('Ungültige JSON-Datei.'); }
+        };
+        r.readAsText(f);
+      };
+      document.getElementById('btn-reset').onclick = () => {
+        appData = createEmptyData();
+        safeSaveData(appData);
+        showToast('Daten zurückgesetzt.');
+        navigateTo('dashboard');
+      };
+    }
+
+    function renderTrainingHub() {
+      const content = document.getElementById('content-area');
+      content.innerHTML = `
+        <div class="card" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div style="font-size:13px;color:var(--text-muted);">Jedes Training öffnet sich ablenkungsfrei in der <strong>Vollbild-Fokusansicht</strong>.</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:12px;color:var(--text-muted);">Schwierigkeit:</span>
+            <select id="hub-diff" class="select" style="width:auto;padding:7px 12px;font-size:12px;">
+              ${DIFFICULTIES.map(d => `<option value="${d.id}" ${d.id === currentDifficulty ? 'selected' : ''}>${d.label}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-3">
+          ${CATEGORIES.map(c => {
+            const items = appData.history.filter(h => h.category === c.id);
+            const acc = items.length ? Math.round((items.filter(x => x.correct).length / items.length) * 100) : null;
+            return `
+              <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                    <span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;font-family:var(--font-mono);font-weight:800;font-size:12px;color:#050a14;background:${c.color};">${c.code}</span>
+                    <span class="badge ${c.tag === 'dlr' ? 'badge-dlr' : 'badge-ext'}">${c.tag === 'dlr' ? 'DLR-nah' : 'Ergänzend'}</span>
+                  </div>
+                  <h3 style="font-size:16px;font-weight:700;color:#fff;">${c.name}</h3>
+                  <p style="font-size:12px;color:var(--text-muted);margin-top:6px;">${c.desc}</p>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px;">
+                  <span style="font-size:11px;font-family:var(--font-mono);color:var(--text-dim);">${acc !== null ? `Quote: ${acc}%` : 'Neu'}</span>
+                  <button class="btn btn-primary btn-sm" onclick="startTrainingModule('${c.id}')">Training starten</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      document.getElementById('hub-diff').onchange = e => { currentDifficulty = e.target.value; };
+    }
+
+    function renderGuides() {
+      const content = document.getElementById('content-area');
+      content.innerHTML = `
+        <div class="grid grid-2">
+          ${GUIDES.map(g => {
+            const cat = CATEGORIES.find(c => c.id === g.catId);
+            return `
+              <article class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+                <div>
+                  <span class="badge ${cat.tag === 'dlr' ? 'badge-dlr' : 'badge-ext'}">${cat.code}. ${cat.short}</span>
+                  <h3 style="font-size:16px;font-weight:700;color:#fff;margin-top:10px;">${g.title}</h3>
+                  <div style="margin-top:10px;background:var(--bg-950);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:12px;color:#cbd5e1;">
+                    <div style="color:var(--cyan);font-weight:700;margin-bottom:4px;">Schritt-für-Schritt-Methode:</div>
+                    <ul style="padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+                      ${g.method.map(m => `<li>${m}</li>`).join('')}
+                    </ul>
+                  </div>
+                  <p style="font-size:12px;color:#fecdd3;margin-top:10px;"><strong>Typische Fehler:</strong> ${g.mistakes}</p>
+                  <p style="font-size:12px;color:#fde68a;margin-top:4px;"><strong>Speed-Tipp:</strong> ${g.tip}</p>
+                </div>
+                <button class="btn btn-outline btn-sm btn-block" onclick="startTrainingModule('${g.catId}')">Direkt üben: ${cat.short} →</button>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderExamSetup() {
+      const content = document.getElementById('content-area');
+      content.innerHTML = `
+        <div class="card" style="max-width:640px;margin:0 auto;padding:28px;">
+          <span class="badge badge-dlr">TRAININGSSIMULATION</span>
+          <h3 style="font-size:22px;font-weight:800;color:#fff;margin-top:10px;">Prüfungssimulation starten</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:6px;">
+            Zufällige Aufgaben aus Mathematik, Physik, Technik, PPT (Würfelklappen), WFG (Wegfiguren), Konzentration und Englisch im Vollbild-Fokusmodus. Keine Lernhilfen, kein Zwischenfeedback.
+          </p>
+          <div class="grid grid-2" style="margin-top:18px;">
+            <div>
+              <label class="kpi-label" style="display:block;margin-bottom:6px;">Anzahl Aufgaben</label>
+              <select id="exam-count" class="select">
+                <option value="8">8 Aufgaben</option>
+                <option value="12" selected>12 Aufgaben</option>
+                <option value="20">20 Aufgaben</option>
+              </select>
+            </div>
+            <div>
+              <label class="kpi-label" style="display:block;margin-bottom:6px;">Schwierigkeitsgrad</label>
+              <select id="exam-diff" class="select">
+                ${DIFFICULTIES.map(d => `<option value="${d.id}">${d.label}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <button id="start-exam-btn" class="btn btn-primary btn-block" style="margin-top:20px;padding:13px;">Prüfung im Vollbild starten</button>
+        </div>
+      `;
+      document.getElementById('start-exam-btn').onclick = () => {
+        const count = Number(document.getElementById('exam-count').value);
+        const diff = document.getElementById('exam-diff').value;
+        startExamOverlay(count, diff);
+      };
+    }
+
+    function startExamOverlay(total, diff) {
+      const pool = ['math', 'physics', 'tech', 'ppt', 'wfg', 'concentration', 'english'];
+      const tasks = Array.from({ length: total }, () => generateStandardTask(pick(pool), diff));
+      const results = [];
+      let idx = 0;
+      let remainingSec = total * 25;
+      let qStart = Date.now();
+
+      const stage = openFocusOverlay(`PRÜFUNGSSIMULATION`, () => { finish(); });
+      const timerEl = document.getElementById('focus-timer');
+      const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      timerEl.textContent = fmt(remainingSec);
+
+      const cdInt = setInterval(() => {
+        remainingSec--;
+        timerEl.textContent = fmt(Math.max(0, remainingSec));
+        if (remainingSec <= 0) finish();
+      }, 1000);
+      activeTimers.push(cdInt);
+
+      function finish() {
+        clearTimers();
+        const okCount = results.filter(r => r.correct).length;
+        const pct = total ? Math.round((okCount / total) * 100) : 0;
+        const avgMs = results.length ? Math.round(results.reduce((s, r) => s + r.timeMs, 0) / results.length) : 0;
+        appData.exams.push({ id: 'ex-' + Date.now(), date: new Date().toISOString(), total, correct: okCount, avgTimeMs: avgMs });
+        safeSaveData(appData);
+        updateHeaderStats();
+
+        const errors = results.filter(r => !r.correct);
+        stage.innerHTML = `
+          <div class="card" style="padding:28px;">
+            <div style="text-align:center;">
+              <span class="badge badge-dlr">AUSWERTUNG</span>
+              <h3 style="font-size:30px;font-weight:800;color:#fff;margin-top:8px;">${pct}% Trefferquote</h3>
+              <p style="font-size:13px;color:var(--text-muted);">${okCount} / ${total} richtig · Ø ${(avgMs / 1000).toFixed(1)}s pro Aufgabe</p>
+              <button id="exam-done-btn" class="btn btn-primary" style="margin-top:16px;">Zurück zur Übersicht</button>
+            </div>
+            <div style="margin-top:22px;border-top:1px solid var(--border);padding-top:16px;">
+              <h4 style="font-size:15px;font-weight:700;color:#fff;margin-bottom:10px;">Fehleranalyse (${errors.length})</h4>
+              ${errors.length === 0
+                ? `<p style="color:var(--emerald);font-size:13px;font-weight:700;">Keine Fehler – starkes Ergebnis!</p>`
+                : errors.map(e => `
+                    <div style="margin-bottom:10px;padding:12px;border-radius:10px;border:1px solid rgba(251,113,133,0.35);background:rgba(136,19,55,0.2);font-size:12px;">
+                      <div style="font-weight:700;color:#fff;">[${e.category.toUpperCase()}] ${e.prompt}</div>
+                      <div style="color:#fda4af;margin-top:4px;">Deine Antwort: <strong>${e.userAnswer}</strong></div>
+                      <div style="color:#6ee7b7;">Richtige Lösung: <strong>${e.expectedAnswer}</strong></div>
+                      <div style="color:#cbd5e1;margin-top:4px;">${e.explanation}</div>
+                    </div>
+                  `).join('')}
             </div>
           </div>
         `;
+        document.getElementById('exam-done-btn').onclick = closeFocusOverlay;
+      }
 
-        const fmtTime = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-        const cdEl = document.getElementById('exam-countdown');
-        if (cdEl) cdEl.textContent = `⏱ ${fmtTime(Math.max(0, remainingSec))}`;
+      function showQ() {
+        if (idx >= tasks.length) { finish(); return; }
+        const t = tasks[idx];
+        qStart = Date.now();
+        document.getElementById('focus-title').textContent = `PRÜFUNG · AUFGABE ${idx + 1} / ${tasks.length}`;
 
-        document.querySelectorAll('.ex-opt').forEach(btn => {
+        if (t.type === 'ppt') {
+          stage.innerHTML = `
+            <div class="card" style="padding:24px;">
+              <div style="text-align:center;margin-bottom:12px;color:#fff;font-weight:700;">Welcher 3D-Würfel entsteht aus dem Netz?</div>
+              ${renderCubeNetSVG(t.faces)}
+              <div class="grid grid-4" style="margin-top:16px;">
+                ${t.options.map(o => `<button class="opt-btn" data-opt="${o.letter}" style="text-align:center;padding:10px;"><div style="font-family:var(--font-mono);color:var(--cyan);font-weight:800;">${o.letter}</div>${renderIsoCubeSVG(o.triple[0], o.triple[1], o.triple[2], 88)}</button>`).join('')}
+              </div>
+            </div>
+          `;
+        } else if (t.type === 'wfg') {
+          stage.innerHTML = `
+            <div class="card" style="padding:24px;">
+              <div style="color:#fff;font-weight:700;text-align:center;margin-bottom:12px;">${t.prompt}</div>
+              <div style="background:var(--bg-950);border-radius:10px;padding:10px;">${t.svg}</div>
+              <div class="opt-grid">${t.options.map(opt => `<button class="opt-btn" data-opt="${opt}">${opt}</button>`).join('')}</div>
+            </div>
+          `;
+        } else {
+          stage.innerHTML = `
+            <div class="card" style="padding:28px;">
+              <div style="background:var(--bg-950);border:1px solid var(--border);border-radius:12px;padding:20px;font-size:18px;font-weight:700;color:#fff;white-space:pre-line;">${t.prompt}</div>
+              <div class="opt-grid">${t.options.map(opt => `<button class="opt-btn" data-opt="${opt.replace(/"/g, '&quot;')}">${opt}</button>`).join('')}</div>
+            </div>
+          `;
+        }
+
+        stage.querySelectorAll('.opt-btn').forEach(btn => {
           btn.onclick = () => {
             const chosen = btn.dataset.opt;
             const isOk = chosen === t.answer;
             const timeMs = Date.now() - qStart;
-            answers.push({
-              category: t.category, prompt: t.prompt, correct: isOk,
-              timeMs, userAnswer: chosen, expectedAnswer: t.answer, explanation: t.explanation
-            });
-            recordAnswer(t.category, difficulty, isOk, timeMs, 'exam', chosen, t.answer, t.explanation);
+            results.push({ category: t.category, prompt: t.prompt || 'Würfelklappen-Aufgabe', correct: isOk, timeMs, userAnswer: chosen, expectedAnswer: t.answer, explanation: t.explanation });
+            recordAnswer(t.category, diff, isOk, timeMs, 'exam', chosen, t.answer, t.explanation);
             idx++;
-            renderCurrentQ();
+            showQ();
           };
         });
-
-        document.getElementById('btn-abort-exam').onclick = () => {
-          showConfirm('Prüfung abbrechen', 'Möchtest du die laufende Prüfung wirklich abbrechen? Bisher beantwortete Fragen werden ausgewertet.', finishExam);
-        };
       }
 
-      const timer = setInterval(() => {
-        remainingSec--;
-        const cdEl = document.getElementById('exam-countdown');
-        if (cdEl) cdEl.textContent = `⏱ ${Math.floor(Math.max(0, remainingSec) / 60)}:${String(Math.max(0, remainingSec) % 60).padStart(2, '0')}`;
-        if (remainingSec <= 0) {
-          showToast('Zeit abgelaufen! Prüfung wird ausgewertet.', 'info');
-          finishExam();
-        }
-      }, 1000);
-      activeTimers.push(timer);
-
-      renderCurrentQ();
+      showQ();
     }
 
     // =========================================================================
-    // 6. INITIALISIERUNG
+    // 7. INIT
     // =========================================================================
-    document.querySelectorAll('.nav-item').forEach(btn => {
+    document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => navigateTo(btn.dataset.page));
     });
-
     document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-      document.getElementById('main-nav').classList.toggle('hidden');
+      document.getElementById('main-nav').classList.toggle('open');
     });
 
-    window.addEventListener('resize', () => {
-      if (currentPage === 'dashboard') drawPerfChart(appData.history);
-    });
-
-    // App starten
     navigateTo('dashboard');
   </script>
 </body>
