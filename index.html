@@ -309,12 +309,6 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    /* =====================================================================
-       KONFIGURATION FÜR ZENTRALES BACKEND (SUPABASE / EIGENE API)
-       Hinweis: Reines localStorage funktioniert nur im selben Browser.
-       Für geräteübergreifende Konten mit RLS/Server-Auth apiBase oder
-       Supabase-Konfiguration anbinden.
-       ===================================================================== */
     const BACKEND_CFG = {
       apiBase: "",
       supabaseUrl: "",
@@ -334,21 +328,19 @@
     };
     const svg = (k, c = "") => `<svg class="ico ${c}" viewBox="0 0 24 24">${GLYPHS[k] || GLYPHS.modules}</svg>`;
 
-    /* Alle 8 kognitiven Module + ENS + TVT/PHY */
     const TRAINING_MODULES = [
-      { id: "ppt", code: "PPT", name: "Würfelklappen & Raumvorstellung", cat: "Kognitiv", desc: "Mentale Rotation und Klappgeometrie räumlicher Strukturen." },
-      { id: "wfg", code: "WFG", name: "Wegfiguren & Kurvenverfolgung", cat: "Kognitiv", desc: "Präzises Verfolgen von Linien- und Wegführungen unter Zeitdruck." },
-      { id: "rms", code: "RMS", name: "Akustisches Gedächtnis", cat: "Kognitiv", desc: "Merkfähigkeit und Abruf strukturierter Zahlen- und Kennungsfolgen." },
-      { id: "owt", code: "OWT", name: "Instrumente & Wahrnehmung", cat: "Kognitiv", desc: "Schnelles Ablesen und Vergleichen von Skalen- und Anzeigezuständen." },
-      { id: "skt", code: "SKT", name: "Konzentration & Symbolerkennung", cat: "Kognitiv", desc: "Daueraufmerksamkeit und fehlerarme Musterunterscheidung." },
-      { id: "vmc", code: "VMC", name: "Visuelle Merkfähigkeit", cat: "Kognitiv", desc: "Einprägen und Wiedererkennen visueller Positionen und Zeichen." },
-      { id: "krn", code: "KRN", name: "Kopfrechnen", cat: "Kognitiv", desc: "Schnelles Rechnen ohne Taschenrechner inkl. Einheiten und Raten." },
-      { id: "mic", code: "MIC", name: "Multitasking & Instrumentenkoordination", cat: "Kognitiv", desc: "Parallele Steuerung und Priorisierung mehrerer Aufgabenkanäle." },
-      { id: "ens", code: "ENS", name: "Englisch", cat: "Sprache & Technik", desc: "Luftfahrt- und Technikvokabular, Präzision und Leseverständnis." },
-      { id: "tvt", code: "TVT/PHY", name: "Technisches Verständnis & Physik", cat: "Physik & Technik", desc: "Mechanik, Energie, Elektrik, Fluide, Optik, Thermodynamik & Flugphysik." }
+      { id: "ppt", code: "PPT", name: "Würfelklappen & Raumvorstellung", cat: "Kognitiv", desc: "Mentale Rotation, Klappgeometrie, Spiegelung und Kantenlogik." },
+      { id: "wfg", code: "WFG", name: "Wegfiguren & Kurvenverfolgung", cat: "Kognitiv", desc: "Präzises Verfolgen verzweigter Linien- und Wegführungen." },
+      { id: "rms", code: "RMS", name: "Akustisches Gedächtnis", cat: "Kognitiv", desc: "Merkfähigkeit und Abruf von Kennungen, Zahlen und Reihenfolgen." },
+      { id: "owt", code: "OWT", name: "Instrumente & Wahrnehmung", cat: "Kognitiv", desc: "Skalenwerte, Grenzwerte, Trends und Abweichungen erfassen." },
+      { id: "skt", code: "SKT", name: "Konzentration & Symbolerkennung", cat: "Kognitiv", desc: "Zielsymbole, Regelausnahmen und fehlerarme Mustererkennung." },
+      { id: "vmc", code: "VMC", name: "Visuelle Merkfähigkeit", cat: "Kognitiv", desc: "Rasterpositionen, Symbole und räumliche Zuordnungen merken." },
+      { id: "krn", code: "KRN", name: "Kopfrechnen", cat: "Kognitiv", desc: "Rechnen ohne Taschenrechner, Einheiten, Anteile und Raten." },
+      { id: "mic", code: "MIC", name: "Multitasking & Instrumentenkoordination", cat: "Kognitiv", desc: "Parallele Signalverarbeitung, Priorisierung und Regelanwendung." },
+      { id: "ens", code: "ENS", name: "Englisch", cat: "Sprache & Technik", desc: "Luftfahrt-/Technikvokabular, Präzision, Fehler und Kontext." },
+      { id: "tvt", code: "TVT/PHY", name: "Technisches Verständnis & Physik", cat: "Physik & Technik", desc: "8 Themengebiete mit Zeichnungen, Rechnungen und Analysen." }
     ];
 
-    /* 8 Physik-Themengebiete */
     const PHY_TOPICS = [
       { id: "mech", name: "Mechanik & Kräfte", desc: "Kraft, Masse, Beschleunigung, Gewichtskraft, Reibung, Hebel, Drehmoment & Trägheit" },
       { id: "energy", name: "Arbeit, Energie & Leistung", desc: "Mechanische Arbeit, Bewegungs- & Lageenergie, Wirkungsgrad & Energieumwandlung" },
@@ -372,9 +364,9 @@
       { sym: "FA = ½ · ρ · v² · A · cA", unit: "N", note: "Dynamischer Auftrieb, Staudruck, Widerstand & Anstellwinkel." }
     ];
 
-    const USERS_KEY = "dlr_fp_users_v2";
-    const SESSION_KEY = "dlr_fp_session_v2";
-    const accKey = (u) => `dlr_fp_store_${u}`;
+    const USERS_KEY = "dlr_fp_users_v3";
+    const SESSION_KEY = "dlr_fp_session_v3";
+    const accKey = (u) => `dlr_fp_store_v3_${u}`;
 
     let currentUser = null;
     let store = {
@@ -472,9 +464,6 @@
       await saveStore();
     }
 
-    /* =====================================================================
-       AUFGABENGENERATOREN FÜR ALLE MODULE & 8 PHYSIK-THEMENGEBIETE
-       ===================================================================== */
     function buildMcq(opts, corr) {
       const mixed = shuf(Array.from(new Set(opts)));
       const idx = mixed.indexOf(corr);
@@ -687,7 +676,6 @@
         };
       }
 
-      // 8. TECHNISCHE SYSTEME & GRUNDLEGENDE ZUSAMMENHÄNGE
       const mc = buildMcq([
         "In einer Wirkungskette mit Verlusten (η < 1) ist die Nutzleistung stets kleiner als die zugeführte Gesamtleistung.",
         "Eine Übersetzung ins Schnelle erhöht gleichzeitig das verfügbare Drehmoment.",
@@ -711,52 +699,68 @@
     function genModuleTask(modId) {
       if (modId === "tvt") return genPhysicsTask(selectedTopic, "Anspruchsvoll");
       if (modId === "krn") {
-        const a = rInt(14, 38), b = pick([3, 4, 5, 6, 7, 8]);
-        const ans = a * b;
-        const mc = buildMcq([`${ans}`, `${ans + b}`, `${Math.max(1, ans - b)}`, `${ans + 10}`], `${ans}`);
-        return { moduleId: "krn", topic: "krn", diff: "Training", format: "Kopfrechnen", prompt: `Berechne ohne Taschenrechner: ${a} × ${b} = ?`, ...mc };
+        const sub = rInt(1, 3);
+        if (sub === 1) {
+          const a = rInt(15, 45), b = pick([3, 4, 5, 6, 8]);
+          const ans = a * b;
+          const mc = buildMcq([`${ans}`, `${ans + b}`, `${Math.max(1, ans - b)}`, `${ans + 12}`], `${ans}`);
+          return { moduleId: "krn", topic: "krn", diff: "Training", format: "Kopfrechnen (Produkt)", prompt: `${a} × ${b} = ? (ohne Taschenrechner)`, ...mc, fb: { asked: "Produkt berechnen.", law: "Teilprodukte addieren.", formula: "a · b", steps: `${a} · ${b} = ${ans}.`, why: "Zerlegung erleichtert Kopfrechnen." } };
+        }
+        if (sub === 2) {
+          const pct = pick([10, 20, 25, 50]), base = pick([80, 120, 160, 240]);
+          const ans = (base * pct) / 100;
+          const mc = buildMcq([`${ans}`, `${base - ans}`, `${base + ans}`, `${ans * 2}`], `${ans}`);
+          return { moduleId: "krn", topic: "krn", diff: "Training", format: "Prozentrechnung", prompt: `Wie viel sind ${pct} % von ${base}?`, ...mc, fb: { asked: "Prozentwert.", law: "Prozentsatz in Bruch wandeln.", formula: "W = G · p%", steps: `${base} · (${pct}/100) = ${ans}.`, why: `${pct}% entspricht einem Bruchteil.` } };
+        }
+        const mVal = pick([1500, 2500, 3200, 4800]);
+        const ans = `${(mVal / 1000).toFixed(1)} km`;
+        const mc = buildMcq([ans, `${mVal * 10} km`, `${(mVal / 100).toFixed(1)} km`, `${mVal} km`], ans);
+        return { moduleId: "krn", topic: "krn", diff: "Training", format: "Einheiten umrechnen", prompt: `Rechne ${mVal} m in Kilometer (km) um:`, ...mc, fb: { asked: "Umrechnung m -> km.", law: "1 km = 1000 m.", formula: "s[km] = s[m] / 1000", steps: `${mVal} / 1000 = ${ans}.`, why: "Durch 1000 teilen." } };
       }
       if (modId === "ens") {
-        const items = [
-          { q: "Choose the closest meaning of 'mitigate':", a: "reduce severity", o: ["reduce severity", "accelerate rapidly", "ignore completely", "measure altitude"] },
-          { q: "Select the aviation term for 'Höhenmesser':", a: "altimeter", o: ["altimeter", "airspeed indicator", "heading bug", "flaps lever"] }
+        const bank = [
+          { q: "Choose the closest meaning of 'mitigate':", a: "reduce severity", o: ["reduce severity", "accelerate rapidly", "ignore completely", "measure altitude"], why: "'Mitigate' bedeutet abmildern/verringern." },
+          { q: "Which instrument measures 'Höhe / altitude'?", a: "altimeter", o: ["altimeter", "airspeed indicator", "compass heading", "fuel gauge"], why: "Altimeter = Höhenmesser." },
+          { q: "Find the error in: 'The pilot check the checklist before takeoff.'", a: "Verb form should be 'checks' (third-person singular)", o: ["Verb form should be 'checks' (third-person singular)", "No error in the sentence", "'Checklist' must be plural", "'Before' means after"], why: "3. Person Singular Präsens erfordert '-s'." }
         ];
-        const it = pick(items);
+        const it = pick(bank);
         const mc = buildMcq(it.o, it.a);
-        return { moduleId: "ens", topic: "ens", diff: "Training", format: "Englisch & Technik", prompt: it.q, ...mc };
+        return { moduleId: "ens", topic: "ens", diff: "Training", format: "Englisch & Technik", prompt: it.q, ...mc, fb: { asked: "Sprach- und Technikverständnis.", law: "Präzise Fachterminologie & Grammatik.", formula: "–", steps: `Korrekt: ${it.a}.`, why: it.why } };
       }
       if (modId === "ppt") {
         const deg = pick([90, 180, 270]);
-        const mc = buildMcq([`${deg}° im Uhrzeigersinn`, `${360 - deg}° im Uhrzeigersinn`, "Keine Drehung", "Spiegelung ohne Drehung"], `${deg}° im Uhrzeigersinn`);
-        return { moduleId: "ppt", topic: "ppt", diff: "Training", format: "Raumvorstellung (PPT)", prompt: `Ein räumliches Objekt wird um ${deg}° gedreht. Welche Beschreibung passt?`, ...mc };
+        const mc = buildMcq([`${deg}° im Uhrzeigersinn`, `${360 - deg}° im Uhrzeigersinn`, "Keine Drehung", "Spiegelung"], `${deg}° im Uhrzeigersinn`);
+        return { moduleId: "ppt", topic: "ppt", diff: "Training", format: "Raumvorstellung (PPT)", prompt: `Ein Objekt wird um ${deg}° gedreht. Welche Drehung entspricht dem direkt?`, ...mc, fb: { asked: "Drehwinkel.", law: "Rotation um den eigenen Mittelpunkt.", formula: "–", steps: `${deg}° im Uhrzeigersinn.`, why: "Direkte Winkelangabe." } };
       }
       if (modId === "wfg") {
-        const mc = buildMcq(["Pfad 2", "Pfad 1", "Pfad 3", "Pfad 4"], "Pfad 2");
-        return { moduleId: "wfg", topic: "wfg", diff: "Training", format: "Kurvenverfolgung (WFG)", prompt: "Verfolge die Linie von Startpunkt S2 ohne Kreuzungsfehler zu Ziel:", ...mc };
+        const svgPath = `<svg width="420" height="95" viewBox="0 0 420 95" style="max-width:100%;height:auto;background:#080f1c;border:1px solid var(--line);border-radius:10px;"><path d="M35 30 L140 30 L210 65 L320 65 L380 30" fill="none" stroke="#38bdf8" stroke-width="2.5"/><text x="35" y="20" fill="#eef4fb" font-size="11">S1</text><text x="380" y="20" fill="#22c55e" font-size="11">Z1</text></svg>`;
+        const mc = buildMcq(["Ziel Z1", "Ziel Z2", "Ziel Z3", "Ziel Z4"], "Ziel Z1");
+        return { moduleId: "wfg", topic: "wfg", diff: "Training", format: "Wegfiguren (WFG)", prompt: "Folge der Linie von S1 bis zum Endpunkt:", svg: svgPath, ...mc, fb: { asked: "Endpunkt der Linie.", law: "Linienführung konzentriert verfolgen.", formula: "–", steps: "Linie endet bei Ziel Z1.", why: "Durchgängige Linienführung." } };
       }
       if (modId === "rms") {
         const seq = `${rInt(1, 9)}-${rInt(1, 9)}-${rInt(1, 9)}-${rInt(1, 9)}`;
-        const mc = buildMcq([seq, seq.split("-").reverse().join("-"), "0-0-0-0", "1-2-3-4"], seq);
-        return { moduleId: "rms", topic: "rms", diff: "Training", format: "Akustisches Gedächtnis (RMS)", prompt: `Welche Kennungsfolge wurde genannt: ${seq} ?`, ...mc };
+        const mc = buildMcq([seq, seq.split("-").reverse().join("-"), "0-0-0-0", "2-4-6-8"], seq);
+        return { moduleId: "rms", topic: "rms", diff: "Training", format: "Akustisches Gedächtnis (RMS)", prompt: `Kennungsfolge: ${seq} — Welche Folge ist identisch?`, ...mc, fb: { asked: "Reihenfolge abrufen.", law: "Serielle Merkfähigkeit.", formula: "–", steps: `Exakte Folge: ${seq}.`, why: "Reihenfolge stimmt überein." } };
       }
       if (modId === "owt") {
-        const v = pick([120, 140, 160, 180]);
-        const mc = buildMcq([`${v} kt`, `${v - 20} kt`, `${v + 30} kt`, `${v / 2} kt`], `${v} kt`);
-        return { moduleId: "owt", topic: "owt", diff: "Training", format: "Instrumente (OWT)", prompt: `Anzeige der Fluggeschwindigkeit steht auf ${v} kt. Welcher Wert ist abgelesen?`, ...mc };
+        const v = pick([110, 130, 150, 170]), target = 140;
+        const diffVal = v - target;
+        const ans = diffVal === 0 ? "Im Soll (0 kt)" : `${diffVal > 0 ? "+" : ""}${diffVal} kt zum Soll (${target} kt)`;
+        const mc = buildMcq([ans, "Im Soll (0 kt)", "+50 kt zum Soll", "-45 kt zum Soll"], ans);
+        return { moduleId: "owt", topic: "owt", diff: "Training", format: "Instrumente (OWT)", prompt: `Anzeige zeigt ${v} kt. Sollwert ist ${target} kt. Welche Abweichung liegt vor?`, ...mc, fb: { asked: "Abweichung vom Sollwert.", law: "Istwert minus Sollwert.", formula: "Δ = Ist - Soll", steps: `${v} - ${target} = ${diffVal} kt.`, why: "Differenz zwischen Anzeige und Zielwert." } };
       }
       if (modId === "skt") {
         const sym = pick(["◆", "▲", "●", "■"]);
         const mc = buildMcq([sym, "◆", "▲", "●"], sym);
-        return { moduleId: "skt", topic: "skt", diff: "Training", format: "Konzentration (SKT)", prompt: `Zielsymbol in der Reihe ist ${sym}. Wähle das passende Zeichen:`, ...mc };
+        return { moduleId: "skt", topic: "skt", diff: "Training", format: "Konzentration (SKT)", prompt: `Zielsymbol: ${sym} — Wähle das identische Symbol:`, ...mc, fb: { asked: "Symbolabgleich.", law: "Aufmerksamkeit & Genauigkeit.", formula: "–", steps: `Zielsymbol ist ${sym}.`, why: "Exakter visueller Abgleich." } };
       }
       if (modId === "vmc") {
-        const code = `A${rInt(1, 9)}-B${rInt(1, 9)}`;
-        const mc = buildMcq([code, "X0-Y0", "A1-A2", "C9-D9"], code);
-        return { moduleId: "vmc", topic: "vmc", diff: "Training", format: "Visuelle Merkfähigkeit (VMC)", prompt: `Gemerkte Rasterkennung war ${code}. Welche Kennung stimmt?`, ...mc };
+        const code = `R${rInt(1, 4)}-S${rInt(1, 4)}`;
+        const mc = buildMcq([code, "R1-S1", "R4-S4", "R2-S3"], code);
+        return { moduleId: "vmc", topic: "vmc", diff: "Training", format: "Visuelle Merkfähigkeit (VMC)", prompt: `Gemerkte Rasterposition: ${code}. Welche Position gehört dazu?`, ...mc, fb: { asked: "Positionszuordnung.", law: "Visuelles Kurzzeitgedächtnis.", formula: "–", steps: `Position: ${code}.`, why: "Exakte Reihe/Spalte." } };
       }
-      // MIC
-      const mc = buildMcq(["Frequenzwechsel zuerst, dann Trend prüfen", "Anzeige ignorieren", "Nur eine Aufgabe bearbeiten", "Abbruch ohne Prüfung"], "Frequenzwechsel zuerst, dann Trend prüfen");
-      return { moduleId: "mic", topic: "mic", diff: "Training", format: "Multitasking (MIC)", prompt: "Parallele Aufgaben (Funk + Instrumententrend): Was ist sinnvoll priorisiert?", ...mc };
+      const mc = buildMcq(["Frequenzwechsel zuerst, dann Trend prüfen", "Anzeige ignorieren", "Nur eine Aufgabe bearbeiten", "Ohne Prüfung abbrechen"], "Frequenzwechsel zuerst, dann Trend prüfen");
+      return { moduleId: "mic", topic: "mic", diff: "Training", format: "Multitasking (MIC)", prompt: "Parallele Aufgaben (Funk + Trend): Was hat sinnvolle Priorität?", ...mc, fb: { asked: "Aufgabenpriorisierung.", law: "Strukturiertes Abarbeiten unter Last.", formula: "–", steps: "Erst Funk/Kanal, dann Trend prüfen.", why: "Systematische Priorisierung verhindert Fehler." } };
     }
 
     function genExamSet(count = 10) {
@@ -769,9 +773,6 @@
       });
     }
 
-    /* =====================================================================
-       FOKUS-SESSION (TRAINING & PRÜFUNGSSIMULATION)
-       ===================================================================== */
     let activeSession = null;
 
     function openFocus(title, sec, onExpire) {
@@ -952,9 +953,6 @@
       step();
     }
 
-    /* =====================================================================
-       ALLE 7 HAUPTBEREICHE
-       ===================================================================== */
     function renderDashboard(ws) {
       const atts = store.attempts;
       const total = atts.length;
@@ -1150,6 +1148,20 @@
     }
 
     function renderAnalytics(ws) {
+      const modRows = TRAINING_MODULES.map(m => {
+        const list = store.attempts.filter(a => a.moduleId === m.id);
+        const okC = list.filter(x => x.correct).length;
+        const pct = list.length > 0 ? Math.round((okC / list.length) * 100) : null;
+        const avgS = list.length > 0 ? (list.reduce((s, x) => s + (x.durationMs || 0), 0) / list.length / 1000).toFixed(1) : "--";
+        return `<tr>
+          <td><strong>${m.code}</strong> · ${m.name}</td>
+          <td>${list.length}</td>
+          <td>${okC} / ${Math.max(0, list.length - okC)}</td>
+          <td>${pct === null ? "--" : `${pct} %`}</td>
+          <td>${avgS === "--" ? "--" : `${avgS} s`}</td>
+        </tr>`;
+      }).join("");
+
       const topicRows = PHY_TOPICS.map(t => {
         const list = store.attempts.filter(a => a.topic === t.id);
         const okC = list.filter(x => x.correct).length;
@@ -1168,10 +1180,18 @@
         <div class="head-row">
           <div>
             <h1 class="h1">Leistungsanalyse</h1>
-            <p class="sub">Detaillierte Auswertung nach Physik-Themengebieten auf Basis deiner realen Versuche.</p>
+            <p class="sub">Detaillierte Auswertung nach Modulen und Physik-Themengebieten auf Basis deiner realen Versuche.</p>
           </div>
         </div>
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-top"><div class="card-title">Auswertung nach Trainingsmodulen</div></div>
+          <table class="formula-table">
+            <thead><tr><th>Modul</th><th>Versuche</th><th>Richtig / Falsch</th><th>Quote</th><th>Ø Zeit</th></tr></thead>
+            <tbody>${modRows}</tbody>
+          </table>
+        </div>
         <div class="card">
+          <div class="card-top"><div class="card-title">Auswertung nach Physik-Themengebieten</div></div>
           <table class="formula-table">
             <thead><tr><th>Themengebiet</th><th>Versuche</th><th>Richtig / Falsch</th><th>Quote</th><th>Ø Zeit</th></tr></thead>
             <tbody>${topicRows}</tbody>
@@ -1249,9 +1269,6 @@
       else renderDashboard(ws);
     }
 
-    /* =====================================================================
-       AUTH-LOGIK (BENUTZERNAME + PASSWORT, KEINE E-MAIL)
-       ===================================================================== */
     function setAuthErr(msg) {
       const el = document.getElementById("auth-err");
       el.textContent = msg || "";
