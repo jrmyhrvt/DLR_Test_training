@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DLR FlightPrep PRO – Aviation Trainingsplattform</title>
+  <title>DLR FlightPrep PRO – Physik & Mehrbenutzer-Plattform</title>
   <style>
     :root {
       --bg-cockpit: #050a12;
@@ -41,113 +41,75 @@
     }
 
     .ico {
-      width: 18px;
-      height: 18px;
-      stroke: currentColor;
-      stroke-width: 1.75;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      fill: none;
-      flex-shrink: 0;
+      width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.75;
+      stroke-linecap: round; stroke-linejoin: round; fill: none; flex-shrink: 0;
     }
     .ico-lg { width: 22px; height: 22px; }
     .ico-cyan { color: var(--cyan); }
 
+    .auth-wrap {
+      min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
+    }
+    .auth-card {
+      width: 100%; max-width: 430px;
+      background: linear-gradient(180deg, rgba(16, 28, 49, 0.96), rgba(11, 19, 34, 0.99));
+      border: 1px solid var(--line); border-radius: var(--r-xl);
+      padding: 26px 24px; box-shadow: var(--shadow);
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 0.82rem; font-weight: 600; color: var(--text-2); }
+    .err-msg {
+      background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5; border-radius: var(--r-md); padding: 9px 12px;
+      font-size: 0.84rem; margin-bottom: 14px;
+    }
+
     .layout {
-      display: grid;
-      grid-template-columns: 260px minmax(0, 1fr);
-      min-height: 100vh;
+      display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh;
     }
-
     .rail {
-      background: rgba(7, 13, 24, 0.95);
-      border-right: 1px solid var(--line);
-      padding: 20px 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
+      background: rgba(7, 13, 24, 0.95); border-right: 1px solid var(--line);
+      padding: 20px 15px; display: flex; flex-direction: column; gap: 20px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
     }
-
     .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; gap: 11px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--line);
     }
-
     .brand-box {
-      width: 40px;
-      height: 40px;
-      border-radius: var(--r-md);
-      background: rgba(34, 211, 238, 0.12);
-      border: 1px solid var(--line-hi);
-      display: grid;
-      place-items: center;
-      color: var(--cyan);
+      width: 40px; height: 40px; border-radius: var(--r-md);
+      background: rgba(34, 211, 238, 0.12); border: 1px solid var(--line-hi);
+      display: grid; place-items: center; color: var(--cyan);
     }
-
     .brand-title { font-size: 0.96rem; font-weight: 700; }
     .brand-sub { font-size: 0.73rem; color: var(--text-2); }
 
-    .nav { display: flex; flex-direction: column; gap: 4px; }
-
-    .nav-btn {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: var(--r-md);
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-2);
-      font-size: 0.88rem;
-      font-weight: 500;
-      text-align: left;
-      cursor: pointer;
-      transition: all 0.15s ease;
+    .user-box {
+      background: rgba(16, 28, 49, 0.85); border: 1px solid var(--line);
+      border-radius: var(--r-md); padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 8px;
     }
+    .user-name { font-size: 0.9rem; font-weight: 700; color: var(--cyan); }
+    .user-meta { font-size: 0.72rem; color: var(--text-3); }
 
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 10px 12px; border-radius: var(--r-md); border: 1px solid transparent;
+      background: transparent; color: var(--text-2); font-size: 0.88rem; font-weight: 500;
+      text-align: left; cursor: pointer; transition: all 0.15s ease;
+    }
     .nav-btn:hover { background: rgba(255, 255, 255, 0.03); color: var(--text-1); }
     .nav-btn.active {
-      background: rgba(34, 211, 238, 0.12);
-      border-color: var(--line-hi);
-      color: var(--cyan);
-      font-weight: 600;
+      background: rgba(34, 211, 238, 0.12); border-color: var(--line-hi);
+      color: var(--cyan); font-weight: 600;
     }
 
-    .rail-foot {
-      margin-top: auto;
-      padding-top: 14px;
-      border-top: 1px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .content {
-      padding: 28px 32px 54px;
-      max-width: 1400px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
+    .content { padding: 28px 32px 54px; max-width: 1360px; width: 100%; margin: 0 auto; }
     .head-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 14px;
-      margin-bottom: 22px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--line);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      gap: 14px; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid var(--line);
     }
-
     .h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.015em; }
     .sub { font-size: 0.88rem; color: var(--text-2); margin-top: 3px; }
 
@@ -157,224 +119,100 @@
 
     .card {
       background: linear-gradient(180deg, rgba(16, 28, 49, 0.94), rgba(11, 19, 34, 0.98));
-      border: 1px solid var(--line);
-      border-radius: var(--r-xl);
-      padding: 18px 20px;
-      box-shadow: var(--shadow);
+      border: 1px solid var(--line); border-radius: var(--r-xl);
+      padding: 18px 20px; box-shadow: var(--shadow);
     }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .card-title {
-      font-size: 0.96rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .cap {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-2);
-    }
-
-    .val {
-      font-size: 1.62rem;
-      font-weight: 700;
-      margin: 4px 0 2px;
-      font-variant-numeric: tabular-nums;
-    }
-
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .card-title { font-size: 0.96rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .cap { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-2); }
+    .val { font-size: 1.58rem; font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
     .note { font-size: 0.78rem; color: var(--text-3); }
 
     .pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      border: 1px solid transparent;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 600; border: 1px solid transparent; white-space: nowrap;
     }
-
-    .pill-dlr {
-      background: rgba(34, 211, 238, 0.11);
-      color: var(--cyan);
-      border-color: rgba(34, 211, 238, 0.28);
-    }
-
-    .pill-ext {
-      background: rgba(148, 163, 184, 0.10);
-      color: #cbd5e1;
-      border-color: rgba(148, 163, 184, 0.22);
-    }
+    .pill-dlr { background: rgba(34, 211, 238, 0.11); color: var(--cyan); border-color: rgba(34, 211, 238, 0.28); }
+    .pill-ext { background: rgba(148, 163, 184, 0.10); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.22); }
 
     .bar {
-      width: 100%;
-      height: 7px;
-      border-radius: 999px;
-      background: rgba(148, 184, 224, 0.12);
-      overflow: hidden;
-      margin-top: 6px;
+      width: 100%; height: 7px; border-radius: 999px;
+      background: rgba(148, 184, 224, 0.12); overflow: hidden; margin-top: 6px;
     }
-
     .bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--teal), var(--cyan));
-      border-radius: 999px;
-      transition: width 0.25s ease;
+      height: 100%; background: linear-gradient(90deg, var(--teal), var(--cyan));
+      border-radius: 999px; transition: width 0.25s ease;
     }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 9px 14px;
-      border-radius: var(--r-md);
-      border: 1px solid var(--line);
-      background: var(--bg-surface);
-      color: var(--text-1);
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 14px; border-radius: var(--r-md); border: 1px solid var(--line);
+      background: var(--bg-surface); color: var(--text-1); font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
     }
-
     .btn:hover:not(:disabled) { border-color: var(--line-hi); background: var(--bg-card-alt); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary {
       background: linear-gradient(135deg, #0e7490, #0f766e);
-      border-color: rgba(34, 211, 238, 0.45);
-      color: #ffffff;
+      border-color: rgba(34, 211, 238, 0.45); color: #ffffff;
     }
     .btn-abort {
-      background: rgba(239, 68, 68, 0.16);
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5;
     }
     .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
 
-    select, input[type="text"], input[type="number"] {
-      background: var(--bg-surface);
-      color: var(--text-1);
-      border: 1px solid var(--line);
-      border-radius: var(--r-md);
-      padding: 8px 11px;
-      font-size: 0.88rem;
+    select, input[type="text"], input[type="password"], input[type="number"] {
+      background: var(--bg-surface); color: var(--text-1); border: 1px solid var(--line);
+      border-radius: var(--r-md); padding: 8px 11px; font-size: 0.88rem;
     }
 
     .box {
-      background: rgba(7, 13, 24, 0.75);
-      border: 1px solid var(--line);
-      border-radius: var(--r-lg);
-      padding: 14px 16px;
-      margin-top: 12px;
+      background: rgba(7, 13, 24, 0.75); border: 1px solid var(--line);
+      border-radius: var(--r-lg); padding: 14px 16px; margin-top: 12px;
     }
-
     .box h4 {
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--cyan);
-      margin-bottom: 6px;
+      font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--cyan); margin-bottom: 6px;
     }
 
-    .clean-list {
-      padding-left: 18px;
-      color: var(--text-2);
-      font-size: 0.88rem;
+    .formula-table {
+      width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem;
     }
-    .clean-list li { margin-bottom: 4px; }
+    .formula-table th, .formula-table td {
+      padding: 8px 10px; border-bottom: 1px solid rgba(148, 184, 224, 0.10); text-align: left;
+    }
+    .formula-table th { color: var(--cyan); font-size: 0.74rem; text-transform: uppercase; }
 
-    /* Eigenständige Fokus-/Testansicht */
     .focus-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: var(--bg-cockpit);
-      display: none;
-      flex-direction: column;
-      overflow-y: auto;
+      position: fixed; inset: 0; z-index: 9999; background: var(--bg-cockpit);
+      display: none; flex-direction: column; overflow-y: auto;
     }
     .focus-layer.active { display: flex; }
-
     .focus-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 13px 22px;
-      background: rgba(7, 13, 24, 0.96);
-      border-bottom: 1px solid var(--line);
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 13px 22px; background: rgba(7, 13, 24, 0.96);
+      border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20;
     }
-
     .focus-timer {
-      font-variant-numeric: tabular-nums;
-      font-weight: 700;
-      font-size: 0.94rem;
-      padding: 5px 11px;
-      border-radius: var(--r-md);
-      background: var(--bg-card);
-      border: 1px solid var(--line-hi);
-      color: var(--cyan);
+      font-variant-numeric: tabular-nums; font-weight: 700; font-size: 0.94rem;
+      padding: 5px 11px; border-radius: var(--r-md);
+      background: var(--bg-card); border: 1px solid var(--line-hi); color: var(--cyan);
     }
+    .focus-main { flex: 1; max-width: 960px; width: 100%; margin: 0 auto; padding: 28px 20px 56px; }
 
-    .focus-main {
-      flex: 1;
-      max-width: 980px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 28px 20px 56px;
-    }
-
-    .opt-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 16px;
-    }
-
+    .opt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
     .opt-btn {
-      background: var(--bg-surface);
-      border: 1px solid var(--line);
-      border-radius: var(--r-lg);
-      padding: 14px;
-      color: var(--text-1);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
+      background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+      padding: 14px; color: var(--text-1); font-weight: 600; cursor: pointer; text-align: left;
       transition: all 0.15s ease;
     }
     .opt-btn:hover { border-color: var(--cyan); background: var(--bg-card-alt); }
 
     .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 10000;
-      background: var(--bg-card);
-      border: 1px solid var(--line-hi);
-      color: var(--text-1);
-      padding: 10px 15px;
-      border-radius: var(--r-md);
-      box-shadow: var(--shadow);
-      font-size: 0.86rem;
-      display: none;
+      position: fixed; bottom: 20px; right: 20px; z-index: 10000;
+      background: var(--bg-card); border: 1px solid var(--line-hi); color: var(--text-1);
+      padding: 10px 15px; border-radius: var(--r-md); box-shadow: var(--shadow);
+      font-size: 0.86rem; display: none;
     }
     .toast.show { display: block; }
 
@@ -382,7 +220,6 @@
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-
     @media (max-width: 780px) {
       .layout { grid-template-columns: 1fr; }
       .rail { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
@@ -392,7 +229,42 @@
   </style>
 </head>
 <body>
-  <div class="layout" id="app-layout">
+  <div class="auth-wrap" id="auth-gate">
+    <div class="auth-card">
+      <div class="brand" style="margin-bottom:18px;">
+        <div class="brand-box" id="auth-brand-ico"></div>
+        <div>
+          <div class="brand-title">DLR FlightPrep PRO</div>
+          <div class="brand-sub" id="auth-sub">Anmeldung mit Benutzername</div>
+        </div>
+      </div>
+
+      <div id="auth-err" class="err-msg" style="display:none;" role="alert"></div>
+
+      <form id="auth-form" novalidate>
+        <div class="field">
+          <label for="u-input">Benutzername</label>
+          <input type="text" id="u-input" autocomplete="username" placeholder="z. B. anna_99" required />
+        </div>
+        <div class="field">
+          <label for="p-input">Passwort</label>
+          <input type="password" id="p-input" autocomplete="current-password" placeholder="Mindestens 6 Zeichen" required />
+        </div>
+        <div class="field" id="p2-wrap" style="display:none;">
+          <label for="p2-input">Passwort wiederholen</label>
+          <input type="password" id="p2-input" autocomplete="new-password" placeholder="Passwort bestätigen" />
+        </div>
+        <button type="submit" class="btn btn-primary" id="auth-submit" style="width:100%;">Anmelden</button>
+      </form>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;color:var(--text-2);">
+        <span id="auth-hint">Noch kein Konto?</span>
+        <button type="button" class="btn btn-sm" id="auth-toggle">Konto erstellen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="layout" id="app-layout" style="display:none;">
     <aside class="rail">
       <div class="brand">
         <div class="brand-box" id="brand-ico"></div>
@@ -402,271 +274,97 @@
         </div>
       </div>
 
-      <nav class="nav" aria-label="Hauptnavigation">
+      <div class="user-box">
+        <div>
+          <div class="cap">Benutzerkonto</div>
+          <div class="user-name" id="user-label">-</div>
+          <div class="user-meta" id="sync-status">Kontospeicher aktiv</div>
+        </div>
+        <button class="btn btn-sm" id="logout-btn">Abmelden</button>
+      </div>
+
+      <nav class="nav">
         <button class="nav-btn active" data-tab="dashboard" id="tab-dashboard"></button>
         <button class="nav-btn" data-tab="modules" id="tab-modules"></button>
-        <button class="nav-btn" data-tab="handbook" id="tab-handbook"></button>
+        <button class="nav-btn" data-tab="physics" id="tab-physics"></button>
         <button class="nav-btn" data-tab="exam" id="tab-exam"></button>
       </nav>
-
-      <div class="rail-foot">
-        <button class="btn btn-sm" id="act-export"></button>
-        <button class="btn btn-sm" id="act-import"></button>
-        <input type="file" id="file-in" accept="application/json" style="display:none;" />
-        <button class="btn btn-sm" id="act-test"></button>
-      </div>
     </aside>
 
     <main class="content" id="content"></main>
   </div>
 
-  <div class="focus-layer" id="focus-layer" role="dialog" aria-modal="true">
+  <div class="focus-layer" id="focus-layer">
     <div class="focus-bar">
-      <button class="btn btn-abort btn-sm" id="btn-cancel"></button>
-      <div id="focus-label" style="font-size:0.86rem;font-weight:600;color:var(--text-2);"></div>
+      <button class="btn btn-abort btn-sm" id="btn-cancel">Abbrechen</button>
+      <div id="focus-title" style="font-size:0.86rem;color:var(--text-2);"></div>
       <div class="focus-timer" id="focus-timer">--:--</div>
     </div>
     <div class="focus-main" id="focus-main"></div>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast"></div>
 
   <script>
     /* =====================================================================
-       1. EINHEITLICHE SVG-PIKTOGRAMME
+       KONFIGURATION FÜR ZENTRALES BACKEND (OPTIONAL)
        ===================================================================== */
-    const SVG_GLYPHS = {
+    const BACKEND_CFG = {
+      // Optionaler eigener Endpunkt (z. B. "/api") für /auth/register, /auth/login, /auth/session, /progress
+      apiBase: "",
+      // Optionales Supabase-Projekt (nur URL + öffentlicher anon/publishable Key)
+      supabaseUrl: "",
+      supabaseAnonKey: ""
+    };
+
+    const GLYPHS = {
       plane: '<path d="M2 16l20-6-20-6 3 6-3 6z"/><path d="M10 10l-3 9 5-2 3-7"/>',
       dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
       modules: '<rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/>',
-      handbook: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
-      exam: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M16 3l2-1"/>',
-      ppt: '<path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 22V12"/><path d="M12 12l9-5"/><path d="M12 12L3 7"/>',
-      wfg: '<path d="M4 18c4-12 8 12 12-4s4-6 4-6"/><circle cx="4" cy="18" r="2"/><path d="M17 8h3v3"/>',
-      rms: '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/>',
-      owt: '<circle cx="12" cy="12" r="9"/><path d="M12 12l4-4"/><path d="M7.5 15.5a6 6 0 0 1 9 0"/>',
-      skt: '<path d="M12 4l9 16H3L12 4z"/><circle cx="12" cy="14" r="1.5"/>',
-      vmc: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><circle cx="17" cy="17" r="3"/>',
-      krn: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2"/>',
-      mic: '<circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',
-      ens: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/>',
-      tvt: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
       phy: '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
-      play: '<path d="M6 4l14 8-14 8V4z"/>',
-      abort: '<path d="M18 6L6 18M6 6l12 12"/>',
-      chart: '<path d="M3 20h18"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-8"/>',
-      download: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/>',
-      upload: '<path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M4 20h16"/>',
-      shield: '<path d="M12 3l8 4v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z"/>'
+      exam: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M16 3l2-1"/>',
+      play: '<path d="M6 4l14 8-14 8V4z"/>'
     };
+    const svg = (k, c = "") => `<svg class="ico ${c}" viewBox="0 0 24 24">${GLYPHS[k] || GLYPHS.phy}</svg>`;
 
-    function svg(name, cls = "") {
-      return `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${SVG_GLYPHS[name] || SVG_GLYPHS.owt}</svg>`;
-    }
-
-    /* =====================================================================
-       2. MODULE (8 BESTEHENDE + ENS, TVT, PHY)
-       ===================================================================== */
-    const MODULES = [
-      {
-        id: "ppt", code: "PPT", name: "Würfelklappen", kind: "dlr", sec: 55,
-        summary: "Aus einem aufgeklappten Würfelnetz mit sechs Flächen den passenden 3D-Würfel bestimmen.",
-        skill: "Räumliches Falten und Drehen, Gegenflächen und Kantenbezüge.",
-        guide: {
-          principle: "Gegenüberliegende Flächen können im 3D-Würfel nicht gleichzeitig an einer Ecke sichtbar sein.",
-          steps: ["Gegenüberliegende Flächen im Netz bestimmen.", "Unmögliche 3D-Kombinationen ausschließen.", "Verbleibende Würfel auf Punktlage und Nachbarschaft prüfen."],
-          example: "Zwei Flächen, die im Netz gegenüberliegen, dürfen im 3D-Würfel nicht nebeneinander liegen.",
-          mistakes: ["Flüchtiger Blick ohne Gegenflächen-Prüfung", "Vertauschen von Kanten"],
-          speed: "Erst Gegenflächen aussortieren, dann Kanten prüfen."
-        }
-      },
-      {
-        id: "wfg", code: "WFG", name: "Wegfiguren / Kurvenzählen", kind: "dlr", sec: 50,
-        summary: "Eine Strecke von START bis ZIEL verfolgen und Links- oder Rechtskurven aus Bewegungsrichtung zählen.",
-        skill: "Räumliche Pfadverfolgung und Kurvenrichtung relativ zur Gehrichtung.",
-        guide: {
-          principle: "Die Kurvenrichtung ergibt sich aus der eigenen Gehrichtung, nicht aus der Bildschirmseite.",
-          steps: ["Am START-Punkt ansetzen und Gehrichtung verfolgen.", "Jeden Knick als Links- oder Rechtskurve bewerten.", "Nur den gefragten Kurventyp aufsummieren."],
-          example: "Bewegung nach Süden -> Knick nach Osten = Linkskurve.",
-          mistakes: ["Verwechslung bei Abwärtsbewegung", "Falsche Kurvenrichtung gezählt"],
-          speed: "In kleinen Etappen zählen und am Ziel prüfen."
-        }
-      },
-      {
-        id: "rms", code: "RMS", name: "Akustisches Gedächtnis", kind: "dlr", sec: 40,
-        summary: "Zahlenfolgen akustisch aufnehmen: Rückwärts-Zahlenfolge oder Running Memory Span.",
-        skill: "Auditives Kurzzeit- und Arbeitsgedächtnis ohne visuelle Hilfe.",
-        guide: {
-          principle: "Rückwärtsfolge vollständig umkehren oder im Running Memory Span die letzten N Ziffern halten.",
-          steps: ["Aufgabenart vor dem Start prüfen.", "Zahlen während der Wiedergabe konzentriert aufnehmen.", "Nach Ende der Ansage exakt eingeben."],
-          example: "Rückwärts von 3-7-1-6 -> 6173.",
-          mistakes: ["Aufgabenart verwechseln", "Ziffernfolge durcheinanderbringen"],
-          speed: "Ziffern in 2er- oder 3er-Gruppen merken."
-        }
-      },
-      {
-        id: "owt", code: "OWT", name: "Wahrnehmungstest (Instrumente)", kind: "dlr", sec: 45,
-        summary: "Kriterium vorab lesen, Instrumentenraster zeitbegrenzt erfassen und Zeigerwerte ablesen.",
-        skill: "Selektive visuelle Wahrnehmung, Skalenablesung und Kurzzeitgedächtnis.",
-        guide: {
-          principle: "Kriterium und Skalenschritt zuerst erfassen, dann die passenden Werte geordnet ablesen.",
-          steps: ["Suchkriterium vor Beginn lesen.", "Skalenschritt pro Teilstrich bestimmen.", "Werte nach Ausblenden eintragen."],
-          example: "Bereich 0-100 mit 10 Teilstrichen -> 10 pro Strich.",
-          mistakes: ["Skalenintervall falsch ablesen", "Falsches Instrument erfasst"],
-          speed: "Systematisch Zeile für Zeile vorgehen."
-        }
-      },
-      {
-        id: "skt", code: "SKT", name: "Dreieckstest", kind: "dlr", sec: 40,
-        summary: "Dreiecke mit Farbe, Punktzahl und Ausrichtung anhand fester Entscheidungsregeln bewerten.",
-        skill: "Konzentration, Regelanwendung unter Zeitdruck und Ausblenden von Störmerkmalen.",
-        guide: {
-          principle: "Regel genau anwenden und ablenkende Merkmale ausblenden.",
-          steps: ["Regel lesen.", "Relevantes Merkmal prüfen.", "Eindeutig entscheiden."],
-          example: "Regel 'Gerade Punktzahl': 4 Punkte -> Ja.",
-          mistakes: ["Ablenkende Drehung mit Punktzahl verwechseln", "Unkonzentriertes Klicken"],
-          speed: "Gleichmäßiges Tempo mit hoher Genauigkeit halten."
-        }
-      },
-      {
-        id: "vmc", code: "VMC", name: "Visuelle Merkfähigkeit", kind: "dlr", sec: 45,
-        summary: "Symbol-Zahlen-Zuordnungen abrufen oder N-Back-Übereinstimmungen erkennen.",
-        skill: "Visuelles Kurzzeit- und Arbeitsgedächtnis.",
-        guide: {
-          principle: "Symbol-Zahlen-Paare oder N-Back-Schritte sauber getrennt halten.",
-          steps: ["Variante beachten.", "Symbole bzw. Zuordnungen einprägen.", "Gesuchten Wert oder Vergleich angeben."],
-          example: "2-Back: Aktuelles Symbol entspricht dem von vor 2 Schritten.",
-          mistakes: ["Schrittabstand N verwechseln", "Zuordnungen vertauschen"],
-          speed: "Symbole kurz als Wort im Kopf festhalten."
-        }
-      },
-      {
-        id: "krn", code: "KRN", name: "Kopfrechnen", kind: "ext", sec: 40,
-        summary: "Kopfrechnen (Audio- oder Lernvariante) mit Grundrechenarten, Prozenten und Weg-Zeit-Geschwindigkeit.",
-        skill: "Mentales Rechnen, Einheitenumrechnung und Rechentempo.",
-        guide: {
-          principle: "Einheiten angleichen und Rechnungen in einfache Teilwerte zerlegen.",
-          steps: ["Einheiten prüfen.", "Teilwerte berechnen.", "Ergebnis kontrollieren."],
-          example: "25 % von 240 = 60.",
-          mistakes: ["Minuten nicht in Stunden umrechnen", "Rechenzeichen überhören"],
-          speed: "Zwischenschritte in glatte Teilwerte aufteilen."
-        }
-      },
-      {
-        id: "mic", code: "MIC", name: "MIC-Browser-Simulation", kind: "ext", sec: 45,
-        summary: "Ergänzende Browser-Simulation: Kurs, Höhe und Fahrt nahe Sollwerten halten plus Audiosignal.",
-        skill: "Geteilte Aufmerksamkeit und sensomotorische Kompensation (kein Hardware-Joystick).",
-        guide: {
-          principle: "Sanft gegensteuern und parallel auf akustische Signale achten.",
-          steps: ["Abweichungen beobachten.", "Kleine Korrekturen setzen.", "Audiosignal auswerten."],
-          example: "Drift kompensieren und gerade Zahlen melden.",
-          mistakes: ["Übersteuern", "Audiosignal übersehen"],
-          speed: "Ruhige, regelmäßige Blickwechsel zwischen Anzeige und Audio."
-        }
-      },
-      {
-        id: "ens", code: "ENS", name: "Englisch (Grammar, Vocabulary & Comprehension)", kind: "ext", sec: 45,
-        summary: "Zeitbegrenzte Aufgaben zu englischer Grammatik, Wortschatz, Synonymen und Sprachverständnis.",
-        skill: "Englisches Sprachverständnis, Grammatiksicherheit und präziser Wortschatz.",
-        guide: {
-          principle: "Satzstruktur, Zeitform und Kontext genau prüfen und Distraktoren systematisch ausschließen.",
-          steps: ["Signalwörter und Zeitform im Satz bestimmen.", "Bedeutung im Kontext prüfen.", "Passende Option wählen."],
-          example: "Synonym zu 'rapid' im technischen Kontext = 'fast'.",
-          mistakes: ["False Friends oder Zeitformen übersehen", "Zu schnelles Lesen ohne Kontextcheck"],
-          speed: "Erst Schlüsselwörter erfassen, dann Optionen vergleichen."
-        }
-      },
-      {
-        id: "tvt", code: "TVT", name: "Technisches Verständnis", kind: "dlr", sec: 50,
-        summary: "Aufgaben zu Hebeln, Übersetzungen, Rollen/Flaschenzügen, Druck und Ursache-Wirkungs-Prinzipien.",
-        skill: "Technisches Systemverständnis und mechanische Zusammenhänge.",
-        guide: {
-          principle: "Kraftweg, Hebelarm und Übersetzung logisch vom Antrieb bis zum Abtrieb verfolgen.",
-          steps: ["Eingangsgröße und Wirkrichtung bestimmen.", "Hebel- oder Übersetzungsverhältnis anwenden.", "Auswirkung auf Kraft oder Weg ableiten."],
-          example: "Längerer Hebelarm auf der Kraftseite verringert die benötigte Kraft.",
-          mistakes: ["Kraft und Weg vertauschen", "Drehrichtung nicht weiterführen"],
-          speed: "Wirkungskette in klaren Schritten durchgehen."
-        }
-      },
-      {
-        id: "phy", code: "PHY", name: "Physik", kind: "dlr", sec: 50,
-        summary: "Aufgaben zu Mechanik, Kräften/Bewegung, Arbeit/Leistung/Energie, Elektrizität, Optik und Wärmelehre.",
-        skill: "Physikalische Zusammenhänge, Formelanwendung und Einheitenkontrolle.",
-        guide: {
-          principle: "Gegebene Größen und SI-Einheiten prüfen, Zusammenhang wählen und Ergebnis plausibilisieren.",
-          steps: ["Gegebene Werte und Einheiten notieren.", "Passenden physikalischen Zusammenhang anwenden.", "Größenordnung und Einheit prüfen."],
-          example: "Elektrische Leistung P = U · I (Spannung mal Stromstärke).",
-          mistakes: ["Einheiten nicht umrechnen", "Zusammenhänge verwechseln"],
-          speed: "Erst Formel/Zusammenhang festlegen, dann einsetzen."
-        }
-      }
+    const PHY_TOPICS = [
+      { id: "mech", name: "Mechanik & Kräfte", desc: "Kraft, Masse, Beschleunigung, Gewichtskraft, Reibung, Hebel, Drehmoment & Trägheit" },
+      { id: "energy", name: "Arbeit, Energie & Leistung", desc: "Mechanische Arbeit, Bewegungs- & Lageenergie, Wirkungsgrad & Energieumwandlung" },
+      { id: "elec", name: "Elektrizitätslehre", desc: "Spannung, Stromstärke, Widerstand, Ohmsches Gesetz, Reihen-/Parallelschaltung & Leistung" },
+      { id: "fluid", name: "Druck & Flüssigkeiten", desc: "Druck, Dichte, Auftrieb, Hydraulik & Volumen" },
+      { id: "optics", name: "Optik", desc: "Reflexion, Brechung, Linsen, Spiegel & Brennweite" },
+      { id: "thermo", name: "Wärmelehre", desc: "Temperatur, Wärmeübertragung, Ausdehnung & Aggregatzustände" },
+      { id: "aero", name: "Flugphysik", desc: "Auftrieb, Luftwiderstand, Luftdruck, Luftströmung & Anstellwinkel" }
     ];
 
-    /* =====================================================================
-       3. ZUSTAND & PERSISTENZ
-       ===================================================================== */
-    const STORAGE_KEY = "dlr_flightprep_pro_v5";
-    const memFallback = new Map();
+    const FORMULAS_REF = [
+      { sym: "F = m · a", unit: "N (kg·m/s²)", note: "Newtonsches Grundgesetz; Gewichtskraft FG = m · g (g ≈ 9,81 m/s²)." },
+      { sym: "M = F · l", unit: "N·m", note: "Drehmoment / Hebelgesetz: F1 · l1 = F2 · l2." },
+      { sym: "W = F · s", unit: "J (N·m)", note: "Mechanische Arbeit; Lageenergie Epot = m · g · h, Bewegungsenergie Ekin = ½ · m · v²." },
+      { sym: "η = Enutz / Ezu", unit: "– / %", note: "Wirkungsgrad; stets kleiner als 1 bei realen Umwandlungen." },
+      { sym: "U = R · I", unit: "V, Ω, A", note: "Ohmsches Gesetz; P = U · I; Reihenschaltung Rges = R1 + R2." },
+      { sym: "p = F / A", unit: "Pa (N/m²)", note: "Druck & Hydraulik (p1 = p2 -> F1/A1 = F2/A2); Auftrieb FA = ρ · V · g." },
+      { sym: "1/f = 1/g + 1/b", unit: "m / cm", note: "Linsengleichung; Einfallswinkel = Ausfallswinkel bei Reflexion." },
+      { sym: "Q = c · m · ΔT", unit: "J", note: "Wärmemenge bei Temperaturänderung; ΔL = L0 · α · ΔT für Längenausdehnung." },
+      { sym: "FA = ½ · ρ · v² · A · cA", unit: "N", note: "Dynamischer Auftrieb; steigt quadratisch mit der Strömungsgeschwindigkeit v." }
+    ];
 
-    function readStore() {
-      try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return memFallback.get(STORAGE_KEY) || { attempts: [], exams: [] };
-    }
+    const USERS_KEY = "dlr_phy_users_v1";
+    const SESSION_KEY = "dlr_phy_session_v1";
+    const accKey = (u) => `dlr_phy_account_data_${u}`;
 
-    function writeStore(data) {
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      } catch (e) {
-        memFallback.set(STORAGE_KEY, data);
-      }
-    }
+    let currentUser = null;
+    let accountStore = { attempts: [], exams: [] };
+    let registerMode = false;
+    let currentTab = "physics";
+    let selectedTopic = "all";
 
-    let store = readStore();
-    store.attempts = store.attempts || [];
-    store.exams = store.exams || [];
-
-    function addAttempt(rec) {
-      store.attempts.push({
-        ts: Date.now(),
-        moduleId: rec.moduleId,
-        difficulty: rec.difficulty || "Anspruchsvoll",
-        mode: rec.mode || "training",
-        correct: Boolean(rec.correct),
-        durationMs: Math.max(100, Number(rec.durationMs) || 1000),
-        detail: rec.detail || ""
-      });
-      writeStore(store);
-    }
-
-    function getModStats(moduleId) {
-      const list = store.attempts.filter(a => a.moduleId === moduleId);
-      const count = list.length;
-      const right = list.filter(a => a.correct).length;
-      const acc = count > 0 ? Math.round((right / count) * 100) : null;
-      return { count, right, acc };
-    }
-
-    function getGlobalStats() {
-      const total = store.attempts.length;
-      const right = store.attempts.filter(a => a.correct).length;
-      const wrong = total - right;
-      const acc = total > 0 ? Math.round((right / total) * 100) : 0;
-      const totalMs = store.attempts.reduce((s, x) => s + x.durationMs, 0);
-      const avgSec = total > 0 ? (totalMs / total / 1000).toFixed(1) : "0.0";
-      const active = MODULES.filter(m => getModStats(m.id).count > 0).length;
-      const progress = Math.min(100, Math.round((active / MODULES.length) * 50 + Math.min(50, (total / 45) * 50)));
-      return { total, right, wrong, acc, totalSec: Math.round(totalMs / 1000), avgSec, active, progress };
-    }
-
-    function notify(msg) {
+    function toast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      clearTimeout(notify._t);
-      notify._t = setTimeout(() => el.classList.remove("show"), 3000);
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2800);
     }
 
     const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
@@ -680,971 +378,599 @@
       return c;
     };
 
-    /* =====================================================================
-       4. GENERATOREN (inkl. ENS, TVT, PHY + bestehende Module)
-       ===================================================================== */
-    const CUBE_NET = [
-      { x: 1, y: 0, face: "top" },
-      { x: 0, y: 1, face: "left" },
-      { x: 1, y: 1, face: "front" },
-      { x: 2, y: 1, face: "right" },
-      { x: 3, y: 1, face: "back" },
-      { x: 1, y: 2, face: "bottom" }
-    ];
+    async function hashPw(pw, saltHex) {
+      const enc = new TextEncoder();
+      const salt = saltHex
+        ? new Uint8Array(saltHex.match(/.{1,2}/g).map(h => parseInt(h, 16)))
+        : crypto.getRandomValues(new Uint8Array(16));
+      const key = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" }, key, 256);
+      return {
+        salt: Array.from(salt).map(b => b.toString(16).padStart(2, "0")).join(""),
+        hash: Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, "0")).join("")
+      };
+    }
 
-    function rotCube(cube, axis, times = 1) {
-      let c = JSON.parse(JSON.stringify(cube));
-      const k = ((times % 4) + 4) % 4;
-      for (let i = 0; i < k; i++) {
-        const p = JSON.parse(JSON.stringify(c));
-        if (axis === "y") {
-          c.front = p.right; c.left = p.front; c.back = p.left; c.right = p.back;
-        } else {
-          c.top = p.front; c.back = p.top; c.bottom = p.back; c.front = p.bottom;
+    function getUsers() {
+      try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); } catch (e) { return {}; }
+    }
+    function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+
+    async function loadAccountStore(username) {
+      if (BACKEND_CFG.apiBase) {
+        const res = await fetch(`${BACKEND_CFG.apiBase}/progress`, { credentials: "include" });
+        if (res.ok) {
+          const d = await res.json();
+          return {
+            attempts: Array.isArray(d.attempts) ? d.attempts : [],
+            exams: Array.isArray(d.exams) ? d.exams : []
+          };
         }
       }
-      return c;
-    }
-
-    function drawNetSvg(cube) {
-      const s = 52; const pad = 12;
-      const w = 4 * s + pad * 2; const h = 3 * s + pad * 2;
-      const pipMap = {
-        1: [[26, 26]], 2: [[16, 16], [36, 36]], 3: [[15, 37], [26, 26], [37, 15]],
-        4: [[16, 16], [36, 16], [16, 36], [36, 36]], 5: [[16, 16], [36, 16], [26, 26], [16, 36], [36, 36]],
-        6: [[16, 14], [36, 14], [16, 26], [36, 26], [16, 38], [36, 38]]
-      };
-      const cells = CUBE_NET.map(n => {
-        const x = pad + n.x * s; const y = pad + n.y * s;
-        const f = cube[n.face];
-        const dots = (pipMap[f.pips] || pipMap[1]).map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="3.3" fill="${f.color}"/>`).join("");
-        return `<g transform="translate(${x},${y})"><rect x="1" y="1" width="${s - 2}" height="${s - 2}" rx="6" fill="#0c182c" stroke="#64748b" stroke-width="1.5"/>${dots}</g>`;
-      }).join("");
-      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="max-width:100%;height:auto;background:#070e1a;border:1px solid var(--line);border-radius:10px;">${cells}</svg>`;
-    }
-
-    function drawIsoCubeSvg(cube, code) {
-      const faceDots = (f, kind) => {
-        const n = f.pips;
-        if (kind === "top") return [[100, 34], [84, 28], [116, 40], [114, 27], [86, 41], [100, 41]].slice(0, n).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.3" fill="${f.color}"/>`).join("");
-        if (kind === "left") return [[68, 76], [54, 66], [82, 86], [54, 80], [82, 72], [68, 63]].slice(0, n).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.3" fill="${f.color}"/>`).join("");
-        return [[132, 76], [118, 86], [146, 66], [118, 72], [146, 80], [132, 89]].slice(0, n).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.3" fill="${f.color}"/>`).join("");
-      };
-      return `
-        <svg width="196" height="126" viewBox="0 0 200 128" style="max-width:100%;height:auto;">
-          <polygon points="100,14 162,46 100,78 38,46" fill="#0f203a" stroke="#64748b" stroke-width="1.6"/>
-          <polygon points="38,46 100,78 100,120 38,88" fill="#0a1628" stroke="#64748b" stroke-width="1.6"/>
-          <polygon points="100,78 162,46 162,88 100,120" fill="#132847" stroke="#64748b" stroke-width="1.6"/>
-          ${faceDots(cube.top, "top")}
-          ${faceDots(cube.left, "left")}
-          ${faceDots(cube.front, "front")}
-          <text x="12" y="22" fill="#9ab0cc" font-size="13" font-weight="700">${code}</text>
-        </svg>
-      `;
-    }
-
-    function genPPT(diff) {
-      const pips = shuf([1, 2, 3, 4, 5, 6]);
-      const cols = diff === "Extrem anspruchsvoll"
-        ? ["#22d3ee", "#22d3ee", "#22d3ee", "#22d3ee", "#22d3ee", "#22d3ee"]
-        : ["#22d3ee", "#34d399", "#fbbf24", "#38bdf8", "#a78bfa", "#f472b6"];
-      const net = {};
-      ["top", "bottom", "front", "back", "left", "right"].forEach((f, i) => {
-        net[f] = { pips: pips[i], color: cols[i] };
-      });
-      let valid = JSON.parse(JSON.stringify(net));
-      for (let i = 0; i < rInt(0, 3); i++) valid = rotCube(valid, i % 2 === 0 ? "y" : "x", 1);
-
-      const dOpp = JSON.parse(JSON.stringify(valid)); dOpp.top = JSON.parse(JSON.stringify(valid.bottom));
-      const dPip = JSON.parse(JSON.stringify(valid));
-      const altP = pips.find(p => p !== valid.top.pips && p !== valid.left.pips && p !== valid.front.pips) || 2;
-      dPip.front = { ...valid.front, pips: altP };
-      const dSwap = JSON.parse(JSON.stringify(valid)); const t = dSwap.left; dSwap.left = dSwap.front; dSwap.front = t;
-
-      const labels = ["A", "B", "C", "D"];
-      const opts = shuf([
-        { ok: true, cube: valid, why: "Passt nach Faltung und Drehung exakt zum Netz." },
-        { ok: false, cube: dOpp, why: "Gegenüberliegende Flächen unzulässig kombiniert." },
-        { ok: false, cube: dPip, why: "Punktzahl an der Vorderseite stimmt nicht." },
-        { ok: false, cube: dSwap, why: "Nachbarschaftsbeziehung der Seitenflächen passt nicht." }
-      ]).map((o, i) => ({ id: labels[i], ...o }));
-
-      const corr = opts.find(o => o.ok);
-      return {
-        moduleId: "ppt", diff,
-        prompt: "Welcher 3D-Würfel entsteht aus dem aufgeklappten Netz?",
-        netSvg: drawNetSvg(net),
-        options: opts,
-        correctId: corr.id,
-        explanation: `Richtig ist Würfel ${corr.id}: ${corr.why}`
-      };
-    }
-
-    const VECS = [{ dx: 0, dy: -1 }, { dx: 1, dy: 0 }, { dx: 0, dy: 1 }, { dx: -1, dy: 0 }];
-    function genWFG(diff) {
-      const nTurns = diff === "Extrem anspruchsvoll" ? rInt(9, 12) : diff === "Sehr anspruchsvoll" ? rInt(7, 9) : rInt(5, 7);
-      const ask = pick(["L", "R"]);
-      let pts = []; let turns = [];
-      for (let att = 0; att < 80; att++) {
-        pts = []; turns = [];
-        const seen = new Set();
-        let x = rInt(2, 6), y = rInt(2, 5), dir = rInt(0, 3);
-        pts.push({ x, y }); seen.add(`${x},${y}`);
-        let ok = true;
-        for (let s = 0; s <= nTurns; s++) {
-          const seg = rInt(1, 2);
-          for (let k = 0; k < seg; k++) {
-            x += VECS[dir].dx; y += VECS[dir].dy;
-            const key = `${x},${y}`;
-            if (x < 0 || x > 11 || y < 0 || y > 7 || seen.has(key)) { ok = false; break; }
-            seen.add(key); pts.push({ x, y });
-          }
-          if (!ok) break;
-          if (s < nTurns) {
-            const side = pick(["L", "R"]);
-            turns.push(side);
-            dir = side === "R" ? (dir + 1) % 4 : (dir + 3) % 4;
-          }
-        }
-        if (ok && turns.length === nTurns) break;
-      }
-      if (turns.length < 3) {
-        pts = [{ x: 1, y: 4 }, { x: 4, y: 4 }, { x: 4, y: 2 }, { x: 7, y: 2 }, { x: 7, y: 5 }, { x: 10, y: 5 }];
-        turns = ["L", "R", "R", "L"];
-      }
-      const lCount = turns.filter(x => x === "L").length;
-      const rCount = turns.filter(x => x === "R").length;
-      const ans = ask === "L" ? lCount : rCount;
-
-      const cell = 44, pad = 26, w = 12 * cell + pad * 2, h = 8 * cell + pad * 2;
-      const mp = (p) => ({ x: pad + p.x * cell + cell / 2, y: pad + p.y * cell + cell / 2 });
-      const poly = pts.map(p => { const m = mp(p); return `${m.x},${m.y}`; }).join(" ");
-      const sp = mp(pts[0]), ep = mp(pts[pts.length - 1]), pp = mp(pts[Math.max(0, pts.length - 2)]);
-      const deg = (Math.atan2(ep.y - pp.y, ep.x - pp.x) * 180) / Math.PI;
-      const svgStr = `
-        <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="max-width:100%;height:auto;background:#070e1a;border:1px solid var(--line);border-radius:10px;">
-          <polyline points="${poly}" fill="none" stroke="#22d3ee" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
-          <circle cx="${sp.x}" cy="${sp.y}" r="7" fill="#10b981"/>
-          <text x="${sp.x}" y="${sp.y - 12}" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">START</text>
-          <g transform="translate(${ep.x},${ep.y}) rotate(${deg})"><polygon points="9,0 -6,-6 -3,0 -6,6" fill="#fbbf24"/></g>
-          <text x="${ep.x}" y="${ep.y + 20}" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">ZIEL</text>
-        </svg>
-      `;
-      const labelSide = ask === "L" ? "Linkskurven" : "Rechtskurven";
-      const set = new Set([ans]);
-      while (set.size < 4) set.add(Math.max(0, ans + rInt(-2, 2)));
-      return {
-        moduleId: "wfg", diff,
-        prompt: `Wie viele ${labelSide} enthält der Weg von START bis ZIEL aus Sicht der Bewegungsrichtung?`,
-        svg: svgStr,
-        correctId: String(ans),
-        options: shuf(Array.from(set)).map(v => ({ id: String(v), label: `${v} ${labelSide}` })),
-        explanation: `Exakt gezählt: ${lCount} Linkskurve(n), ${rCount} Rechtskurve(n). Gesucht waren ${labelSide}: ${ans}.`
-      };
-    }
-
-    function genRMS(diff, variant = "reverse") {
-      const nLast = diff === "Extrem anspruchsvoll" ? 4 : 3;
-      const len = variant === "rms_stream" ? rInt(nLast + 3, nLast + 6) : diff === "Extrem anspruchsvoll" ? rInt(7, 8) : diff === "Sehr anspruchsvoll" ? rInt(6, 7) : rInt(5, 6);
-      const rate = diff === "Extrem anspruchsvoll" ? 1.15 : diff === "Sehr anspruchsvoll" ? 1.0 : 0.88;
-      const gapMs = diff === "Extrem anspruchsvoll" ? 650 : diff === "Sehr anspruchsvoll" ? 850 : 1050;
-      const digits = [];
-      for (let i = 0; i < len; i++) {
-        let d = rInt(1, 9);
-        if (i > 0 && d === digits[i - 1]) d = (d % 9) + 1;
-        digits.push(d);
-      }
-      const expected = variant === "rms_stream" ? digits.slice(-nLast).join("") : digits.slice().reverse().join("");
-      return {
-        moduleId: "rms", diff, variant, nLast, digits, expected, rate, gapMs,
-        prompt: variant === "rms_stream"
-          ? `Running Memory Span: Gib nach dem Zahlenstrom die LETZTEN ${nLast} Ziffern ein.`
-          : `Rückwärts-Zahlenfolge: Gib die ${digits.length} gehörten Ziffern RÜCKWÄRTS ein.`,
-        explanation: `Folge: ${digits.join(" - ")}. Richtige Eingabe: ${expected}.`
-      };
-    }
-
-    function genOWT(diff) {
-      const specs = [
-        { key: "cyan", name: "TÜRKISEN", hex: "#22d3ee" },
-        { key: "amber", name: "GELBEN", hex: "#fbbf24" },
-        { key: "emerald", name: "GRÜNEN", hex: "#34d399" }
-      ];
-      const target = pick(specs);
-      const count = diff === "Extrem anspruchsvoll" ? 9 : 6;
-      const step = pick([5, 10, 20]);
-      const max = step * 10;
-      const previewSec = diff === "Extrem anspruchsvoll" ? 6 : 8;
-      const items = shuf(Array.from({ length: count }, (_, i) => ({
-        sp: i < 2 ? target : pick(specs),
-        val: rInt(1, 9) * step
-      }))).map((it, idx) => ({ ...it, slot: idx + 1 }));
-      const answerStr = items.filter(x => x.sp.key === target.key).map(x => x.val).join(", ");
-      const gridHtml = items.map(it => {
-        const ang = -120 + (it.val / max) * 240;
-        const rad = ((ang - 90) * Math.PI) / 180;
-        const x2 = (50 + Math.cos(rad) * 30).toFixed(1);
-        const y2 = (50 + Math.sin(rad) * 30).toFixed(1);
-        return `
-          <div style="background:#070e1a;border:2px solid ${it.sp.hex};border-radius:10px;padding:10px;text-align:center;">
-            <div style="font-size:0.72rem;color:var(--text-2);">ANZEIGE #${it.slot}</div>
-            <svg width="96" height="84" viewBox="0 0 100 90">
-              <circle cx="50" cy="50" r="35" fill="#0b1322" stroke="#64748b" stroke-width="1.8"/>
-              <line x1="50" y1="50" x2="${x2}" y2="${y2}" stroke="#f8fafc" stroke-width="2.4" stroke-linecap="round"/>
-              <circle cx="50" cy="50" r="3.8" fill="${it.sp.hex}"/>
-              <text x="50" y="83" text-anchor="middle" fill="#9ab0cc" font-size="10">0-${max} (+${step})</text>
-            </svg>
-          </div>
-        `;
-      }).join("");
-      return {
-        moduleId: "owt", diff, previewSec,
-        prompt: `Merke dir die Werte aller ${target.name} Instrumente (z. B. "20, 60").`,
-        gridHtml, answerStr,
-        explanation: `Gesuchte Werte (${target.name}): ${answerStr} (Bereich 0-${max}, Schritt ${step}).`
-      };
-    }
-
-    function genSKT(diff) {
-      const rules = [
-        { text: "Hat das Dreieck eine GERADE Punktzahl?", test: (d) => d.dots % 2 === 0 },
-        { text: "Hat das Dreieck MEHR als 3 Punkte?", test: (d) => d.dots > 3 },
-        { text: "Ist das Dreieck TÜRKIS und zeigt nach OBEN (0°)?", test: (d) => d.color === "#22d3ee" && d.rot === 0 }
-      ];
-      const rule = pick(rules);
-      const dots = rInt(1, 6);
-      const rot = diff === "Anspruchsvoll" ? pick([0, 180]) : pick([0, 90, 180, 270]);
-      const color = pick(["#22d3ee", "#fbbf24", "#34d399"]);
-      const pipPos = {
-        1: [[50, 56]], 2: [[42, 60], [58, 60]], 3: [[50, 42], [40, 62], [60, 62]],
-        4: [[42, 46], [58, 46], [42, 62], [58, 62]], 5: [[50, 38], [40, 52], [60, 52], [38, 66], [62, 66]],
-        6: [[42, 40], [58, 40], [38, 54], [62, 54], [36, 66], [64, 66]]
-      };
-      const circles = (pipPos[dots] || pipPos[1]).map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="3.4" fill="#050a12"/>`).join("");
-      const svgStr = `<svg width="124" height="104" viewBox="0 0 100 88"><g transform="rotate(${rot} 50 46)"><polygon points="50,12 85,74 15,74" fill="${color}" stroke="#e2e8f0" stroke-width="1.5"/>${circles}</g></svg>`;
-      const isYes = rule.test({ dots, rot, color });
-      return {
-        moduleId: "skt", diff, prompt: rule.text, svg: svgStr,
-        correctId: isYes ? "JA" : "NEIN",
-        options: [{ id: "JA", label: "Ja" }, { id: "NEIN", label: "Nein" }],
-        explanation: `${dots} Punkt(e), Drehung ${rot}° -> "${rule.text}" = ${isYes ? "Ja" : "Nein"}.`
-      };
-    }
-
-    function genVMC(diff, variant = "nback") {
-      if (variant === "pair") {
-        const pairs = [{ sym: "Kreis", num: 3 }, { sym: "Quadrat", num: 7 }, { sym: "Raute", num: 5 }, { sym: "Stern", num: 9 }];
-        const chosen = pick(pairs);
-        return { moduleId: "vmc", diff, variant, pairs, target: chosen, correctId: String(chosen.num), explanation: `"${chosen.sym}" = ${chosen.num}.` };
-      }
-      const nBack = diff === "Extrem anspruchsvoll" ? 3 : 2;
-      const syms = ["Kreis", "Quadrat", "Raute", "Stern"];
-      const seq = Array.from({ length: nBack + rInt(3, 5) }, () => pick(syms));
-      if (Math.random() < 0.5) seq[seq.length - 1] = seq[seq.length - 1 - nBack];
-      const match = seq[seq.length - 1] === seq[seq.length - 1 - nBack];
-      return {
-        moduleId: "vmc", diff, variant, nBack, seq,
-        correctId: match ? "MATCH" : "NO_MATCH",
-        prompt: `${nBack}-Back: Stimmt das LETZTE Symbol mit dem Symbol ${nBack} Schritte davor überein?`,
-        explanation: `Folge: ${seq.join(" -> ")}. Vergleich "${seq[seq.length - 1]}" mit "${seq[seq.length - 1 - nBack]}" = ${match ? "Übereinstimmung" : "Keine Übereinstimmung"}.`
-      };
-    }
-
-    function genKRN(diff, audioOnly = false) {
-      const kind = pick(["mul", "pct", "dist"]);
-      if (kind === "mul") {
-        const a = rInt(14, diff === "Extrem anspruchsvoll" ? 45 : 28), b = pick([12, 15, 16, 25]);
-        return { moduleId: "krn", diff, audioOnly, spokenText: `${a} mal ${b}`, prompt: `Berechne: ${a} × ${b}`, answer: a * b, explanation: `${a} × ${b} = ${a * b}.` };
-      }
-      if (kind === "pct") {
-        const pct = pick([15, 20, 25]), base = rInt(4, 20) * 20, ans = (pct / 100) * base;
-        return { moduleId: "krn", diff, audioOnly, spokenText: `${pct} Prozent von ${base}`, prompt: `Wie viel sind ${pct} % von ${base}?`, answer: ans, explanation: `${pct} % von ${base} = ${ans}.` };
-      }
-      const v = pick([120, 150, 180, 240]), mins = pick([15, 20, 30, 45]), dist = (v * mins) / 60;
-      return { moduleId: "krn", diff, audioOnly, spokenText: `Strecke bei ${v} km/h in ${mins} Minuten`, prompt: `Strecke (in km) bei ${v} km/h in ${mins} Minuten?`, answer: dist, explanation: `${v} km/h × (${mins}/60 h) = ${dist} km.` };
-    }
-
-    // ENS – Englisch (Grammar, Vocabulary, Synonyms, Comprehension)
-    function genENS(diff) {
-      const bank = [
-        {
-          cat: "Grammar",
-          prompt: "By the time the flight crew arrived at the gate, boarding ___ already.",
-          options: ["had begun", "has begun", "begins", "was begin"],
-          correct: "had begun",
-          why: "Past Perfect ('had begun') beschreibt die Handlung, die vor einem anderen Zeitpunkt in der Vergangenheit abgeschlossen war."
-        },
-        {
-          cat: "Vocabulary",
-          prompt: "A 'detour' during taxiing or road transit refers to a ___.",
-          options: ["deviation from the usual route", "sudden engine shutdown", "mandatory fuel dump", "climb clearance"],
-          correct: "deviation from the usual route",
-          why: "'Detour' bedeutet Umweg bzw. Abweichung von der regulären Route."
-        },
-        {
-          cat: "Synonyms",
-          prompt: "Which word is closest in meaning to 'mitigate'?",
-          options: ["alleviate", "accelerate", "aggravate", "prohibit"],
-          correct: "alleviate",
-          why: "'Mitigate' und 'alleviate' bedeuten beide 'mildern' oder 'verringern'."
-        },
-        {
-          cat: "Comprehension",
-          prompt: "Notice: 'All non-essential personnel must vacate the apron prior to pushback.' What is required?",
-          options: ["Unneeded staff must leave the apron before pushback", "All staff must stay on the apron", "Pushback is cancelled for today", "Only maintenance crews may enter"],
-          correct: "Unneeded staff must leave the apron before pushback",
-          why: "'Non-essential personnel must vacate ... prior to ...' heißt, dass nicht zwingend benötigtes Personal den Bereich vor dem Pushback verlassen muss."
-        }
-      ];
-      const item = pick(bank);
-      return {
-        moduleId: "ens", diff,
-        prompt: `[${item.cat}] ${item.prompt}`,
-        correctId: item.correct,
-        options: shuf(item.options).map(o => ({ id: o, label: o })),
-        explanation: item.why
-      };
-    }
-
-    // TVT – Technisches Verständnis
-    function genTVT(diff) {
-      const i1 = rInt(2, 4), i2 = rInt(2, 3);
-      const ratio = i1 * i2;
-      const rpmIn = pick([120, 180, 240, 300]);
-      const rpmOut = rpmIn / ratio;
-      const armA = rInt(20, 40), armB = armA * 2, forceA = rInt(40, 90);
-      const forceB = (forceA * armA) / armB;
-
-      const cases = [
-        {
-          prompt: `Ein zweistufiges Zahnradgetriebe hat die Übersetzungen ${i1}:1 und ${i2}:1 (insgesamt ${ratio}:1). Welche Drehzahl hat die Abtriebswelle bei ${rpmIn} U/min am Eingang?`,
-          correct: `${rpmOut} U/min`,
-          wrong: [`${rpmIn * ratio} U/min`, `${Math.round(rpmIn / i1)} U/min`, `${rpmIn + ratio} U/min`],
-          why: `Gesamtübersetzung ${ratio}:1 -> ${rpmIn} / ${ratio} = ${rpmOut} U/min.`
-        },
-        {
-          prompt: `An einem einseitigen Hebel wirkt links im Abstand von ${armA} cm eine Kraft von ${forceA} N. Welche Kraft rechts im Abstand von ${armB} cm hält im statischen Gleichgewicht dagegen?`,
-          correct: `${forceB} N`,
-          wrong: [`${forceA * 2} N`, `${forceA} N`, `${forceB / 2} N`],
-          why: `Hebelgesetz: F1 · l1 = F2 · l2 -> ${forceA} · ${armA} = F2 · ${armB} -> F2 = ${forceB} N.`
-        }
-      ];
-      const c = pick(cases);
-      const all = shuf([c.correct, ...c.wrong.slice(0, 3)]);
-      return {
-        moduleId: "tvt", diff,
-        prompt: c.prompt,
-        correctId: c.correct,
-        options: all.map(x => ({ id: x, label: x })),
-        explanation: c.why
-      };
-    }
-
-    // PHY – Physik
-    function genPHY(diff) {
-      const u = pick([12, 24, 230]), i = pick([2, 3, 5]);
-      const p = u * i;
-      const m = pick([10, 15, 20]), a = pick([2, 3, 4]);
-      const f = m * a;
-
-      const cases = [
-        {
-          prompt: `Ein Gleichstromkreis liegt an einer Spannung von ${u} V bei einer Stromstärke von ${i} A. Wie groß ist die elektrische Leistung P?`,
-          correct: `${p} W`,
-          wrong: [`${Math.round(u / i)} W`, `${u + i} W`, `${p * 2} W`],
-          why: `P = U · I = ${u} V · ${i} A = ${p} W.`
-        },
-        {
-          prompt: `Ein Körper der Masse ${m} kg erfährt eine konstante Beschleunigung von ${a} m/s². Welche resultierende Kraft F wirkt nach Newton?`,
-          correct: `${f} N`,
-          wrong: [`${(m / a).toFixed(1)} N`, `${m + a} N`, `${f * 2} N`],
-          why: `F = m · a = ${m} kg · ${a} m/s² = ${f} N.`
-        }
-      ];
-      const c = pick(cases);
-      const all = shuf([c.correct, ...c.wrong.slice(0, 3)]);
-      return {
-        moduleId: "phy", diff,
-        prompt: c.prompt,
-        correctId: c.correct,
-        options: all.map(x => ({ id: x, label: x })),
-        explanation: c.why
-      };
-    }
-
-    function makeTask(moduleId, diff, extra = {}) {
-      if (moduleId === "ppt") return genPPT(diff);
-      if (moduleId === "wfg") return genWFG(diff);
-      if (moduleId === "rms") return genRMS(diff, extra.rmsVariant || "reverse");
-      if (moduleId === "owt") return genOWT(diff);
-      if (moduleId === "skt") return genSKT(diff);
-      if (moduleId === "vmc") return genVMC(diff, extra.vmcVariant || "nback");
-      if (moduleId === "krn") return genKRN(diff, Boolean(extra.audioOnly));
-      if (moduleId === "ens") return genENS(diff);
-      if (moduleId === "tvt") return genTVT(diff);
-      if (moduleId === "phy") return genPHY(diff);
-      return genPPT(diff);
-    }
-
-    /* =====================================================================
-       5. FOKUS-TESTANSICHT, AUDIO & SIMULATION
-       ===================================================================== */
-    let activeFocus = null;
-
-    function speakGerman(text, rate = 1.0, done) {
-      const avail = typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
-      if (!avail) {
-        notify("Sprachausgabe im Browser nicht verfügbar.");
-        if (done) done();
-        return () => {};
-      }
-      let aborted = false;
       try {
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = "de-DE"; u.rate = rate;
-        u.onend = () => { if (!aborted && done) done(); };
-        u.onerror = () => { if (!aborted && done) done(); };
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(u);
-      } catch (e) {
-        if (done) done();
-      }
-      return () => { aborted = true; try { window.speechSynthesis.cancel(); } catch (e) {} };
+        const d = JSON.parse(localStorage.getItem(accKey(username)) || "{}");
+        return {
+          attempts: Array.isArray(d.attempts) ? d.attempts : [],
+          exams: Array.isArray(d.exams) ? d.exams : []
+        };
+      } catch (e) { return { attempts: [], exams: [] }; }
     }
 
-    function speakDigits(digits, rate, gapMs, done) {
-      const avail = typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
-      if (!avail) {
-        notify("Sprachausgabe im Browser nicht verfügbar.");
-        if (done) done();
-        return () => {};
+    async function saveAccountStore() {
+      if (!currentUser) return;
+      localStorage.setItem(accKey(currentUser), JSON.stringify(accountStore));
+      if (BACKEND_CFG.apiBase) {
+        await fetch(`${BACKEND_CFG.apiBase}/progress`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(accountStore)
+        }).catch(() => toast("Hinweis: Netzwerkfehler beim Speichern im Benutzerkonto."));
       }
-      let idx = 0, aborted = false;
-      const step = () => {
-        if (aborted) return;
-        if (idx >= digits.length) { if (done) done(); return; }
-        const word = String(digits[idx++]);
-        try {
-          const u = new SpeechSynthesisUtterance(word);
-          u.lang = "de-DE"; u.rate = rate;
-          u.onend = () => { if (!aborted) setTimeout(step, gapMs); };
-          u.onerror = () => { if (!aborted) setTimeout(step, gapMs); };
-          window.speechSynthesis.cancel();
-          window.speechSynthesis.speak(u);
-        } catch (e) {
-          setTimeout(step, gapMs);
+    }
+
+    async function recordAttempt(entry) {
+      if (!currentUser) return;
+      accountStore.attempts.push(entry);
+      await saveAccountStore();
+    }
+
+    async function recordExam(entry) {
+      if (!currentUser) return;
+      accountStore.exams.push(entry);
+      await saveAccountStore();
+    }
+
+    /* =====================================================================
+       UMFANGREICHER PHYSIK-AUFGABENGENERATOR (7 THEMENGEBIETE, VARIANTENREICH)
+       ===================================================================== */
+    function buildMcq(opts, corr) {
+      const mixed = shuf(opts);
+      const idx = mixed.indexOf(corr);
+      const letters = ["A", "B", "C", "D"];
+      return {
+        options: mixed.map((txt, i) => ({ id: letters[i], label: `${letters[i]}: ${txt}`, raw: txt })),
+        correctId: letters[idx]
+      };
+    }
+
+    function genPhysicsTask(topicFilter = "all", diff = "Anspruchsvoll") {
+      const pool = topicFilter === "all" ? PHY_TOPICS.map(t => t.id) : [topicFilter];
+      const topic = pick(pool);
+      const variant = rInt(1, 3);
+
+      // 1. MECHANIK & KRÄFTE
+      if (topic === "mech") {
+        if (variant === 1) {
+          const f = pick([180, 240, 300, 420, 600]);
+          const a = pick([2, 3, 4, 5, 6]);
+          const m = f / a;
+          const mc = buildMcq([`${m} kg`, `${f * a} kg`, `${(a / f).toFixed(2)} kg`, `${m * 2} kg`], `${m} kg`);
+          return {
+            topic, diff, format: "Formel-Umstellung & Berechnung",
+            prompt: `Ein Flugzeugschlepper übt eine konstante Zugkraft von ${f} N aus und beschleunigt eine Masse mit ${a} m/s². Welche Masse hat der Körper?`,
+            ...mc,
+            fb: {
+              asked: "Gesucht ist die Masse m bei gegebener Kraft F und Beschleunigung a.",
+              law: "Nach dem 2. Newtonschen Gesetz ist die Beschleunigung direkt proportional zur Kraft und umgekehrt proportional zur Masse.",
+              formula: "F = m · a  =>  m = F / a",
+              steps: `m = ${f} N / ${a} m/s² = ${m} kg.`,
+              why: `Teilt man ${f} N durch ${a} m/s², erhält man exakt ${m} kg.`
+            }
+          };
+        }
+        if (variant === 2) {
+          const l1 = pick([20, 30, 40, 50]);
+          const l2 = pick([60, 80, 100, 120]);
+          const f1 = pick([90, 120, 150, 180]);
+          const f2 = (f1 * l1) / l2;
+          const svgDiag = `
+            <svg width="420" height="110" viewBox="0 0 420 110" style="max-width:100%;height:auto;background:#070e1a;border:1px solid var(--line);border-radius:10px;">
+              <polygon points="210,82 196,102 224,102" fill="#22d3ee"/>
+              <line x1="50" y1="80" x2="370" y2="80" stroke="#e2e8f0" stroke-width="4"/>
+              <line x1="90" y1="30" x2="90" y2="80" stroke="#fbbf24" stroke-width="2.5"/>
+              <polygon points="90,80 84,68 96,68" fill="#fbbf24"/>
+              <text x="90" y="22" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">F1 = ${f1} N (${l1} cm)</text>
+              <line x1="330" y1="30" x2="330" y2="80" stroke="#34d399" stroke-width="2.5"/>
+              <polygon points="330,80 324,68 336,68" fill="#34d399"/>
+              <text x="330" y="22" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">F2 = ? (${l2} cm)</text>
+            </svg>
+          `;
+          const mc = buildMcq([`${f2} N`, `${(f1 * l2) / l1} N`, `${f1} N`, `${f2 * 2} N`], `${f2} N`);
+          return {
+            topic, diff, format: "Diagramm & Hebelgesetz",
+            prompt: `Im Gleichgewicht wirkt links (${l1} cm vom Drehpunkt) F1 = ${f1} N. Welche Kraft F2 rechts (${l2} cm) hält den Hebel im Gleichgewicht?`,
+            svg: svgDiag, ...mc,
+            fb: {
+              asked: "Gesucht ist die Gegenkraft F2 im statischen Gleichgewicht.",
+              law: "Ein Hebel im Gleichgewicht hat links und rechts gleich große Drehmomente.",
+              formula: "F1 · l1 = F2 · l2  =>  F2 = (F1 · l1) / l2",
+              steps: `F2 = (${f1} · ${l1}) / ${l2} = ${f2} N.`,
+              why: `Der längere Hebelarm (${l2} cm statt ${l1} cm) reduziert die nötige Kraft auf ${f2} N.`
+            }
+          };
+        }
+        const mc = buildMcq([
+          "Die Trägheit nimmt mit größerer Masse zu; eine Richtungsänderung erfordert ebenfalls eine Kraft.",
+          "Ein Körper mit größerer Masse hat keine Trägheit, sobald er sich bewegt.",
+          "Reibung entsteht nur bei Bewegung nach oben, nie auf horizontalen Flächen.",
+          "Drehmoment hängt nur von der Kraft ab, niemals vom Hebelarm."
+        ], "Die Trägheit nimmt mit größerer Masse zu; eine Richtungsänderung erfordert ebenfalls eine Kraft.");
+        return {
+          topic, diff, format: "Aussagenprüfung & Trägheit",
+          prompt: "Welche Aussage zu Masse, Trägheit, Reibung und Drehmoment ist physikalisch korrekt?",
+          ...mc,
+          fb: {
+            asked: "Erkennen einer physikalisch zutreffenden Aussage.",
+            law: "Masse ist das Maß für die Trägheit; jede Geschwindigkeits- oder Richtungsänderung benötigt eine Kraft.",
+            formula: "F = m · a,  M = F · l",
+            steps: "Aussage 1 beschreibt Trägheit und Richtungsänderung korrekt; die übrigen Aussagen enthalten falsche Einschränkungen.",
+            why: "Auch eine reine Richtungsänderung ist eine Beschleunigung und erfordert Kraft."
+          }
+        };
+      }
+
+      // 2. ARBEIT, ENERGIE & LEISTUNG
+      if (topic === "energy") {
+        if (variant === 1) {
+          const m = pick([50, 80, 100, 120]);
+          const h = pick([10, 15, 20, 25]);
+          const ep = Math.round(m * 9.81 * h);
+          const mc = buildMcq([`${ep} J`, `${m * h} J`, `${Math.round(ep / 2)} J`, `${m * 9.81} J`], `${ep} J`);
+          return {
+            topic, diff, format: "Lageenergie & Kopfrechnen",
+            prompt: `Ein Frachtpaket (m = ${m} kg) wird um h = ${h} m gehoben (g ≈ 9,81 m/s²). Wie groß ist der Zuwachs an Lageenergie?`,
+            ...mc,
+            fb: {
+              asked: "Gesucht ist die potenzielle Energie Epot in Joule.",
+              law: "Beim Heben gegen die Schwerkraft wird mechanische Arbeit in Lageenergie umgewandelt.",
+              formula: "Epot = m · g · h",
+              steps: `Epot ≈ ${m} kg · 9,81 m/s² · ${h} m = ${ep} J.`,
+              why: `${m} · ${h} = ${m * h}; multipliziert mit ~9,81 ergibt das rund ${ep} J.`
+            }
+          };
+        }
+        const inW = pick([800, 1000, 1200, 1500]);
+        const outW = pick([600, 750, 900, 1200].filter(x => x < inW));
+        const eta = Math.round((outW / inW) * 100);
+        const mc = buildMcq([`${eta} %`, `${Math.round((inW / outW) * 100)} %`, `${inW - outW} %`, `${100 - eta} %`], `${eta} %`);
+        return {
+          topic, diff, format: "Wirkungsgrad & Energieumwandlung",
+          prompt: `Ein Aggregat nimmt ${inW} W Leistung auf und gibt ${outW} W Nutzleistung ab. Wie hoch ist der Wirkungsgrad?`,
+          ...mc,
+          fb: {
+            asked: "Gesucht ist der Wirkungsgrad η in Prozent.",
+            law: "Der Wirkungsgrad gibt das Verhältnis von Nutzenergie/-leistung zu zugeführter Energie/-leistung an.",
+            formula: "η = Pnutz / Pzu",
+            steps: `η = ${outW} / ${inW} = ${(outW / inW).toFixed(2)} -> ${eta} %.`,
+            why: `Nutzleistung geteilt durch Gesamtleistung ergibt ${eta} %.`
+          }
+        };
+      }
+
+      // 3. ELEKTRIZITÄTSLEHRE
+      if (topic === "elec") {
+        if (variant === 1) {
+          const r1 = pick([4, 6, 8, 12]);
+          const r2 = pick([6, 10, 14, 18]);
+          const u = pick([12, 24, 36]);
+          const rTot = r1 + r2;
+          const iTot = Number((u / rTot).toFixed(2));
+          const svgCirc = `
+            <svg width="420" height="105" viewBox="0 0 420 105" style="max-width:100%;height:auto;background:#070e1a;border:1px solid var(--line);border-radius:10px;">
+              <rect x="35" y="25" width="350" height="58" rx="6" fill="none" stroke="#64748b" stroke-width="2"/>
+              <text x="16" y="58" fill="#22d3ee" font-size="12" font-weight="700">${u}V</text>
+              <rect x="135" y="16" width="56" height="18" fill="#0b1322" stroke="#22d3ee" stroke-width="1.8"/>
+              <text x="163" y="12" text-anchor="middle" fill="#e2e8f0" font-size="11">R1 = ${r1} Ω</text>
+              <rect x="245" y="16" width="56" height="18" fill="#0b1322" stroke="#34d399" stroke-width="1.8"/>
+              <text x="273" y="12" text-anchor="middle" fill="#e2e8f0" font-size="11">R2 = ${r2} Ω</text>
+            </svg>
+          `;
+          const mc = buildMcq([`${iTot} A`, `${(u / r1).toFixed(2)} A`, `${(rTot / u).toFixed(2)} A`, `${(iTot * 2).toFixed(2)} A`], `${iTot} A`);
+          return {
+            topic, diff, format: "Schaltplan & Ohmsches Gesetz",
+            prompt: `Im dargestellten Reihenstromkreis liegt U = ${u} V an. Wie groß ist die Stromstärke I?`,
+            svg: svgCirc, ...mc,
+            fb: {
+              asked: "Gesucht ist die Stromstärke I in Ampere.",
+              law: "In einer Reihenschaltung addieren sich die Widerstände; nach dem Ohmschen Gesetz ist I = U / Rges.",
+              formula: "Rges = R1 + R2,  I = U / Rges",
+              steps: `Rges = ${r1} + ${r2} = ${rTot} Ω  ->  I = ${u} / ${rTot} = ${iTot} A.`,
+              why: `Gesamtwiderstand ${rTot} Ω in U / R eingesetzt ergibt ${iTot} A.`
+            }
+          };
+        }
+        const mc = buildMcq([
+          "In einer Parallelschaltung liegt an jedem Zweig dieselbe Spannung; fällt ein Zweig aus, leiten die anderen weiter.",
+          "In einer Parallelschaltung ist der Gesamtwiderstand immer größer als der größte Einzelwiderstand.",
+          "Bei Verdopplung der Spannung am konstanten Widerstand halbiert sich der Strom.",
+          "Die elektrische Leistung P berechnet sich aus U / I."
+        ], "In einer Parallelschaltung liegt an jedem Zweig dieselbe Spannung; fällt ein Zweig aus, leiten die anderen weiter.");
+        return {
+          topic, diff, format: "Schaltungsvergleich",
+          prompt: "Welche Aussage zur Parallelschaltung und zum Ohmschen Gesetz trifft zu?",
+          ...mc,
+          fb: {
+            asked: "Vergleich von Eigenschaften elektrischer Schaltungen.",
+            law: "Parallele Zweige teilen sich den Gesamtstrom bei gleicher Spannung; I = U / R steigt proportional mit U.",
+            formula: "U = R · I,  P = U · I",
+            steps: "Parallele Zweige arbeiten unabhängig voneinander bei gleicher Spannung.",
+            why: "Diese Eigenschaft macht Parallelschaltungen im Bordnetz ausfallsicherer als einfache Reihenschaltungen."
+          }
+        };
+      }
+
+      // 4. DRUCK & FLÜSSIGKEITEN
+      if (topic === "fluid") {
+        const a1 = pick([10, 20, 25]);
+        const a2 = pick([50, 80, 100]);
+        const f1 = pick([120, 150, 200]);
+        const f2 = (f1 * a2) / a1;
+        const mc = buildMcq([`${f2} N`, `${(f1 * a1) / a2} N`, `${f1} N`, `${f2 / 2} N`], `${f2} N`);
+        return {
+          topic, diff, format: "Hydraulik & Flächenverhältnis",
+          prompt: `In einer Hydraulikpresse wirkt auf Kolben 1 (Fläche ${a1} cm²) die Kraft ${f1} N. Welche Kraft entsteht an Kolben 2 (${a2} cm²)?`,
+          ...mc,
+          fb: {
+            asked: "Gesucht ist die Ausgangskraft F2 an Kolben 2.",
+            law: "In einer abgeschlossenen Flüssigkeit breitet sich der Druck gleichmäßig aus (p1 = p2).",
+            formula: "F1 / A1 = F2 / A2  =>  F2 = F1 · (A2 / A1)",
+            steps: `F2 = ${f1} · (${a2} / ${a1}) = ${f2} N.`,
+            why: `Die Fläche vergrößert sich um den Faktor ${a2 / a1}, daher steigt die Kraft auf ${f2} N.`
+          }
+        };
+      }
+
+      // 5. OPTIK
+      if (topic === "optics") {
+        const inc = pick([20, 28, 35, 42, 50]);
+        const mc = buildMcq([`${inc}°`, `${90 - inc}°`, `${inc * 2}°`, `${180 - inc}°`], `${inc}°`);
+        return {
+          topic, diff, format: "Reflexionsgesetz & Winkel",
+          prompt: `Ein Lichtstrahl trifft unter einem Einfallswinkel von ${inc}° (gegen das Einfallslot) auf einen ebenen Spiegel. Wie groß ist der Reflexionswinkel?`,
+          ...mc,
+          fb: {
+            asked: "Gesucht ist der Reflexionswinkel relativ zum Einfallslot.",
+            law: "Das Reflexionsgesetz besagt: Einfallswinkel und Reflexionswinkel sind gleich groß.",
+            formula: "α = α'",
+            steps: `Da der Einfallswinkel ${inc}° beträgt, ist auch der Reflexionswinkel ${inc}°.`,
+            why: "Winkel werden in der Optik stets gegen das Lot gemessen."
+          }
+        };
+      }
+
+      // 6. WÄRMELEHRE
+      if (topic === "thermo") {
+        const mc = buildMcq([
+          "Wärmeleitung findet vor allem in Festkörpern über Schwingungen und freie Elektronen statt; Konvektion transportiert Wärme mit strömenden Medien.",
+          "Wärmestrahlung benötigt zwingend ein materielles Medium wie Luft oder Wasser.",
+          "Beim Schmelzen von Eis steigt die Temperatur während des gesamten Phasenübergangs kontinuierlich an.",
+          "Metalle dehnen sich bei Erwärmung grundsätzlich nicht aus."
+        ], "Wärmeleitung findet vor allem in Festkörpern über Schwingungen und freie Elektronen statt; Konvektion transportiert Wärme mit strömenden Medien.");
+        return {
+          topic, diff, format: "Wärmeübertragung & Aggregatzustände",
+          prompt: "Welche Aussage zur Wärmelehre ist physikalisch richtig?",
+          ...mc,
+          fb: {
+            asked: "Beurteilung von Wärmeübertragung und Phasenübergängen.",
+            law: "Wärme fließt von höherer zu niedrigerer Temperatur über Leitung, Konvektion oder Strahlung.",
+            formula: "Q = c · m · ΔT",
+            steps: "Leitung dominiert in Festkörpern, Konvektion in Flüssigkeiten/Gasen, Strahlung auch im Vakuum.",
+            why: "Phasenübergänge laufen bei konstanter Temperatur ab, während zugeführte Wärme die Bindungen löst."
+          }
+        };
+      }
+
+      // 7. FLUGPHYSIK
+      const mc = buildMcq([
+        "Bis zum Strömungsabriss (kritischer Anstellwinkel) steigt der Auftrieb mit dem Anstellwinkel; überschreitet man ihn, reißt die Strömung ab.",
+        "Der Auftrieb entsteht ausschließlich, weil die Oberseite länger ist als die Unterseite – unabhängig vom Anstellwinkel.",
+        "Mit steigender Flughöhe nimmt der Luftdruck zu, weil mehr Luft über dem Flugzeug liegt.",
+        "Steigt die Fluggeschwindigkeit auf das Doppelte, sinkt der dynamische Staudruck auf ein Viertel."
+      ], "Bis zum Strömungsabriss (kritischer Anstellwinkel) steigt der Auftrieb mit dem Anstellwinkel; überschreitet man ihn, reißt die Strömung ab.");
+      return {
+        topic: "aero", diff, format: "Flugphysik & Strömung",
+        prompt: "Welche Aussage zur Flugphysik und Umströmung eines Tragflügels ist korrekt?",
+        ...mc,
+        fb: {
+          asked: "Verständnis von Anstellwinkel, Strömung und Luftdruck.",
+          law: "Der Anstellwinkel beeinflusst Auftrieb und Widerstand; mit zunehmender Höhe sinkt der Luftdruck.",
+          formula: "FA = ½ · ρ · v² · A · cA",
+          steps: "Über dem kritischen Anstellwinkel löst sich die Strömung ab; Staudruck steigt mit v².",
+          why: "Der Anstellwinkel ist ein zentraler Faktor für Auftrieb und Stall-Verhalten."
         }
       };
-      step();
-      return () => { aborted = true; try { window.speechSynthesis.cancel(); } catch (e) {} };
     }
 
-    function openFocus(label, sec, cleanup) {
-      activeFocus = { label, rem: sec, tid: null, cleanup: cleanup || null, onExpire: null };
-      document.getElementById("focus-label").textContent = label;
+    function genPhysicsExamSet(count = 8) {
+      const diffs = ["Anspruchsvoll", "Sehr anspruchsvoll", "Extrem anspruchsvoll"];
+      const topics = shuf(PHY_TOPICS.map(t => t.id));
+      return Array.from({ length: count }, (_, i) => {
+        const t = topics[i % topics.length];
+        const d = diffs[Math.min(diffs.length - 1, Math.floor((i / count) * diffs.length))];
+        return genPhysicsTask(t, d);
+      });
+    }
+
+    /* =====================================================================
+       LERNMODUS, PRÜFUNGSMODUS & DASHBOARD
+       ===================================================================== */
+    let activeSession = null;
+
+    function openFocus(title, sec, onExpire) {
+      let rem = sec;
+      const timerEl = document.getElementById("focus-timer");
+      document.getElementById("focus-title").textContent = title;
       document.getElementById("focus-layer").classList.add("active");
-      paintClock();
-      if (sec > 0) {
-        activeFocus.tid = setInterval(() => {
-          if (!activeFocus) return;
-          activeFocus.rem -= 1;
-          paintClock();
-          if (activeFocus.rem <= 0) {
-            clearInterval(activeFocus.tid);
-            if (activeFocus.onExpire) activeFocus.onExpire();
-          }
-        }, 1000);
-      }
-    }
-
-    function paintClock() {
-      const el = document.getElementById("focus-timer");
-      if (!activeFocus || !activeFocus.rem) { el.textContent = "--:--"; return; }
-      const s = Math.max(0, activeFocus.rem);
-      el.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      const paint = () => {
+        if (!sec) { timerEl.textContent = "--:--"; return; }
+        const s = Math.max(0, rem);
+        timerEl.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      };
+      paint();
+      const tid = sec > 0 ? setInterval(() => {
+        rem -= 1; paint();
+        if (rem <= 0) { clearInterval(tid); if (onExpire) onExpire(); }
+      }, 1000) : null;
+      activeSession = { stop: () => { if (tid) clearInterval(tid); } };
     }
 
     function closeFocus() {
-      if (activeFocus) {
-        if (activeFocus.tid) clearInterval(activeFocus.tid);
-        if (activeFocus.cleanup) activeFocus.cleanup();
-      }
-      activeFocus = null;
+      if (activeSession && activeSession.stop) activeSession.stop();
+      activeSession = null;
       document.getElementById("focus-layer").classList.remove("active");
       document.getElementById("focus-main").innerHTML = "";
-      renderApp();
+      render();
     }
 
-    document.getElementById("btn-cancel").addEventListener("click", () => {
-      closeFocus();
-      notify("Aufgabe abgebrochen. Bisherige Ergebnisse sind gespeichert.");
-    });
+    document.getElementById("btn-cancel").addEventListener("click", closeFocus);
 
-    function runSingle(moduleId, diff, extra = {}) {
-      if (moduleId === "mic") { runMIC(diff); return; }
-      const mod = MODULES.find(m => m.id === moduleId);
-      const task = makeTask(moduleId, diff, extra);
+    function startPhysicsLearning(topicId = "all") {
+      if (!currentUser) return;
+      const task = genPhysicsTask(topicId, "Anspruchsvoll");
       const t0 = performance.now();
-      let stopVoice = null;
-
-      openFocus(`${mod.code} · ${mod.name} (${diff})`, mod.sec, () => { if (stopVoice) stopVoice(); });
+      const topicObj = PHY_TOPICS.find(t => t.id === task.topic);
+      openFocus(`Physik-Lernmodus · ${topicObj ? topicObj.name : "Physik"}`, 0);
       const host = document.getElementById("focus-main");
 
-      const finish = (ok, info) => {
-        if (activeFocus && activeFocus.tid) clearInterval(activeFocus.tid);
-        if (stopVoice) stopVoice();
-        const ms = Math.round(performance.now() - t0);
-        addAttempt({ moduleId, difficulty: diff, mode: "training", correct: ok, durationMs: ms, detail: info });
-        host.innerHTML = `
-          <div class="card">
-            <div class="card-top">
-              <div class="card-title">${ok ? "Richtig gelöst" : "Nicht korrekt"}</div>
-              <span class="pill ${ok ? "pill-dlr" : "pill-ext"}">${(ms / 1000).toFixed(1)} s</span>
-            </div>
-            <p style="color:var(--text-2);margin-bottom:16px;">${task.explanation}</p>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button class="btn btn-primary" id="again-btn">${svg("play")} Nächste Aufgabe</button>
-              <button class="btn" id="back-btn">Zurück</button>
-            </div>
+      host.innerHTML = `
+        <div class="card">
+          <div class="card-top">
+            <div class="cap">${topicObj ? topicObj.name.toUpperCase() : "PHYSIK"} · ${task.format}</div>
+            <span class="pill pill-dlr">${task.diff}</span>
           </div>
-        `;
-        document.getElementById("again-btn").addEventListener("click", () => runSingle(moduleId, diff, extra));
-        document.getElementById("back-btn").addEventListener("click", closeFocus);
-      };
-
-      if (activeFocus) activeFocus.onExpire = () => finish(false, "Zeit abgelaufen");
-
-      if (moduleId === "rms") {
-        let played = false, ready = false;
-        host.innerHTML = `
-          <div class="card">
-            <div class="cap">RMS · AKUSTISCHES GEDÄCHTNIS</div>
-            <h2 style="font-size:1.12rem;margin:6px 0 10px;">${task.prompt}</h2>
-            <p style="font-size:0.84rem;color:var(--text-3);margin-bottom:14px;">Keine visuelle Ziffernanzeige während der Wiedergabe; einmalige Ansage.</p>
-            <button class="btn btn-primary" id="rms-play">${svg("rms")} Wiedergabe starten</button>
-            <div id="rms-info" style="margin-top:12px;font-size:0.88rem;color:var(--cyan);">Bereit.</div>
-            <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
-              <input type="text" id="rms-in" placeholder="Ziffernfolge" autocomplete="off" />
-              <button class="btn btn-primary" id="rms-ok" disabled>Prüfen</button>
-            </div>
+          <h2 style="font-size:1.14rem;margin:6px 0 12px;">${task.prompt}</h2>
+          ${task.svg ? `<div style="margin:12px 0;">${task.svg}</div>` : ""}
+          <div class="opt-grid">
+            ${task.options.map(o => `<button class="opt-btn" data-ans="${o.id}">${o.label}</button>`).join("")}
           </div>
-        `;
-        const pb = document.getElementById("rms-play"), ob = document.getElementById("rms-ok");
-        pb.addEventListener("click", () => {
-          if (played) return;
-          played = true; pb.disabled = true;
-          document.getElementById("rms-info").textContent = "Ansage läuft...";
-          stopVoice = speakDigits(task.digits, task.rate, task.gapMs, () => {
-            ready = true; ob.disabled = false;
-            document.getElementById("rms-info").textContent = "Ansage beendet. Jetzt eingeben.";
+        </div>
+      `;
+
+      host.querySelectorAll("[data-ans]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const picked = btn.getAttribute("data-ans");
+          const ok = picked === task.correctId;
+          const ms = Math.round(performance.now() - t0);
+          await recordAttempt({
+            ts: Date.now(),
+            topic: task.topic,
+            format: task.format,
+            diff: task.diff,
+            mode: "learning",
+            correct: ok,
+            durationMs: ms
           });
-        });
-        ob.addEventListener("click", () => {
-          if (!ready) return;
-          const v = document.getElementById("rms-in").value.replace(/[^0-9]/g, "");
-          finish(v === task.expected, `RMS:${v || "-"}`);
-        });
-        return;
-      }
 
-      if (moduleId === "owt") {
-        host.innerHTML = `
-          <div class="card">
-            <div class="cap">OWT · WAHRNEHMUNGSTEST</div>
-            <h2 style="font-size:1.12rem;margin:6px 0 14px;">${task.prompt}</h2>
-            <div id="owt-g" class="grid-3">${task.gridHtml}</div>
-            <div id="owt-h" style="display:none;padding:16px;border-radius:10px;background:#070e1a;border:1px solid var(--line);color:var(--text-2);margin-bottom:12px;">Anzeige ausgeblendet. Werte eingeben:</div>
-            <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
-              <input type="text" id="owt-i" placeholder="z. B. 20, 60" />
-              <button class="btn btn-primary" id="owt-b">Auswerten</button>
-            </div>
-          </div>
-        `;
-        setTimeout(() => {
-          const g = document.getElementById("owt-g"), h = document.getElementById("owt-h");
-          if (g && h) { g.style.display = "none"; h.style.display = "block"; }
-        }, task.previewSec * 1000);
-        document.getElementById("owt-b").addEventListener("click", () => {
-          const norm = (s) => s.split(",").map(x => x.trim()).filter(Boolean).join(",");
-          finish(norm(document.getElementById("owt-i").value) === norm(task.answerStr), `OWT:${document.getElementById("owt-i").value}`);
-        });
-        return;
-      }
+          const detailBox = ok
+            ? `<p style="color:var(--text-2);margin-bottom:14px;">Richtig gelöst in ${(ms / 1000).toFixed(1)} s. ${task.fb.why}</p>`
+            : `
+              <div class="box" style="margin-bottom:16px;">
+                <h4>Fehleranalyse & Schritt-für-Schritt-Erklärung</h4>
+                <p style="font-size:0.86rem;color:var(--text-2);margin-bottom:6px;"><strong>Gefragt:</strong> ${task.fb.asked}</p>
+                <p style="font-size:0.86rem;color:var(--text-2);margin-bottom:6px;"><strong>Grundlage:</strong> ${task.fb.law}</p>
+                <p style="font-size:0.86rem;color:var(--cyan);margin-bottom:6px;"><strong>Formel:</strong> ${task.fb.formula}</p>
+                <p style="font-size:0.86rem;color:var(--text-2);margin-bottom:6px;"><strong>Lösungsweg:</strong> ${task.fb.steps}</p>
+                <p style="font-size:0.86rem;color:var(--text-2);"><strong>Begründung:</strong> ${task.fb.why}</p>
+              </div>
+            `;
 
-      if (moduleId === "vmc" && task.variant === "pair") {
-        host.innerHTML = `
-          <div class="card">
-            <div class="cap">VMC · SYMBOL-ZAHLEN-ZUORDNUNG</div>
-            <h2 style="font-size:1.12rem;margin:6px 0 12px;">Zuordnungen merken (5 Sekunden):</h2>
-            <div id="vmc-p" class="grid-4" style="margin-bottom:14px;">${task.pairs.map(p => `<div class="box" style="margin:0;"><strong>${p.sym}</strong> = ${p.num}</div>`).join("")}</div>
-            <div id="vmc-q" style="display:none;margin-bottom:14px;font-weight:600;color:var(--cyan);">Welche Zahl gehört zu „${task.target.sym}“?</div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <input type="number" id="vmc-i" placeholder="Zahl" />
-              <button class="btn btn-primary" id="vmc-b">Prüfen</button>
+          host.innerHTML = `
+            <div class="card">
+              <div class="card-top">
+                <div class="card-title">${ok ? "Richtige Antwort" : "Nicht korrekt"}</div>
+                <span class="pill ${ok ? "pill-dlr" : "pill-ext"}">${(ms / 1000).toFixed(1)} s</span>
+              </div>
+              ${detailBox}
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-primary" id="learn-next">${svg("play")} Nächste Physikaufgabe</button>
+                <button class="btn" id="learn-back">Zurück</button>
+              </div>
             </div>
-          </div>
-        `;
-        setTimeout(() => {
-          const p = document.getElementById("vmc-p"), q = document.getElementById("vmc-q");
-          if (p && q) { p.style.display = "none"; q.style.display = "block"; }
-        }, 5000);
-        document.getElementById("vmc-b").addEventListener("click", () => {
-          const v = document.getElementById("vmc-i").value.trim();
-          finish(v === task.correctId, `VMC-P:${v}`);
+          `;
+          document.getElementById("learn-next").addEventListener("click", () => startPhysicsLearning(topicId));
+          document.getElementById("learn-back").addEventListener("click", closeFocus);
         });
-        return;
-      }
+      });
+    }
 
-      if (moduleId === "krn") {
-        host.innerHTML = `
-          <div class="card">
-            <div class="cap">KRN · KOPFRECHNEN ${task.audioOnly ? "(AUDIO)" : "(LERNMODUS)"}</div>
-            <h2 style="font-size:1.12rem;margin:8px 0 12px;">${task.audioOnly ? "Aufgabe anhören und Ergebnis eingeben:" : task.prompt}</h2>
-            ${task.audioOnly ? `<button class="btn btn-primary btn-sm" id="krn-v" style="margin-bottom:14px;">${svg("rms")} Vorlesen</button>` : ""}
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <input type="number" step="any" id="krn-i" placeholder="Ergebnis" />
-              <button class="btn btn-primary" id="krn-b">Prüfen</button>
-            </div>
-          </div>
-        `;
-        if (task.audioOnly) {
-          document.getElementById("krn-v").addEventListener("click", () => { stopVoice = speakGerman(task.spokenText, 0.95); });
+    function startPhysicsExam(count = 8) {
+      if (!currentUser) return;
+      const tasks = genPhysicsExamSet(count);
+      let idx = 0;
+      let qStart = performance.now();
+      const answers = [];
+
+      const finishExam = async () => {
+        if (activeSession && activeSession.stop) activeSession.stop();
+        const right = answers.filter(a => a.ok).length;
+        const pct = tasks.length > 0 ? Math.round((right / tasks.length) * 100) : 0;
+        const avgMs = answers.length > 0 ? Math.round(answers.reduce((s, a) => s + a.ms, 0) / answers.length) : 0;
+        for (const a of answers) {
+          await recordAttempt({
+            ts: Date.now(),
+            topic: a.task.topic,
+            format: a.task.format,
+            diff: a.task.diff,
+            mode: "exam",
+            correct: a.ok,
+            durationMs: a.ms
+          });
         }
-        document.getElementById("krn-b").addEventListener("click", () => {
-          const n = parseFloat(String(document.getElementById("krn-i").value).replace(",", "."));
-          finish(!Number.isNaN(n) && Math.abs(n - task.answer) < 0.01, `KRN:${n}`);
-        });
-        return;
-      }
+        await recordExam({ ts: Date.now(), right, total: tasks.length, pct, avgMs });
 
-      let vis = "";
-      if (moduleId === "ppt") vis = `<div style="display:flex;justify-content:center;margin:12px 0;">${task.netSvg}</div>`;
-      else if (moduleId === "wfg" || moduleId === "skt") vis = `<div style="display:flex;justify-content:center;margin:12px 0;">${task.svg}</div>`;
-      else if (moduleId === "vmc") {
-        vis = `<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">${(task.seq || []).map((s, i) => `<div style="padding:8px 12px;border-radius:8px;background:#070e1a;border:1px solid var(--line);font-size:0.86rem;">#${i + 1}: <strong>${s}</strong></div>`).join("")}</div>`;
-      }
+        const topicBreakdown = PHY_TOPICS.map(t => {
+          const list = answers.filter(a => a.task.topic === t.id);
+          if (!list.length) return "";
+          const okC = list.filter(x => x.ok).length;
+          return `<div class="box" style="margin-top:8px;"><strong>${t.name}</strong>: ${okC} / ${list.length} richtig</div>`;
+        }).filter(Boolean).join("");
 
-      const optsHtml = (task.options || []).map(o => {
-        const inner = o.cube ? drawIsoCubeSvg(o.cube, o.id) : `<strong>${o.label}</strong>`;
-        return `<button class="opt-btn" data-ans="${o.id}">${inner}</button>`;
-      }).join("");
-
-      host.innerHTML = `
-        <div class="card">
-          <div class="cap">${mod.code} · ${mod.name.toUpperCase()}</div>
-          <h2 style="font-size:1.12rem;margin:6px 0 8px;">${task.prompt}</h2>
-          ${vis}
-          <div class="opt-grid">${optsHtml}</div>
-        </div>
-      `;
-      host.querySelectorAll("[data-ans]").forEach(b => {
-        b.addEventListener("click", () => finish(b.getAttribute("data-ans") === task.correctId, `Opt:${b.getAttribute("data-ans")}`));
-      });
-    }
-
-    function runMIC(diff) {
-      const mod = MODULES.find(m => m.id === "mic");
-      const t0 = performance.now();
-      openFocus(`${mod.code} · Browser-Simulation (${diff})`, mod.sec);
-
-      let hdg = rInt(-20, 20), alt = rInt(-20, 20), spd = rInt(-20, 20);
-      let ticks = 0, okTicks = 0, hits = 0, errs = 0, lastEven = false;
-      const host = document.getElementById("focus-main");
-
-      host.innerHTML = `
-        <div class="card">
-          <div class="pill pill-ext" style="margin-bottom:8px;">MIC-Browser-Simulation (kein Hardware-Joystick)</div>
-          <h2 style="font-size:1.12rem;margin-bottom:6px;">Kurs, Höhe und Fahrt nahe 0 halten – bei gerader Zahl „Gerade“ melden</h2>
-          <div class="box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <div>
-              <div class="cap">AUDIO-SIGNAL</div>
-              <div id="mic-s" style="font-weight:600;color:var(--cyan);">Bereit...</div>
-            </div>
-            <div style="display:flex;gap:8px;">
-              <button class="btn btn-sm btn-primary" id="mic-ev">Gerade erkannt</button>
-              <button class="btn btn-sm" id="mic-say">${svg("rms")} Zahl ansagen</button>
-            </div>
-          </div>
-          <div class="grid-3">
-            <div class="box"><div class="cap">KURS</div><div id="mc" style="font-size:1.2rem;font-weight:700;margin:4px 0;">0</div><div style="display:flex;gap:6px;"><button class="btn btn-sm" id="mc-l">-8</button><button class="btn btn-sm" id="mc-r">+8</button></div></div>
-            <div class="box"><div class="cap">HÖHE</div><div id="ma" style="font-size:1.2rem;font-weight:700;margin:4px 0;">0</div><div style="display:flex;gap:6px;"><button class="btn btn-sm" id="ma-d">-8</button><button class="btn btn-sm" id="ma-u">+8</button></div></div>
-            <div class="box"><div class="cap">FAHRT</div><div id="ms" style="font-size:1.2rem;font-weight:700;margin:4px 0;">0</div><div style="display:flex;gap:6px;"><button class="btn btn-sm" id="ms-d">-8</button><button class="btn btn-sm" id="ms-u">+8</button></div></div>
-          </div>
-          <div style="margin-top:16px;display:flex;justify-content:flex-end;"><button class="btn btn-primary" id="mic-fin">Auswerten</button></div>
-        </div>
-      `;
-
-      const upd = () => {
-        const c = document.getElementById("mc"), a = document.getElementById("ma"), s = document.getElementById("ms");
-        if (!c || !a || !s) return;
-        c.textContent = hdg; c.style.color = Math.abs(hdg) <= 12 ? "#34d399" : "#f87171";
-        a.textContent = alt; a.style.color = Math.abs(alt) <= 12 ? "#34d399" : "#f87171";
-        s.textContent = spd; s.style.color = Math.abs(spd) <= 12 ? "#34d399" : "#f87171";
-      };
-      const cl = (v) => Math.max(-60, Math.min(60, v));
-      document.getElementById("mc-l").addEventListener("click", () => { hdg = cl(hdg - 8); upd(); });
-      document.getElementById("mc-r").addEventListener("click", () => { hdg = cl(hdg + 8); upd(); });
-      document.getElementById("ma-d").addEventListener("click", () => { alt = cl(alt - 8); upd(); });
-      document.getElementById("ma-u").addEventListener("click", () => { alt = cl(alt + 8); upd(); });
-      document.getElementById("ms-d").addEventListener("click", () => { spd = cl(spd - 8); upd(); });
-      document.getElementById("ms-u").addEventListener("click", () => { spd = cl(spd + 8); upd(); });
-
-      const sayNum = () => {
-        const n = rInt(1, 9); lastEven = n % 2 === 0;
-        const el = document.getElementById("mic-s"); if (el) el.textContent = `Signal: Ziffer ${n}`;
-        speakGerman(String(n), 1.0);
-      };
-      document.getElementById("mic-say").addEventListener("click", sayNum);
-      document.getElementById("mic-ev").addEventListener("click", () => {
-        if (lastEven) { hits += 1; lastEven = false; notify("Gerade Zahl erkannt"); }
-        else { errs += 1; notify("Letzte Zahl war nicht gerade"); }
-      });
-
-      const loop = setInterval(() => {
-        ticks += 1;
-        hdg = cl(hdg + pick([-3, -2, 2, 3]));
-        alt = cl(alt + pick([-3, -2, 2, 3]));
-        spd = cl(spd + pick([-3, -2, 2, 3]));
-        if (Math.abs(hdg) <= 12 && Math.abs(alt) <= 12 && Math.abs(spd) <= 12) okTicks += 1;
-        if (ticks % 4 === 0) sayNum();
-        upd();
-      }, 1000);
-
-      const finishMic = () => {
-        clearInterval(loop);
-        if (activeFocus && activeFocus.tid) clearInterval(activeFocus.tid);
-        const ms = Math.round(performance.now() - t0);
-        const ratio = ticks > 0 ? okTicks / ticks : 0;
-        const ok = ratio >= 0.4 && errs <= 2;
-        addAttempt({ moduleId: "mic", difficulty: diff, mode: "training", correct: ok, durationMs: ms, detail: `Ziel ${Math.round(ratio * 100)}%, Treffer ${hits}` });
-        host.innerHTML = `
+        document.getElementById("focus-main").innerHTML = `
           <div class="card">
-            <h2 style="font-size:1.15rem;margin-bottom:10px;">MIC-Browser-Simulation ausgewertet</h2>
-            <p style="color:var(--text-2);margin-bottom:14px;">Im Zielbereich: <strong>${Math.round(ratio * 100)} %</strong> · Treffer: <strong>${hits}</strong> · Fehler: <strong>${errs}</strong></p>
-            <button class="btn btn-primary" id="mic-ret">Zurück</button>
-          </div>
-        `;
-        document.getElementById("mic-ret").addEventListener("click", closeFocus);
-      };
-      if (activeFocus) { activeFocus.onExpire = finishMic; activeFocus.cleanup = () => clearInterval(loop); }
-      document.getElementById("mic-fin").addEventListener("click", finishMic);
-      upd();
-    }
-
-    function runExam(cnt, diff) {
-      const pool = ["ppt", "wfg", "rms", "owt", "skt", "vmc", "krn", "ens", "tvt", "phy"];
-      const tasks = shuf(Array.from({ length: cnt }, (_, i) => makeTask(pool[i % pool.length], diff)));
-      let idx = 0, qStart = performance.now(), stopV = null;
-      const log = [];
-
-      openFocus(`Trainingssimulation (${diff})`, cnt * 45, () => { if (stopV) stopV(); });
-      const host = document.getElementById("focus-main");
-
-      const finishEx = () => {
-        if (activeFocus && activeFocus.tid) clearInterval(activeFocus.tid);
-        if (stopV) stopV();
-        const right = log.filter(x => x.ok).length;
-        const wrong = log.filter(x => !x.ok);
-        const pct = log.length > 0 ? Math.round((right / log.length) * 100) : 0;
-        const avgMs = log.length > 0 ? Math.round(log.reduce((s, x) => s + x.ms, 0) / log.length) : 0;
-        for (const r of log) addAttempt({ moduleId: r.task.moduleId, difficulty: diff, mode: "exam", correct: r.ok, durationMs: r.ms, detail: r.info });
-        store.exams.push({ ts: Date.now(), right, total: log.length, pct, avgMs });
-        writeStore(store);
-
-        host.innerHTML = `
-          <div class="card">
-            <div class="cap">AUSWERTUNG · EIGENE TRAININGSSIMULATION</div>
-            <h2 style="font-size:1.3rem;margin:6px 0 14px;">Ergebnis: ${right} / ${log.length} (${pct} %)</h2>
+            <div class="cap">PHYSIK-PRÜFUNGSMODUS · AUSWERTUNG</div>
+            <h2 style="font-size:1.32rem;margin:6px 0 14px;">Ergebnis: ${right} / ${tasks.length} (${pct} %)</h2>
             <div class="grid-3" style="margin-bottom:14px;">
               <div class="box"><div class="cap">TREFFERQUOTE</div><div style="font-size:1.2rem;font-weight:700;">${pct} %</div></div>
-              <div class="box"><div class="cap">RICHTIG / FALSCH</div><div style="font-size:1.2rem;font-weight:700;">${right} / ${wrong.length}</div></div>
-              <div class="box"><div class="cap">Ø ZEIT</div><div style="font-size:1.2rem;font-weight:700;">${(avgMs / 1000).toFixed(1)} s</div></div>
+              <div class="box"><div class="cap">RICHTIG / FALSCH</div><div style="font-size:1.2rem;font-weight:700;">${right} / ${tasks.length - right}</div></div>
+              <div class="box"><div class="cap">Ø BEARBEITUNGSZEIT</div><div style="font-size:1.2rem;font-weight:700;">${(avgMs / 1000).toFixed(1)} s</div></div>
             </div>
-            <h3 style="font-size:1rem;margin-bottom:8px;">Fehleranalyse</h3>
-            ${wrong.length === 0 ? `<p style="color:#34d399;">Keine Fehler in den beantworteten Aufgaben.</p>` : wrong.map((w, i) => {
-              const m = MODULES.find(x => x.id === w.task.moduleId);
-              return `<div class="box"><strong>#${i + 1} · ${m.code}</strong><div style="margin:4px 0;">${w.task.prompt}</div><div style="font-size:0.84rem;color:var(--text-2);">${w.task.explanation}</div></div>`;
-            }).join("")}
-            <div style="margin-top:16px;"><button class="btn btn-primary" id="ex-end">Zurück</button></div>
+            <h3 style="font-size:1rem;margin-bottom:6px;">Fehler- & Themenanalyse</h3>
+            ${topicBreakdown || `<p style="color:var(--text-2);">Keine Aufgaben abgeschlossen.</p>`}
+            <div style="margin-top:16px;"><button class="btn btn-primary" id="ex-done">Zurück zum Physikbereich</button></div>
           </div>
         `;
-        document.getElementById("ex-end").addEventListener("click", closeFocus);
+        document.getElementById("ex-done").addEventListener("click", closeFocus);
       };
 
-      if (activeFocus) activeFocus.onExpire = finishEx;
+      openFocus(`Physik-Prüfungssimulation (${count} Aufgaben)`, count * 40, finishExam);
 
-      const renderQ = () => {
-        if (stopV) { stopV(); stopV = null; }
-        if (idx >= tasks.length) { finishEx(); return; }
-        const task = tasks[idx], mod = MODULES.find(m => m.id === task.moduleId);
+      const renderStep = () => {
+        if (idx >= tasks.length) { finishExam(); return; }
+        const t = tasks[idx];
+        const tObj = PHY_TOPICS.find(x => x.id === t.topic);
         qStart = performance.now();
-        const stepNext = (ok, info) => { log.push({ task, ok: Boolean(ok), ms: Math.round(performance.now() - qStart), info }); idx += 1; renderQ(); };
-
-        if (task.moduleId === "rms") {
-          let started = false, can = false;
-          host.innerHTML = `
-            <div class="card">
-              <div class="cap">AUFGABE ${idx + 1} / ${tasks.length} · ${mod.code}</div>
-              <h2 style="font-size:1.1rem;margin:6px 0 12px;">${task.prompt}</h2>
-              <button class="btn btn-primary btn-sm" id="ex-rp">${svg("rms")} Einmalig anhören</button>
-              <div id="ex-rs" style="margin-top:10px;font-size:0.86rem;color:var(--cyan);">Bereit.</div>
-              <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
-                <input type="text" id="ex-ri" placeholder="Ziffernfolge" />
-                <button class="btn btn-primary" id="ex-ro" disabled>Weiter</button>
-              </div>
-            </div>
-          `;
-          const p = document.getElementById("ex-rp"), o = document.getElementById("ex-ro");
-          p.addEventListener("click", () => {
-            if (started) return; started = true; p.disabled = true;
-            document.getElementById("ex-rs").textContent = "Ansage läuft...";
-            stopV = speakDigits(task.digits, task.rate, task.gapMs, () => { can = true; o.disabled = false; document.getElementById("ex-rs").textContent = "Jetzt eingeben."; });
-          });
-          o.addEventListener("click", () => { if (can) stepNext(document.getElementById("ex-ri").value.replace(/[^0-9]/g, "") === task.expected, "RMS"); });
-          return;
-        }
-
-        if (task.moduleId === "owt" || task.moduleId === "krn") {
-          const vis = task.moduleId === "owt" ? `<div class="grid-3" style="margin-bottom:12px;">${task.gridHtml}</div>` : "";
-          host.innerHTML = `
-            <div class="card">
-              <div class="cap">AUFGABE ${idx + 1} / ${tasks.length} · ${mod.code}</div>
-              <h2 style="font-size:1.1rem;margin:6px 0 12px;">${task.prompt}</h2>
-              ${vis}
-              <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                <input type="text" id="ex-ti" placeholder="Antwort" />
-                <button class="btn btn-primary" id="ex-tb">Weiter</button>
-              </div>
-            </div>
-          `;
-          document.getElementById("ex-tb").addEventListener("click", () => {
-            const raw = document.getElementById("ex-ti").value.trim();
-            if (task.moduleId === "krn") {
-              const num = parseFloat(raw.replace(",", "."));
-              stepNext(!Number.isNaN(num) && Math.abs(num - task.answer) < 0.01, `KRN:${num}`);
-            } else {
-              const norm = (s) => s.split(",").map(x => x.trim()).filter(Boolean).join(",");
-              stepNext(norm(raw) === norm(task.answerStr), `OWT:${raw}`);
-            }
-          });
-          return;
-        }
-
-        let vis = "";
-        if (task.moduleId === "ppt") vis = `<div style="display:flex;justify-content:center;margin:12px 0;">${task.netSvg}</div>`;
-        else if (task.moduleId === "wfg" || task.moduleId === "skt") vis = `<div style="display:flex;justify-content:center;margin:12px 0;">${task.svg}</div>`;
-        else if (task.moduleId === "vmc") vis = `<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">${(task.seq || []).map((s, i) => `<span style="padding:7px 11px;background:#070e1a;border:1px solid var(--line);border-radius:8px;">#${i + 1}: ${s}</span>`).join("")}</div>`;
-
-        const opts = (task.options || [{ id: "MATCH", label: "Übereinstimmung" }, { id: "NO_MATCH", label: "Keine Übereinstimmung" }])
-          .map(o => `<button class="opt-btn" data-ex-o="${o.id}">${o.cube ? drawIsoCubeSvg(o.cube, o.id) : `<strong>${o.label}</strong>`}</button>`).join("");
-
-        host.innerHTML = `
+        document.getElementById("focus-main").innerHTML = `
           <div class="card">
-            <div class="cap">AUFGABE ${idx + 1} / ${tasks.length} · ${mod.code}</div>
-            <h2 style="font-size:1.1rem;margin:6px 0 10px;">${task.prompt}</h2>
-            ${vis}
-            <div class="opt-grid">${opts}</div>
+            <div class="card-top">
+              <div class="cap">AUFGABE ${idx + 1} / ${tasks.length} · ${tObj ? tObj.name : t.topic}</div>
+              <span class="pill pill-dlr">${t.diff}</span>
+            </div>
+            <h2 style="font-size:1.12rem;margin:6px 0 12px;">${t.prompt}</h2>
+            ${t.svg ? `<div style="margin:12px 0;">${t.svg}</div>` : ""}
+            <div class="opt-grid">
+              ${t.options.map(o => `<button class="opt-btn" data-ex-ans="${o.id}">${o.label}</button>`).join("")}
+            </div>
           </div>
         `;
-        host.querySelectorAll("[data-ex-o]").forEach(b => b.addEventListener("click", () => stepNext(b.getAttribute("data-ex-o") === task.correctId, "Opt")));
+        document.querySelectorAll("[data-ex-ans]").forEach(b => {
+          b.addEventListener("click", () => {
+            answers.push({ task: t, ok: b.getAttribute("data-ex-ans") === t.correctId, ms: Math.round(performance.now() - qStart) });
+            idx += 1;
+            renderStep();
+          });
+        });
       };
-      renderQ();
+      renderStep();
     }
 
     /* =====================================================================
-       6. SEITENANSICHTEN
+       DASHBOARD & SEITENANSICHTEN
        ===================================================================== */
-    let currentTab = "dashboard";
-    let hbSelected = MODULES[0].id;
+    function renderDashboard(ws) {
+      const atts = accountStore.attempts;
+      const total = atts.length;
+      const right = atts.filter(a => a.correct).length;
+      const wrong = total - right;
+      const avgSec = total > 0 ? (atts.reduce((s, a) => s + a.durationMs, 0) / total / 1000).toFixed(1) : "0.0";
+      const bestPct = accountStore.exams.length > 0 ? Math.max(...accountStore.exams.map(e => e.pct)) : null;
 
-    function drawDashboard(ws) {
-      const g = getGlobalStats();
-      const rows = MODULES.map(m => {
-        const st = getModStats(m.id);
+      const topicRows = PHY_TOPICS.map(t => {
+        const list = atts.filter(a => a.topic === t.id);
+        const okC = list.filter(x => x.correct).length;
+        const acc = list.length > 0 ? Math.round((okC / list.length) * 100) : null;
         return `
           <div style="padding:9px 0;border-bottom:1px solid rgba(148,184,224,0.08);">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <span style="font-size:0.86rem;font-weight:600;display:flex;align-items:center;gap:7px;">${svg(m.id, "ico-cyan")} ${m.code} · ${m.name}</span>
-              <span style="font-size:0.82rem;color:var(--text-2);">${st.acc === null ? "Keine Daten" : `${st.acc} % (${st.right}/${st.count})`}</span>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:0.86rem;">
+              <strong>${t.name}</strong>
+              <span style="color:var(--text-2);">${acc === null ? "Keine Daten" : `${acc} % (${okC}/${list.length})`}</span>
             </div>
-            <div class="bar"><div class="bar-fill" style="width:${st.acc || 0}%;"></div></div>
+            <div class="bar"><div class="bar-fill" style="width:${acc || 0}%;"></div></div>
           </div>
         `;
       }).join("");
 
-      const recent = store.attempts.length === 0
-        ? `<p style="font-size:0.86rem;color:var(--text-3);">Noch keine Aufgaben absolviert.</p>`
-        : store.attempts.slice().reverse().slice(0, 7).map(a => {
-            const m = MODULES.find(x => x.id === a.moduleId);
-            return `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(148,184,224,0.08);font-size:0.84rem;">
-              <span><strong>${m ? m.code : a.moduleId}</strong> · ${a.difficulty}</span>
-              <span style="color:${a.correct ? "#34d399" : "#f87171"};font-weight:600;">${a.correct ? "Richtig" : "Falsch"} (${(a.durationMs / 1000).toFixed(1)} s)</span>
-            </div>`;
-          }).join("");
+      const weakest = PHY_TOPICS
+        .map(t => {
+          const list = atts.filter(a => a.topic === t.id);
+          if (list.length === 0) return null;
+          const acc = Math.round((list.filter(x => x.correct).length / list.length) * 100);
+          return { ...t, acc, n: list.length };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.acc - b.acc)
+        .slice(0, 2);
 
       ws.innerHTML = `
         <div class="head-row">
           <div>
-            <h1 class="h1">Cockpit-Dashboard</h1>
-            <p class="sub">Eigene Trefferquote und Fortschritt. Ein Bewerber-Perzentil wird ohne belastbare Vergleichsdaten nicht angezeigt.</p>
+            <h1 class="h1">Dashboard · ${currentUser}</h1>
+            <p class="sub">Persönliche Physik-Statistiken und Fortschritte für Konto <strong>${currentUser}</strong>.</p>
           </div>
-          <button class="btn btn-primary" id="dash-go">${svg("play")} Direkt trainieren (PPT)</button>
+          <button class="btn btn-primary" id="go-phy">${svg("play")} Physik-Lernmodus starten</button>
         </div>
 
         <div class="grid-4" style="margin-bottom:18px;">
-          <div class="card"><div class="cap">Trainingsfortschritt</div><div class="val">${g.progress} %</div><div class="note">${g.active} / ${MODULES.length} Module aktiv</div></div>
-          <div class="card"><div class="cap">Genauigkeit</div><div class="val">${g.acc} %</div><div class="note">${g.right} Richtig · ${g.wrong} Falsch</div></div>
-          <div class="card"><div class="cap">Bearbeitete Aufgaben</div><div class="val">${g.total}</div><div class="note">Ø Zeit: ${g.avgSec} s</div></div>
-          <div class="card"><div class="cap">Trainingszeit</div><div class="val">${g.totalSec} s</div><div class="note">Lokal gespeichert</div></div>
+          <div class="card"><div class="cap">Richtige / Falsche</div><div class="val">${right} / ${wrong}</div><div class="note">${total} Aufgaben gesamt</div></div>
+          <div class="card"><div class="cap">Ø Bearbeitungszeit</div><div class="val">${avgSec} s</div><div class="note">Pro Aufgabe</div></div>
+          <div class="card"><div class="cap">Bestleistung Prüfung</div><div class="val">${bestPct === null ? "--" : `${bestPct} %`}</div><div class="note">${accountStore.exams.length} Prüfungen</div></div>
+          <div class="card"><div class="cap">Schwächen / Fokus</div><div class="val" style="font-size:1.05rem;margin-top:8px;">${weakest.length ? weakest.map(w => `${w.name} (${w.acc}%)`).join(" · ") : "Noch offen"}</div><div class="note">Themen mit niedrigster Quote</div></div>
         </div>
 
-        <div class="grid-2">
-          <div class="card"><div class="card-top"><div class="card-title">${svg("modules", "ico-cyan")} Leistung nach Bereich</div></div>${rows}</div>
-          <div class="card"><div class="card-top"><div class="card-title">${svg("chart", "ico-cyan")} Letzte Einheiten</div></div>${recent}</div>
+        <div class="card">
+          <div class="card-top"><div class="card-title">${svg("phy", "ico-cyan")} Leistung pro Physikthema</div></div>
+          ${topicRows}
         </div>
       `;
-      document.getElementById("dash-go").addEventListener("click", () => runSingle("ppt", "Anspruchsvoll"));
+      document.getElementById("go-phy").addEventListener("click", () => startPhysicsLearning(selectedTopic));
     }
 
-    function drawModules(ws) {
-      const cards = MODULES.map(m => {
-        const st = getModStats(m.id);
-        const pill = m.kind === "dlr" ? `<span class="pill pill-dlr">DLR-nahes Format</span>` : `<span class="pill pill-ext">Ergänzende Übung</span>`;
-        const optSelect = m.id === "rms"
-          ? `<select id="opt-${m.id}"><option value="reverse">Rückwärts-Zahlenfolge</option><option value="rms_stream">Running Memory Span (letzte N)</option></select>`
-          : m.id === "vmc"
-          ? `<select id="opt-${m.id}"><option value="nback">N-Back-Symbolfolge</option><option value="pair">Symbol-Zahlen-Zuordnung</option></select>`
-          : m.id === "krn"
-          ? `<select id="opt-${m.id}"><option value="0">Schriftliche Lernvariante</option><option value="1">Audio-Trainingsvariante</option></select>`
-          : "";
+    function renderPhysicsHub(ws) {
+      const topicButtons = [
+        `<button class="btn btn-sm ${selectedTopic === "all" ? "btn-primary" : ""}" data-top="all">Alle Themen</button>`,
+        ...PHY_TOPICS.map(t => `<button class="btn btn-sm ${selectedTopic === t.id ? "btn-primary" : ""}" data-top="${t.id}">${t.name}</button>`)
+      ].join("");
 
+      const topicCards = PHY_TOPICS.map(t => {
+        const list = accountStore.attempts.filter(a => a.topic === t.id);
+        const okC = list.filter(x => x.correct).length;
+        const acc = list.length > 0 ? Math.round((okC / list.length) * 100) : null;
         return `
-          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
-            <div>
-              <div class="card-top">
-                <div class="card-title">${svg(m.id, "ico-cyan")} ${m.code} · ${m.name}</div>
-                ${pill}
-              </div>
-              <p style="font-size:0.86rem;color:var(--text-2);margin-bottom:8px;">${m.summary}</p>
-              <p style="font-size:0.8rem;color:var(--text-3);margin-bottom:10px;"><strong>Fähigkeit:</strong> ${m.skill}</p>
-              <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text-2);">
-                <span>Versuche: ${st.count}</span>
-                <span>Genauigkeit: ${st.acc === null ? "--" : `${st.acc} %`}</span>
-              </div>
-              <div class="bar"><div class="bar-fill" style="width:${st.acc || 0}%;"></div></div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <select id="dif-${m.id}">
-                <option value="Anspruchsvoll">Anspruchsvoll</option>
-                <option value="Sehr anspruchsvoll">Sehr anspruchsvoll</option>
-                <option value="Extrem anspruchsvoll">Extrem anspruchsvoll</option>
-              </select>
-              ${optSelect}
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="btn btn-primary btn-sm" data-start="${m.id}" style="flex:1;">${svg("play")} Starten</button>
-                <button class="btn btn-sm" data-hb="${m.id}">${svg("handbook")} Lernhilfe</button>
-              </div>
-            </div>
+          <div class="card">
+            <div class="card-top"><div class="card-title">${svg("phy", "ico-cyan")} ${t.name}</div></div>
+            <p style="font-size:0.84rem;color:var(--text-2);margin-bottom:10px;">${t.desc}</p>
+            <div style="font-size:0.8rem;color:var(--text-3);margin-bottom:10px;">Versuche: ${list.length} · Quote: ${acc === null ? "--" : `${acc} %`}</div>
+            <button class="btn btn-primary btn-sm" data-train-top="${t.id}">${svg("play")} Thema üben</button>
           </div>
         `;
       }).join("");
@@ -1652,161 +978,201 @@
       ws.innerHTML = `
         <div class="head-row">
           <div>
-            <h1 class="h1">Trainingsbereiche (${MODULES.length} Module)</h1>
-            <p class="sub">Jeder Start öffnet die eigenständige Testansicht ohne Seitennavigation und mit „Abbrechen“-Button oben links.</p>
+            <h1 class="h1">Physik & Luftfahrt-Grundlagen</h1>
+            <p class="sub">Abwechslungsreiche Aufgaben mit Schritt-für-Schritt-Erklärung, Prüfungsmodus und Formelübersicht.</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="start-learn">${svg("play")} Lernmodus starten</button>
+            <button class="btn" id="start-phy-exam">${svg("exam")} Prüfungsmodus (8 Aufgaben)</button>
           </div>
         </div>
-        <div class="grid-3">${cards}</div>
-      `;
 
-      ws.querySelectorAll("[data-start]").forEach(b => {
-        b.addEventListener("click", () => {
-          const id = b.getAttribute("data-start");
-          const diff = document.getElementById(`dif-${id}`).value;
-          const extra = {};
-          if (id === "rms") extra.rmsVariant = document.getElementById(`opt-${id}`).value;
-          if (id === "vmc") extra.vmcVariant = document.getElementById(`opt-${id}`).value;
-          if (id === "krn") extra.audioOnly = document.getElementById(`opt-${id}`).value === "1";
-          runSingle(id, diff, extra);
-        });
-      });
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">${topicButtons}</div>
+        <div class="grid-3" style="margin-bottom:22px;">${topicCards}</div>
 
-      ws.querySelectorAll("[data-hb]").forEach(b => {
-        b.addEventListener("click", () => { hbSelected = b.getAttribute("data-hb"); currentTab = "handbook"; renderApp(); });
-      });
-    }
-
-    function drawHandbook(ws) {
-      const m = MODULES.find(x => x.id === hbSelected) || MODULES[0];
-      const g = m.guide;
-      ws.innerHTML = `
-        <div class="head-row">
-          <div>
-            <h1 class="h1">Lernhilfen & Strategien</h1>
-            <p class="sub">Aufgabenprinzip, Lösungsweg, typische Fehler und Tempo-Strategie.</p>
-          </div>
-          <button class="btn btn-primary" id="hb-run">${svg("play")} ${m.code} üben</button>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-          ${MODULES.map(x => `<button class="btn btn-sm ${x.id === m.id ? "btn-primary" : ""}" data-pick-hb="${x.id}">${x.code}</button>`).join("")}
-        </div>
         <div class="card">
-          <div class="card-top">
-            <div class="card-title">${svg(m.id, "ico-cyan")} ${m.code} · ${m.name}</div>
-            <span class="pill ${m.kind === "dlr" ? "pill-dlr" : "pill-ext"}">${m.kind === "dlr" ? "DLR-nahes Format" : "Ergänzende Übung"}</span>
-          </div>
-          <div class="box"><h4>Prinzip & Fähigkeit</h4><p style="font-size:0.88rem;color:var(--text-2);margin-bottom:6px;">${m.skill}</p><p style="font-size:0.9rem;">${g.principle}</p></div>
-          <div class="box"><h4>Schritt-für-Schritt-Methode</h4><ol class="clean-list">${g.steps.map(s => `<li>${s}</li>`).join("")}</ol></div>
-          <div class="grid-2">
-            <div class="box"><h4>Beispiel & Zeitdruck</h4><p style="font-size:0.86rem;color:var(--text-2);margin-bottom:6px;"><strong>Beispiel:</strong> ${g.example}</p><p style="font-size:0.86rem;color:var(--cyan);"><strong>Tempo:</strong> ${g.speed}</p></div>
-            <div class="box"><h4>Typische Fehler</h4><ul class="clean-list">${g.mistakes.map(x => `<li>${x}</li>`).join("")}</ul></div>
-          </div>
+          <div class="card-top"><div class="card-title">Formeln, Symbole & Einheiten</div></div>
+          <table class="formula-table">
+            <thead><tr><th>Formel / Beziehung</th><th>Einheiten</th><th>Kurzbeschreibung</th></tr></thead>
+            <tbody>
+              ${FORMULAS_REF.map(f => `<tr><td><strong>${f.sym}</strong></td><td>${f.unit}</td><td style="color:var(--text-2);">${f.note}</td></tr>`).join("")}
+            </tbody>
+          </table>
         </div>
       `;
-      ws.querySelectorAll("[data-pick-hb]").forEach(b => b.addEventListener("click", () => { hbSelected = b.getAttribute("data-pick-hb"); drawHandbook(ws); }));
-      document.getElementById("hb-run").addEventListener("click", () => runSingle(m.id, "Anspruchsvoll"));
+
+      ws.querySelectorAll("[data-top]").forEach(b => b.addEventListener("click", () => { selectedTopic = b.dataset.top; renderPhysicsHub(ws); }));
+      ws.querySelectorAll("[data-train-top]").forEach(b => b.addEventListener("click", () => startPhysicsLearning(b.dataset.trainTop)));
+      document.getElementById("start-learn").addEventListener("click", () => startPhysicsLearning(selectedTopic));
+      document.getElementById("start-phy-exam").addEventListener("click", () => startPhysicsExam(8));
     }
 
-    function drawExam(ws) {
-      const hist = store.exams.length === 0
-        ? `<p style="font-size:0.86rem;color:var(--text-3);">Noch keine Trainingssimulation abgeschlossen.</p>`
-        : store.exams.slice().reverse().slice(0, 6).map((e, i) => {
-            const dt = new Date(e.ts).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
-            return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(148,184,224,0.08);font-size:0.86rem;"><span>#${store.exams.length - i} (${dt})</span><strong style="color:var(--cyan);">${e.right}/${e.total} (${e.pct} %)</strong></div>`;
-          }).join("");
-
+    function renderExamHub(ws) {
       ws.innerHTML = `
         <div class="head-row">
           <div>
-            <h1 class="h1">Prüfungssimulation (Trainingssimulation)</h1>
-            <p class="sub">Eigenständige Simulation ohne Lernhilfen oder sofortige Auswertung während des Durchlaufs – mit Fehleranalyse am Ende.</p>
+            <h1 class="h1">Prüfungsmodus</h1>
+            <p class="sub">Gemischte Themen, steigender Schwierigkeitsgrad, Zeitlimit und Auswertung nach Abschluss.</p>
           </div>
         </div>
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-top"><div class="card-title">${svg("exam", "ico-cyan")} Simulation konfigurieren</div></div>
-            <div style="display:flex;flex-direction:column;gap:12px;">
-              <label style="font-size:0.84rem;color:var(--text-2);">Anzahl Aufgaben<select id="ex-n" style="width:100%;margin-top:4px;"><option value="8">8 Aufgaben</option><option value="10" selected>10 Aufgaben</option><option value="14">14 Aufgaben</option></select></label>
-              <label style="font-size:0.84rem;color:var(--text-2);">Schwierigkeitsstufe<select id="ex-d" style="width:100%;margin-top:4px;"><option value="Anspruchsvoll">Anspruchsvoll</option><option value="Sehr anspruchsvoll">Sehr anspruchsvoll</option><option value="Extrem anspruchsvoll">Extrem anspruchsvoll</option></select></label>
-              <button class="btn btn-primary" id="ex-go">${svg("play")} Trainingssimulation starten</button>
-            </div>
-          </div>
-          <div class="card"><div class="card-top"><div class="card-title">${svg("chart", "ico-cyan")} Letzte Simulationen</div></div>${hist}</div>
+        <div class="card" style="max-width:520px;">
+          <div class="card-top"><div class="card-title">${svg("exam", "ico-cyan")} Physik-Test starten</div></div>
+          <p style="font-size:0.86rem;color:var(--text-2);margin-bottom:14px;">Keine Lösungen während des Tests; danach detaillierte Auswertung nach Themengebieten im Konto <strong>${currentUser}</strong>.</p>
+          <button class="btn btn-primary" id="run-ex-8">${svg("play")} Test mit 8 Aufgaben starten</button>
         </div>
       `;
-      document.getElementById("ex-go").addEventListener("click", () => runExam(parseInt(document.getElementById("ex-n").value, 10) || 10, document.getElementById("ex-d").value));
+      document.getElementById("run-ex-8").addEventListener("click", () => startPhysicsExam(8));
     }
 
-    function renderApp() {
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === currentTab));
+    function render() {
+      const gate = document.getElementById("auth-gate");
+      const layout = document.getElementById("app-layout");
+      if (!currentUser) {
+        gate.style.display = "grid";
+        layout.style.display = "none";
+        return;
+      }
+      gate.style.display = "none";
+      layout.style.display = "grid";
+      document.getElementById("user-label").textContent = currentUser;
+      document.getElementById("sync-status").textContent = BACKEND_CFG.apiBase ? "Server-Konto aktiv" : "Benutzerkonto gespeichert";
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === currentTab));
       const ws = document.getElementById("content");
-      if (currentTab === "dashboard") drawDashboard(ws);
-      else if (currentTab === "modules") drawModules(ws);
-      else if (currentTab === "handbook") drawHandbook(ws);
-      else if (currentTab === "exam") drawExam(ws);
+      if (currentTab === "dashboard") renderDashboard(ws);
+      else if (currentTab === "physics") renderPhysicsHub(ws);
+      else if (currentTab === "exam") renderExamHub(ws);
+      else renderPhysicsHub(ws);
     }
 
     /* =====================================================================
-       7. SELBSTTEST & EXPORT / IMPORT
+       AUTH-LOGIK (BENUTZERNAME + PASSWORT, KEINE E-MAIL)
        ===================================================================== */
-    function runTests() {
-      let pass = 0;
-      for (let i = 0; i < 20; i++) {
-        if (genPPT("Anspruchsvoll").options.filter(o => o.ok).length === 1) pass += 1;
-        if (genWFG("Anspruchsvoll").options.some(o => o.id === genWFG("Anspruchsvoll").correctId)) pass += 1;
-        if (genENS("Anspruchsvoll").options.length === 4) pass += 1;
-        if (genTVT("Anspruchsvoll").options.length === 4) pass += 1;
-        if (genPHY("Anspruchsvoll").options.length === 4) pass += 1;
-      }
-      notify(`Generator-Test: ${pass}/100 Prüfungen bestanden.`);
+    function setAuthErr(msg) {
+      const el = document.getElementById("auth-err");
+      el.textContent = msg || "";
+      el.style.display = msg ? "block" : "none";
     }
 
+    function syncAuthForm() {
+      setAuthErr("");
+      document.getElementById("auth-sub").textContent = registerMode ? "Neues Benutzerkonto anlegen" : "Anmeldung mit Benutzername";
+      document.getElementById("p2-wrap").style.display = registerMode ? "flex" : "none";
+      document.getElementById("auth-submit").textContent = registerMode ? "Registrieren" : "Anmelden";
+      document.getElementById("auth-hint").textContent = registerMode ? "Schon ein Konto?" : "Noch kein Konto?";
+      document.getElementById("auth-toggle").textContent = registerMode ? "Zum Login" : "Konto erstellen";
+    }
+
+    document.getElementById("auth-toggle").addEventListener("click", () => {
+      registerMode = !registerMode;
+      syncAuthForm();
+    });
+
+    document.getElementById("auth-form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      setAuthErr("");
+      const u = document.getElementById("u-input").value.trim().toLowerCase();
+      const pw = document.getElementById("p-input").value;
+      const pw2 = document.getElementById("p2-input").value;
+
+      if (!/^[a-z0-9_]{3,24}$/.test(u)) {
+        return setAuthErr("Bitte einen gültigen Benutzernamen (3–24 Zeichen: a–z, 0–9, _) eingeben.");
+      }
+      if (pw.length < 6) {
+        return setAuthErr("Das Passwort muss mindestens 6 Zeichen lang sein.");
+      }
+
+      if (BACKEND_CFG.apiBase) {
+        try {
+          const endpoint = registerMode ? "/auth/register" : "/auth/login";
+          if (registerMode && pw !== pw2) return setAuthErr("Die Passwortbestätigung stimmt nicht überein.");
+          const res = await fetch(`${BACKEND_CFG.apiBase}${endpoint}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ username: u, password: pw })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) return setAuthErr(data.message || "Anmeldung oder Registrierung fehlgeschlagen.");
+          currentUser = data.username || u;
+          accountStore = await loadAccountStore(currentUser);
+          document.getElementById("p-input").value = "";
+          document.getElementById("p2-input").value = "";
+          render();
+          toast(`Angemeldet als „${currentUser}“.`);
+        } catch (err) {
+          setAuthErr("Verbindung zum Backend fehlgeschlagen.");
+        }
+        return;
+      }
+
+      const users = getUsers();
+      if (registerMode) {
+        if (pw !== pw2) return setAuthErr("Die Passwortbestätigung stimmt nicht überein.");
+        if (users[u]) return setAuthErr("Dieser Benutzername ist bereits vergeben.");
+        const { salt, hash } = await hashPw(pw);
+        users[u] = { salt, hash };
+        saveUsers(users);
+        localStorage.setItem(accKey(u), JSON.stringify({ attempts: [], exams: [] }));
+        currentUser = u;
+        localStorage.setItem(SESSION_KEY, currentUser);
+        accountStore = await loadAccountStore(currentUser);
+        document.getElementById("p-input").value = "";
+        document.getElementById("p2-input").value = "";
+        render();
+        toast(`Konto „${currentUser}“ erstellt.`);
+      } else {
+        const rec = users[u];
+        if (!rec) return setAuthErr("Benutzername oder Passwort ist ungültig.");
+        const { hash } = await hashPw(pw, rec.salt);
+        if (hash !== rec.hash) return setAuthErr("Benutzername oder Passwort ist ungültig.");
+        currentUser = u;
+        localStorage.setItem(SESSION_KEY, currentUser);
+        accountStore = await loadAccountStore(currentUser);
+        document.getElementById("p-input").value = "";
+        render();
+        toast(`Angemeldet als „${currentUser}“.`);
+      }
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      if (BACKEND_CFG.apiBase) {
+        await fetch(`${BACKEND_CFG.apiBase}/auth/logout`, { method: "POST", credentials: "include" }).catch(() => {});
+      }
+      currentUser = null;
+      accountStore = { attempts: [], exams: [] };
+      localStorage.removeItem(SESSION_KEY);
+      render();
+      toast("Abgemeldet.");
+    });
+
+    document.getElementById("auth-brand-ico").innerHTML = svg("plane", "ico-lg");
     document.getElementById("brand-ico").innerHTML = svg("plane", "ico-lg");
     document.getElementById("tab-dashboard").innerHTML = `${svg("dashboard")} Dashboard`;
     document.getElementById("tab-modules").innerHTML = `${svg("modules")} Trainingsbereiche`;
-    document.getElementById("tab-handbook").innerHTML = `${svg("handbook")} Lernhilfen`;
-    document.getElementById("tab-exam").innerHTML = `${svg("exam")} Prüfungssimulation`;
-    document.getElementById("act-export").innerHTML = `${svg("download")} Exportieren`;
-    document.getElementById("act-import").innerHTML = `${svg("upload")} Importieren`;
-    document.getElementById("act-test").innerHTML = `${svg("shield")} Selbsttest`;
-    document.getElementById("btn-cancel").innerHTML = `${svg("abort")} Abbrechen`;
+    document.getElementById("tab-physics").innerHTML = `${svg("phy")} Physik`;
+    document.getElementById("tab-exam").innerHTML = `${svg("exam")} Prüfungsmodus`;
+    document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => { currentTab = b.dataset.tab; render(); }));
 
-    document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => { currentTab = b.getAttribute("data-tab"); renderApp(); }));
-
-    document.getElementById("act-export").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `dlr-flightprep-v5-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      notify("Daten exportiert.");
-    });
-
-    const fIn = document.getElementById("file-in");
-    document.getElementById("act-import").addEventListener("click", () => fIn.click());
-    fIn.addEventListener("change", (ev) => {
-      const f = ev.target.files && ev.target.files[0];
-      if (!f) return;
-      const rd = new FileReader();
-      rd.onload = () => {
-        try {
-          const d = JSON.parse(String(rd.result));
-          if (d && Array.isArray(d.attempts)) {
-            store = { attempts: d.attempts, exams: Array.isArray(d.exams) ? d.exams : [] };
-            writeStore(store);
-            renderApp();
-            notify("Daten importiert.");
-          } else notify("Ungültiges Format.");
-        } catch (e) { notify("Import fehlgeschlagen."); }
-      };
-      rd.readAsText(f);
-      fIn.value = "";
-    });
-
-    document.getElementById("act-test").addEventListener("click", runTests);
-    renderApp();
+    (async () => {
+      syncAuthForm();
+      if (BACKEND_CFG.apiBase) {
+        const res = await fetch(`${BACKEND_CFG.apiBase}/auth/session`, { credentials: "include" }).catch(() => null);
+        if (res && res.ok) {
+          const d = await res.json().catch(() => null);
+          if (d && d.username) {
+            currentUser = d.username;
+            accountStore = await loadAccountStore(currentUser);
+          }
+        }
+      } else {
+        const saved = localStorage.getItem(SESSION_KEY);
+        if (saved && getUsers()[saved]) {
+          currentUser = saved;
+          accountStore = await loadAccountStore(currentUser);
+        }
+      }
+      render();
+    })();
   </script>
 </body>
 </html>
