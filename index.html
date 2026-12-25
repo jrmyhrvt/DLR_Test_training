@@ -3,28 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DLR FlightPrep PRO – Pilotenauswahl Trainingsplattform</title>
+  <title>DLR FlightPrep PRO – Cockpit-Trainingsplattform</title>
   <style>
     :root {
-      --bg-navy: #070e1a;
-      --bg-panel: #0d182b;
-      --bg-card: #12213b;
-      --bg-card-hover: #172a4b;
-      --border-subtle: rgba(148, 184, 224, 0.16);
-      --border-strong: rgba(56, 189, 248, 0.35);
-      --text-main: #e6eef8;
-      --text-muted: #93a7c4;
-      --text-dim: #687e9e;
-      --accent-cyan: #22d3ee;
-      --accent-teal: #14b8a6;
-      --accent-blue: #38bdf8;
-      --ok: #10b981;
-      --warn: #f59e0b;
-      --err: #ef4444;
-      --radius-lg: 14px;
-      --radius-md: 10px;
-      --radius-sm: 8px;
-      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.38);
+      --bg-base: #060b14;
+      --bg-elev-1: #0c1524;
+      --bg-elev-2: #122036;
+      --bg-elev-3: #182a47;
+      --line-soft: rgba(148, 184, 224, 0.14);
+      --line-accent: rgba(45, 212, 191, 0.42);
+      --ink-primary: #edf3fa;
+      --ink-secondary: #9bb0cc;
+      --ink-muted: #677d9c;
+      --cyan: #22d3ee;
+      --teal: #14b8a6;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --crimson: #ef4444;
+      --radius-xl: 16px;
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --shadow-panel: 0 14px 34px rgba(0, 0, 0, 0.45);
     }
 
     * {
@@ -35,14 +34,17 @@
 
     html, body {
       min-height: 100%;
-      background: radial-gradient(circle at top right, #102445 0%, var(--bg-navy) 58%, #040912 100%);
-      color: var(--text-main);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(ellipse 90% 55% at 85% -5%, rgba(20, 184, 166, 0.12), transparent 60%),
+        radial-gradient(ellipse 70% 50% at 15% 0%, rgba(34, 211, 238, 0.10), transparent 55%),
+        var(--bg-base);
+      color: var(--ink-primary);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* SVG Piktogramme */
+    /* Einheitliche SVG-Piktogramme */
     .ico {
       width: 18px;
       height: 18px;
@@ -53,28 +55,24 @@
       fill: none;
       flex-shrink: 0;
     }
-    .ico-lg {
-      width: 24px;
-      height: 24px;
-    }
-    .ico-cyan {
-      color: var(--accent-cyan);
-    }
+    .ico-lg { width: 22px; height: 22px; }
+    .ico-cyan { color: var(--cyan); }
 
-    /* Layout Shell */
-    .app-shell {
+    /* Shell */
+    .shell {
       display: grid;
-      grid-template-columns: 256px 1fr;
+      grid-template-columns: 264px minmax(0, 1fr);
       min-height: 100vh;
     }
 
     .sidebar {
-      background: rgba(9, 17, 31, 0.92);
-      border-right: 1px solid var(--border-subtle);
+      background: rgba(8, 15, 27, 0.94);
+      backdrop-filter: blur(12px);
+      border-right: 1px solid var(--line-soft);
       padding: 20px 16px;
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 20px;
       position: sticky;
       top: 0;
       height: 100vh;
@@ -86,133 +84,119 @@
       align-items: center;
       gap: 12px;
       padding-bottom: 16px;
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--line-soft);
     }
 
-    .brand-mark {
+    .brand-badge {
       width: 40px;
       height: 40px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(20, 184, 166, 0.12));
-      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: linear-gradient(145deg, rgba(34, 211, 238, 0.16), rgba(20, 184, 166, 0.10));
+      border: 1px solid var(--line-accent);
       display: grid;
       place-items: center;
-      color: var(--accent-cyan);
+      color: var(--cyan);
     }
 
-    .brand-title {
-      font-size: 0.98rem;
+    .brand-name {
+      font-size: 0.96rem;
       font-weight: 700;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
     }
 
-    .brand-sub {
-      font-size: 0.75rem;
-      color: var(--text-muted);
+    .brand-tag {
+      font-size: 0.74rem;
+      color: var(--ink-secondary);
     }
 
-    .nav-list {
+    .nav {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
-    .nav-btn {
-      width: 100%;
+    .nav-item {
       display: flex;
       align-items: center;
-      gap: 11px;
-      padding: 11px 13px;
-      border-radius: var(--radius-sm);
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
       border: 1px solid transparent;
       background: transparent;
-      color: var(--text-muted);
-      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      font-size: 0.88rem;
       font-weight: 500;
       text-align: left;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
-    .nav-btn:hover {
-      background: rgba(34, 211, 238, 0.07);
-      color: var(--text-main);
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--ink-primary);
     }
 
-    .nav-btn.active {
-      background: rgba(34, 211, 238, 0.14);
-      border-color: var(--border-strong);
-      color: var(--accent-cyan);
+    .nav-item.active {
+      background: rgba(34, 211, 238, 0.11);
+      border-color: var(--line-accent);
+      color: var(--cyan);
       font-weight: 600;
     }
 
-    .sidebar-footer {
+    .sidebar-actions {
       margin-top: auto;
       padding-top: 14px;
-      border-top: 1px solid var(--border-subtle);
+      border-top: 1px solid var(--line-soft);
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .main-content {
-      padding: 26px 30px 48px;
-      max-width: 1400px;
+    .workspace {
+      padding: 28px 32px 54px;
+      max-width: 1380px;
       width: 100%;
       margin: 0 auto;
     }
 
-    .page-header {
+    .ws-header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-end;
       gap: 14px;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
       padding-bottom: 14px;
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--line-soft);
     }
 
-    .page-title {
-      font-size: 1.5rem;
+    .ws-title {
+      font-size: 1.45rem;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
     }
 
-    .page-desc {
-      color: var(--text-muted);
-      font-size: 0.9rem;
+    .ws-sub {
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
       margin-top: 3px;
     }
 
-    /* Cards & Grids */
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
+    /* Grids & Cards */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(18, 32, 54, 0.92), rgba(12, 21, 36, 0.96));
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-xl);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-panel);
     }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .card-header {
+    .panel-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -220,105 +204,91 @@
       margin-bottom: 12px;
     }
 
-    .card-title {
-      font-size: 1rem;
+    .panel-title {
+      font-size: 0.98rem;
       font-weight: 600;
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .kpi-label {
-      font-size: 0.78rem;
-      color: var(--text-muted);
+    .metric-cap {
+      font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
     }
 
-    .kpi-value {
+    .metric-val {
       font-size: 1.65rem;
       font-weight: 700;
-      color: var(--text-main);
       margin: 4px 0 2px;
+      font-variant-numeric: tabular-nums;
     }
 
-    .kpi-sub {
+    .metric-note {
       font-size: 0.78rem;
-      color: var(--text-dim);
+      color: var(--ink-muted);
     }
 
-    /* Badges & Progress */
-    .badge {
+    .tag {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 600;
       border: 1px solid transparent;
     }
 
-    .badge-dlr {
-      background: rgba(34, 211, 238, 0.12);
-      color: var(--accent-cyan);
-      border-color: rgba(34, 211, 238, 0.3);
+    .tag-dlr {
+      background: rgba(34, 211, 238, 0.11);
+      color: var(--cyan);
+      border-color: rgba(34, 211, 238, 0.28);
     }
 
-    .badge-ext {
-      background: rgba(148, 163, 184, 0.12);
+    .tag-ext {
+      background: rgba(148, 163, 184, 0.10);
       color: #cbd5e1;
-      border-color: rgba(148, 163, 184, 0.25);
+      border-color: rgba(148, 163, 184, 0.22);
     }
 
-    .badge-ok {
-      background: rgba(16, 185, 129, 0.14);
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.3);
-    }
-
-    .badge-warn {
-      background: rgba(245, 158, 11, 0.14);
-      color: #fbbf24;
-      border-color: rgba(245, 158, 11, 0.3);
-    }
-
-    .progress-track {
+    .meter {
       width: 100%;
-      height: 8px;
+      height: 7px;
       border-radius: 999px;
       background: rgba(148, 184, 224, 0.12);
       overflow: hidden;
       margin-top: 6px;
     }
 
-    .progress-fill {
+    .meter-fill {
       height: 100%;
-      background: linear-gradient(90deg, var(--accent-teal), var(--accent-cyan));
+      background: linear-gradient(90deg, var(--teal), var(--cyan));
       border-radius: 999px;
       transition: width 0.25s ease;
     }
 
-    /* Buttons & Inputs */
+    /* Controls */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 9px 15px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-panel);
-      color: var(--text-main);
-      font-size: 0.88rem;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line-soft);
+      background: var(--bg-elev-1);
+      color: var(--ink-primary);
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
     .btn:hover:not(:disabled) {
-      border-color: var(--border-strong);
-      background: var(--bg-card-hover);
+      border-color: var(--line-accent);
+      background: var(--bg-elev-3);
     }
 
     .btn:disabled {
@@ -327,2455 +297,1895 @@
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #0891b2, #0d9488);
+      background: linear-gradient(135deg, #0e7490, #0f766e);
       border-color: rgba(34, 211, 238, 0.45);
       color: #ffffff;
     }
 
-    .btn-primary:hover:not(:disabled) {
-      filter: brightness(1.08);
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.16);
+    .btn-abort {
+      background: rgba(239, 68, 68, 0.15);
       border-color: rgba(239, 68, 68, 0.45);
       color: #fca5a5;
     }
 
-    .btn-danger:hover:not(:disabled) {
-      background: rgba(239, 68, 68, 0.28);
-    }
-
     .btn-sm {
-      padding: 6px 11px;
+      padding: 6px 10px;
       font-size: 0.8rem;
     }
 
     select, input[type="text"], input[type="number"] {
-      background: var(--bg-panel);
-      color: var(--text-main);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      padding: 9px 12px;
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    select:focus, input:focus {
-      border-color: var(--accent-cyan);
-    }
-
-    /* Module Cards & Tabs */
-    .module-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .module-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    .module-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .detail-box {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
+      background: var(--bg-elev-1);
+      color: var(--ink-primary);
+      border: 1px solid var(--line-soft);
       border-radius: var(--radius-md);
+      padding: 8px 11px;
+      font-size: 0.88rem;
+    }
+
+    .subcard {
+      background: rgba(9, 16, 29, 0.72);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-lg);
       padding: 14px 16px;
       margin-top: 12px;
     }
 
-    .detail-box h4 {
-      font-size: 0.85rem;
+    .subcard h4 {
+      font-size: 0.78rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--accent-cyan);
+      letter-spacing: 0.05em;
+      color: var(--cyan);
       margin-bottom: 6px;
     }
 
-    .detail-list {
+    .list-clean {
       padding-left: 18px;
-      color: var(--text-muted);
-      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      font-size: 0.88rem;
     }
+    .list-clean li { margin-bottom: 4px; }
 
-    .detail-list li {
-      margin-bottom: 4px;
-    }
-
-    /* Chart Canvas */
-    .chart-wrap {
-      width: 100%;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 12px;
-    }
-
-    canvas {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    /* Vollbild-Testansicht */
-    .focus-screen {
+    /* Eigenständige Testansicht */
+    .test-overlay {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: var(--bg-navy);
+      background: var(--bg-base);
       display: none;
       flex-direction: column;
       overflow-y: auto;
     }
 
-    .focus-screen.active {
-      display: flex;
-    }
+    .test-overlay.open { display: flex; }
 
-    .focus-topbar {
+    .test-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 22px;
-      background: rgba(9, 17, 31, 0.96);
-      border-bottom: 1px solid var(--border-subtle);
+      padding: 13px 22px;
+      background: rgba(8, 15, 27, 0.96);
+      border-bottom: 1px solid var(--line-soft);
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
     }
 
-    .focus-timer {
+    .test-clock {
       font-variant-numeric: tabular-nums;
       font-weight: 700;
-      font-size: 1rem;
-      padding: 6px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      color: var(--accent-cyan);
+      font-size: 0.95rem;
+      padding: 5px 11px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elev-2);
+      border: 1px solid var(--line-accent);
+      color: var(--cyan);
     }
 
-    .focus-body {
+    .test-container {
       flex: 1;
-      max-width: 960px;
+      max-width: 980px;
       width: 100%;
       margin: 0 auto;
       padding: 28px 20px 56px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
     }
 
-    .task-stage {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .options-grid {
+    .choice-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
       margin-top: 16px;
     }
 
-    .option-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
+    .choice-btn {
+      background: var(--bg-elev-1);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-lg);
       padding: 14px;
+      color: var(--ink-primary);
       cursor: pointer;
-      text-align: left;
-      color: var(--text-main);
-      transition: all 0.15s ease;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      transition: all 0.15s ease;
     }
 
-    .option-card:hover {
-      border-color: var(--accent-cyan);
-      background: var(--bg-card-hover);
+    .choice-btn:hover {
+      border-color: var(--cyan);
+      background: var(--bg-elev-3);
     }
 
-    .option-card.selected {
-      border-color: var(--accent-cyan);
-      background: rgba(34, 211, 238, 0.14);
-      box-shadow: 0 0 0 1px var(--accent-cyan);
-    }
-
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 20px;
       right: 20px;
       z-index: 10000;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      color: var(--text-main);
-      padding: 11px 16px;
-      border-radius: var(--radius-sm);
-      box-shadow: var(--shadow-card);
-      font-size: 0.88rem;
+      background: var(--bg-elev-2);
+      border: 1px solid var(--line-accent);
+      color: var(--ink-primary);
+      padding: 10px 15px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-panel);
+      font-size: 0.86rem;
       display: none;
     }
+    .toast.show { display: block; }
 
-    .toast.show {
-      display: block;
-    }
-
-    /* Responsive */
     @media (max-width: 1024px) {
-      .grid-4 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .grid-3 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 780px) {
-      .app-shell {
-        grid-template-columns: 1fr;
-      }
-      .sidebar {
-        position: static;
-        height: auto;
-        border-right: none;
-        border-bottom: 1px solid var(--border-subtle);
-      }
-      .main-content {
-        padding: 18px 14px 40px;
-      }
-      .grid-4, .grid-3, .grid-2, .options-grid {
-        grid-template-columns: 1fr;
-      }
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line-soft); }
+      .workspace { padding: 18px 14px 40px; }
+      .grid-4, .grid-3, .grid-2, .choice-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="app-shell" id="app-shell">
+  <div class="shell" id="main-shell">
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-mark" id="brand-icon"></div>
+        <div class="brand-badge" id="ui-brand-icon"></div>
         <div>
-          <div class="brand-title">DLR FlightPrep PRO</div>
-          <div class="brand-sub">BU-Trainingsplattform</div>
+          <div class="brand-name">DLR FlightPrep PRO</div>
+          <div class="brand-tag">BU-Trainingssoftware</div>
         </div>
       </div>
 
-      <nav class="nav-list" aria-label="Hauptnavigation">
-        <button class="nav-btn active" data-view="dashboard" id="nav-dashboard"></button>
-        <button class="nav-btn" data-view="modules" id="nav-modules"></button>
-        <button class="nav-btn" data-view="handbook" id="nav-handbook"></button>
-        <button class="nav-btn" data-view="exam" id="nav-exam"></button>
+      <nav class="nav" aria-label="Hauptnavigation">
+        <button class="nav-item active" data-nav="dashboard" id="nav-btn-dashboard"></button>
+        <button class="nav-item" data-nav="modules" id="nav-btn-modules"></button>
+        <button class="nav-item" data-nav="handbook" id="nav-btn-handbook"></button>
+        <button class="nav-item" data-nav="exam" id="nav-btn-exam"></button>
       </nav>
 
-      <div class="sidebar-footer">
-        <button class="btn btn-sm" id="btn-export-data"></button>
-        <button class="btn btn-sm" id="btn-import-trigger"></button>
-        <input type="file" id="import-file-input" accept="application/json" style="display:none;" />
-        <button class="btn btn-sm" id="btn-run-selfcheck"></button>
+      <div class="sidebar-actions">
+        <button class="btn btn-sm" id="btn-export"></button>
+        <button class="btn btn-sm" id="btn-import"></button>
+        <input type="file" id="file-import" accept="application/json" style="display:none;" />
+        <button class="btn btn-sm" id="btn-selfcheck"></button>
       </div>
     </aside>
 
-    <main class="main-content" id="main-content"></main>
+    <main class="workspace" id="workspace"></main>
   </div>
 
-  <!-- Separate Vollbild-Testansicht -->
-  <div class="focus-screen" id="focus-screen" role="dialog" aria-modal="true">
-    <div class="focus-topbar">
-      <button class="btn btn-danger btn-sm" id="btn-abort-task"></button>
-      <div id="focus-mode-label" style="font-size:0.86rem; color:var(--text-muted); font-weight:600;"></div>
-      <div class="focus-timer" id="focus-timer">--:--</div>
+  <!-- Eigenständige Testansicht -->
+  <div class="test-overlay" id="test-overlay" role="dialog" aria-modal="true">
+    <div class="test-bar">
+      <button class="btn btn-abort btn-sm" id="btn-abort"></button>
+      <div id="test-title-label" style="font-size:0.86rem; font-weight:600; color:var(--ink-secondary);"></div>
+      <div class="test-clock" id="test-clock">--:--</div>
     </div>
-    <div class="focus-body" id="focus-body"></div>
+    <div class="test-container" id="test-container"></div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    /* =========================================================================
-       1. SVG-PIKTOGRAMM-SYSTEM (Keine Emojis, einheitliche Cockpit-Linienführung)
-       ========================================================================= */
-    const SVG_PATHS = {
+    /* =====================================================================
+       1. EINHEITLICHES SVG-PIKTOGRAMM-SYSTEM
+       ===================================================================== */
+    const ICONS = {
       plane: '<path d="M2 16l20-6-20-6 3 6-3 6z"/><path d="M10 10l-3 9 5-2 3-7"/>',
       dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
       modules: '<rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/>',
       handbook: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
       exam: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M16 3l2-1"/>',
-      cube: '<path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 22V12"/><path d="M12 12l9-5"/><path d="M12 12L3 7"/>',
-      path: '<path d="M4 18c4-12 8 12 12-4s4-6 4-6"/><circle cx="4" cy="18" r="2"/><path d="M17 8h3v3"/>',
-      audio: '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/>',
-      gauge: '<circle cx="12" cy="12" r="9"/><path d="M12 12l4-4"/><path d="M7.5 15.5a6 6 0 0 1 9 0"/>',
-      triangle: '<path d="M12 4l9 16H3L12 4z"/><circle cx="12" cy="14" r="1.5"/>',
-      memory: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><circle cx="17" cy="17" r="3"/>',
-      calc: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2"/>',
-      controls: '<circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',
-      abort: '<path d="M18 6L6 18M6 6l12 12"/>',
+      ppt: '<path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M12 22V12"/><path d="M12 12l9-5"/><path d="M12 12L3 7"/>',
+      wfg: '<path d="M4 18c4-12 8 12 12-4s4-6 4-6"/><circle cx="4" cy="18" r="2"/><path d="M17 8h3v3"/>',
+      rms: '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/>',
+      owt: '<circle cx="12" cy="12" r="9"/><path d="M12 12l4-4"/><path d="M7.5 15.5a6 6 0 0 1 9 0"/>',
+      skt: '<path d="M12 4l9 16H3L12 4z"/><circle cx="12" cy="14" r="1.5"/>',
+      vmc: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><circle cx="17" cy="17" r="3"/>',
+      krn: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2"/>',
+      mic: '<circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',
       play: '<path d="M6 4l14 8-14 8V4z"/>',
-      check: '<path d="M5 13l4 4L19 7"/>',
+      abort: '<path d="M18 6L6 18M6 6l12 12"/>',
       chart: '<path d="M3 20h18"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-8"/>',
       download: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/>',
       upload: '<path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M4 20h16"/>',
       shield: '<path d="M12 3l8 4v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z"/>'
     };
 
-    function svgIcon(name, extraClass = "") {
-      const d = SVG_PATHS[name] || SVG_PATHS.gauge;
-      return `<svg class="ico ${extraClass}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+    function icon(name, cls = "") {
+      return `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.owt}</svg>`;
     }
 
-    /* =========================================================================
-       2. AUFGABENBEREICHE & LERNHILFEN (DLR-nah vs. Ergänzend)
-       ========================================================================= */
+    /* =====================================================================
+       2. MODULDEFINITIONEN (DLR-nah vs. Ergänzend)
+       ===================================================================== */
     const MODULES = [
       {
         id: "ppt",
         code: "PPT",
         name: "Würfelklappen (Räumliches Denken)",
-        categoryType: "dlr",
-        icon: "cube",
-        defaultTimeSec: 55,
-        summary: "Aus einem aufgeklappten Würfelnetz mit sechs markierten Flächen den geometrisch korrekten 3D-Würfel bestimmen.",
-        testedSkill: "Räumliches Vorstellungsvermögen, mentales Falten und Rotieren von Flächen sowie Erkennen von Gegenflächen und Orientierungen.",
-        rules: [
-          "Links wird ein flaches Würfelnetz mit sechs Flächen und eindeutigen Punkt-/Symbolmarkierungen gezeigt.",
-          "Darunter stehen vier 3D-Ansichten (A bis D). Genau eine Ansicht lässt sich durch Falten und Drehen korrekt aus dem Netz ableiten.",
-          "Die falschen Optionen enthalten systematische Fehler: unmögliche Nachbarschaften (gegenüberliegende Flächen berühren sich) oder falsche Ausrichtung der Markierung."
-        ],
+        kind: "dlr",
+        sec: 55,
+        summary: "Aus einem aufgeklappten Würfelnetz mit sechs Flächen den geometrisch korrekten 3D-Würfel bestimmen.",
+        skill: "Räumliches Vorstellungsvermögen, mentales Falten/Drehen, Nachbarschaften und Gegenflächen.",
         guide: {
-          principle: "Gegenüberliegende Flächen im Kreuznetz liegen nie direkt nebeneinander (außer über eine Kante beim Falten); Kanten mit Kontakt stoßen beim Falten direkt aneinander.",
+          principle: "Gegenüberliegende Flächen liegen im gefalteten Würfel nie gemeinsam an einer Ecke. An jeder Ecke treffen genau drei Flächen aufeinander.",
           steps: [
-            "Bestimme zunächst zwei bis drei Paare gegenüberliegender Flächen im Netz.",
-            "Prüfe bei jedem 3D-Würfel, ob zwei gegenüberliegende Flächen gleichzeitig sichtbar sind – falls ja, scheidet der Würfel sofort aus.",
-            "Verfolge die Kantenbeziehung der verbleibenden Würfel und prüfe die Ausrichtung der Punkte/Symbole an der gemeinsamen Kante."
+            "Bestimme im Netz, welche Flächen gegenüberliegen (im Kreuznetz z. B. links/rechts oder oben/unten am Balken).",
+            "Schließe 3D-Würfel aus, bei denen zwei Gegenflächen gleichzeitig sichtbar sind.",
+            "Prüfe bei den verbleibenden Optionen die Kantenlage und Orientierung der Punktmuster."
           ],
-          exampleText: "Liegt ein Punkt in der oberen rechten Ecke der Deckfläche nahe der Vorderkante, muss er nach dem Falten an dieser Kante anliegen.",
-          commonErrors: [
-            "Schnelles Ausschließen allein anhand der Farbe/Form ohne Prüfung der exakten Orientierung.",
-            "Verwechslung von Links/Rechts bei umgeklappten Seitenflächen."
-          ],
-          speedTips: [
-            "Erst Gegenflächen-Ausschluss (Ausschlussprinzip spart Zeit), dann nur noch die Kandidaten an der Kante prüfen."
-          ],
-          practiceHint: "Nutze die Kanten- und Gegenflächenregel bei jeder Aufgabe im Fokusmodus."
+          example: "Zeigt ein Würfel gleichzeitig zwei Flächen, die im Netz gegenüberliegen, ist er geometrisch unmöglich.",
+          mistakes: ["Zwei gegenüberliegende Flächen nicht sofort ausschließen", "Punktmuster ohne Bezug zur Kante bewerten"],
+          speed: "Erst Gegenflächen-Ausschluss, dann Kanten- und Punktmuster-Check."
         }
       },
       {
         id: "wfg",
         code: "WFG",
         name: "Wegfiguren / Kurvenzählen",
-        categoryType: "dlr",
-        icon: "path",
-        defaultTimeSec: 50,
-        summary: "Eine verschlungene Strecke von START bis ZIEL verfolgen und Links- bzw. Rechtskurven aus Sicht der Bewegungsrichtung zählen.",
-        testedSkill: "Räumliche Pfadverfolgung, Perspektivwechsel entlang der eigenen Bewegungsrichtung und Konzentrationsstabilität.",
-        rules: [
-          "Folge der Strecke vom markierten Startpunkt bis zum Zielpfeil.",
-          "Gezählt wird ausschließlich aus Sicht der aktuellen Laufrichtung (nicht nach Himmelsrichtung oder Bildschirmseite).",
-          "In der Aufgabenstellung steht genau, ob Links- oder Rechtskurven gezählt werden müssen."
-        ],
+        kind: "dlr",
+        sec: 50,
+        summary: "Eine Strecke von START bis ZIEL verfolgen und Links- oder Rechtskurven aus Sicht der Bewegungsrichtung zählen.",
+        skill: "Räumliche Orientierung in der Ebene, Pfadverfolgung und Kurvenrichtung relativ zur Gehrichtung.",
         guide: {
-          principle: "Jeder Richtungswechsel wird relativ zum vorherigen Vektor bestimmt: Gehe ich nach Norden und biege nach Osten ab, ist das eine Rechtskurve.",
+          principle: "Entscheidend ist immer die eigene Gehrichtung: Geht der Weg nach unten (Süd), liegt 'rechts' auf dem Bildschirm links von der Gehrichtung.",
           steps: [
-            "Markiere gedanklich den Startpunkt und die erste Gehrichtung.",
-            "Gehe Abschnitt für Abschnitt bis zum nächsten Knick und notiere L (links) oder R (rechts).",
-            "Zähle am Ende nur den gefragten Kurventyp zusammen."
+            "Starte am markierten START-Punkt und merke dir die erste Bewegungsrichtung.",
+            "Verfolge jeden Knick und bestimme Links oder Rechts aus Sicht der aktuellen Laufrichtung.",
+            "Zähle nur den in der Frage genannten Kurventyp."
           ],
-          exampleText: "Gehrichtung nach rechts (Ost) -> Knick nach oben (Nord) = Linkskurve.",
-          commonErrors: [
-            "Verwechslung von Links und Rechts, wenn der Pfad nach unten ('auf den Betrachter zu') verläuft.",
-            "Versehentliches Mitzählen der anderen Kurvenrichtung."
-          ],
-          speedTips: [
-            "Zähle im Kopf in Zweier- oder Dreierschritten und prüfe am Ende kurz die Gesamtanzahl der Knicke."
-          ],
-          practiceHint: "Achte besonders auf Abschnitte, die nach unten führen – dort ist Links/Rechts oft gedanklich verdreht."
+          example: "Bewegung nach Ost -> Knick nach Nord = Linkskurve.",
+          mistakes: ["Bildschirmrichtung mit eigener Bewegungsrichtung verwechseln", "Links und Rechts vertauschen"],
+          speed: "In kleinen Abschnitten zählen und kurz vor dem Ziel gegenprüfen."
         }
       },
       {
         id: "rms",
         code: "RMS",
-        name: "Akustisches Gedächtnis (Rückwärts)",
-        categoryType: "dlr",
-        icon: "audio",
-        defaultTimeSec: 35,
-        summary: "Eine vorgelesene Zahlenfolge merken und nach Ende der Wiedergabe in umgekehrter Reihenfolge eingeben.",
-        testedSkill: "Auditives Arbeitsgedächtnis, sequentielle Speicherung und kognitive Umordnung unter Zeitdruck.",
-        rules: [
-          "Die Ziffern werden nacheinander vorgelesen; während der Wiedergabe werden die Zahlen nicht angezeigt.",
-          "Nach Abschluss der Ansage gibst du die Ziffernfolge rückwärts ein (letzte Zahl zuerst, erste Zahl zuletzt).",
-          "Je nach Schwierigkeitsstufe variieren Länge und Sprechtempo."
-        ],
+        name: "Akustisches Gedächtnis (Rückwärts / Running Memory Span)",
+        kind: "dlr",
+        sec: 40,
+        summary: "Zahlenfolgen akustisch aufnehmen: Rückwärts-Zahlenfolge oder Running Memory Span (letzte N Ziffern).",
+        skill: "Auditives Kurzzeit- und Arbeitsgedächtnis sowie Konzentration ohne visuelle Stütze.",
         guide: {
-          principle: "Aktives Umkehren beim Einprägen: Teile längere Ketten in Zweier- oder Dreierblöcke und speichere sie bereits rückwärts oder als klares Klangbild.",
+          principle: "Variante A (Rückwärts) fordert die gesamte Folge rückwärts; Variante B (Running Memory Span) fordert die letzten N Ziffern eines Stroms.",
           steps: [
-            "Konzentriere dich voll auf die Audioausgabe und blende Störgeräusche aus.",
-            "Fasse je 2–3 Ziffern zu einem kompakten Block zusammen.",
-            "Gib die Ziffern nach dem Ende der Ansage in exakter Umkehrreihenfolge ein."
+            "Prüfe vor dem Start, ob Rückwärts-Eingabe oder die letzten N Ziffern gefragt sind.",
+            "Höre konzentriert zu; während der Wiedergabe werden keine Ziffern angezeigt.",
+            "Gib die verlangte Ziffernfolge nach Ende der Ansage ein."
           ],
-          exampleText: "Gehört: 4 – 8 – 2 – 9  ->  Rückwärts: 9 – 2 – 8 – 4.",
-          commonErrors: [
-            "Zu frühes Eintippen oder Vergessen der ersten Ziffern durch zu langes Grübeln am Ende.",
-            "Unaufmerksamkeit bei schnellerer Sprechrate."
-          ],
-          speedTips: [
-            "Sprich die rückwärtige Folge leise mit, sobald die letzte Ziffer erklungen ist."
-          ],
-          practiceHint: "Teste verschiedene Längen und Geschwindigkeiten im Trainingsmodus."
+          example: "Rückwärts von 4-8-2-9 -> 9284.",
+          mistakes: ["Variante A und B verwechseln", "Ziffern während der Wiedergabe zu spät sortieren"],
+          speed: "Ziffern in kompakten 2er- oder 3er-Blöcken bündeln."
         }
       },
       {
         id: "owt",
         code: "OWT",
         name: "Optischer Wahrnehmungstest (Instrumente)",
-        categoryType: "dlr",
-        icon: "gauge",
-        defaultTimeSec: 45,
-        summary: "Mehrere Skaleninstrumente gleichzeitig erfassen, relevante Instrumente filtern und Zeigerwerte korrekt ablesen.",
-        testedSkill: "Selektive visuelle Wahrnehmung, Skalenablesung und strukturierte Informationsaufnahme.",
-        rules: [
-          "Ein Raster zeigt mehrere Rundinstrumente mit Skalenwerten und Zeigerstellungen.",
-          "Es gilt ein vorgegebenes Suchkriterium (z. B. Farbe oder Rahmenmarkierung).",
-          "Lies die Werte der passenden Instrumente ab und gib sie ein."
-        ],
+        kind: "dlr",
+        sec: 45,
+        summary: "Kriterium vorab lesen, Instrumentenraster in begrenzter Einblendzeit erfassen und Werte ablesen.",
+        skill: "Selektive visuelle Wahrnehmung, Skalenablesung und visuelles Kurzzeitgedächtnis.",
         guide: {
-          principle: "Erst Kriterium festlegen, dann Skalenintervall bestimmen: Prüfe zuerst, wie groß ein Teilstrich auf der Skala ist.",
+          principle: "Kriterium zuerst verinnerlichen, Skalenintervall bestimmen und die Werte der passenden Instrumente geordnet merken.",
           steps: [
-            "Lies das geforderte Kriterium vorab genau.",
-            "Scanne das Raster systematisch (Zeile für Zeile von links nach rechts).",
-            "Berechne den Skalenschritt (z. B. 10 Einheiten pro Teilstrich) und lies den Zeiger ab."
+            "Lies das Suchkriterium (z. B. Form und Farbe) vor dem Start.",
+            "Prüfe den Skalenschritt (z. B. 10 pro Teilstrich) und lies die passenden Zeiger ab.",
+            "Gib die abgelesenen Werte nach Ausblenden des Rasters ein."
           ],
-          exampleText: "Skala 0 bis 100 mit 10 Teilstrichen -> jeder Strich entspricht 10 Einheiten.",
-          commonErrors: [
-            "Falscher Skalenwert durch übersehene Teilstriche.",
-            "Ablesen eines falschen Instruments trotz passender Farbe."
-          ],
-          speedTips: [
-            "Scanne immer in festem Muster (oben links nach unten rechts), damit kein Instrument doppelt oder gar nicht gezählt wird."
-          ],
-          practiceHint: "Achte besonders auf Zwischenwerte zwischen zwei Teilstrichen."
+          example: "Skala 0-100 mit 10 Schritten: Zeiger auf dem 4. Strich = 40.",
+          mistakes: ["Skalenschritt falsch berechnen", "Instrumente außerhalb des Kriteriums ablesen"],
+          speed: "Systematisch Zeile für Zeile scannen."
         }
       },
       {
         id: "skt",
         code: "SKT",
-        name: "Dreieckstest / Konzentration",
-        categoryType: "dlr",
-        icon: "triangle",
-        defaultTimeSec: 40,
-        summary: "Geometrische Dreiecke mit Merkmalen (Farbe, Punktzahl, Ausrichtung) unter wechselnden Regeln schnell bewerten.",
-        testedSkill: "Daueraufmerksamkeit, Regelwechsel-Flexibilität und Fehlervermeidung unter Zeitdruck.",
-        rules: [
-          "Jedes Dreieck besitzt Eigenschaften wie Farbe, Anzahl innerer Punkte und Ausrichtung.",
-          "Entscheide anhand der angezeigten Regel (z. B. 'Mehr als 2 Punkte' oder 'Farbe entspricht Vorgabe').",
-          "Reagiere möglichst zügig und zugleich fehlerfrei."
-        ],
+        name: "Dreieckstest / Symbol-Konzentration",
+        kind: "dlr",
+        sec: 40,
+        summary: "Dreiecke mit Farbe, Punktzahl und Ausrichtung anhand vorgegebener Entscheidungsregeln klassifizieren.",
+        skill: "Konzentration, Regelanwendung unter Zeitdruck und Ausblenden irrelevanter Merkmale.",
         guide: {
-          principle: "Regel-Check vor Tempo: Ein einziger Regel- oder Flüchtigkeitsfehler kostet mehr Punkte als eine Zehntelsekunde mehr Präzision.",
+          principle: "Regel und relevante Merkmale konsequent anwenden; ablenkende Eigenschaften ignorieren.",
           steps: [
-            "Prüfe zuerst die aktuelle Entscheidungsregel.",
-            "Erfasse das relevante Merkmal des Dreiecks (z. B. Punktzahl).",
-            "Triff die Entscheidung und gehe direkt zur nächsten Aufgabe."
+            "Lies die geltende Regel vor Beginn.",
+            "Prüfe nur die für die Regel relevanten Eigenschaften des Dreiecks.",
+            "Antworte zügig und kontrolliert."
           ],
-          exampleText: "Regel: 'Gerade Punktzahl' -> Dreieck mit 4 Punkten = Ja / Richtig.",
-          commonErrors: [
-            "Anwenden der vorherigen Regel nach einem Regelwechsel.",
-            "Übersehen der Punktzahl bei gedrehten Dreiecken."
-          ],
-          speedTips: [
-            "Halte einen gleichmäßigen Arbeitsrhythmus statt hektischer Sprünge."
-          ],
-          practiceHint: "Konzentriere dich auf konstante Genauigkeit bei steigendem Tempo."
+          example: "Regel 'Mehr als 3 Punkte': 5 Punkte -> Ja.",
+          mistakes: ["Ablenkende Drehung mit der Punktzahl verwechseln", "Unaufmerksamkeit bei Regelwechseln"],
+          speed: "Gleichmäßiges Tempo ohne hastiges Klicken halten."
         }
       },
       {
         id: "vmc",
         code: "VMC",
-        name: "Visuelles Gedächtnis (N-Back)",
-        categoryType: "dlr",
-        icon: "memory",
-        defaultTimeSec: 45,
-        summary: "Abfolgen visueller Symbole und Farben im Arbeitsgedächtnis halten und mit dem Element N Schritte zuvor vergleichen.",
-        testedSkill: "Visuelles Arbeitsgedächtnis, Aktualisierung von Gedächtnisinhalten und Interferenzkontrolle.",
-        rules: [
-          "Dir wird eine Sequenz von Symbolkarten nacheinander präsentiert.",
-          "Entscheide, ob das aktuelle Symbol (oder die Farbe) mit dem Element N Schritte zuvor übereinstimmt.",
-          "In den ersten N Schritten gibt es noch keinen Vorgänger im Abstand N."
-        ],
+        name: "Visuelle Merkfähigkeit (Zuordnung / N-Back)",
+        kind: "dlr",
+        sec: 45,
+        summary: "Symbol-Zahlen-Zuordnungen abrufen oder N-Back-Übereinstimmungen in Symbolfolgen erkennen.",
+        skill: "Visuelles Kurzzeit- und Arbeitsgedächtnis sowie Unterscheidung ähnlicher Symbole.",
         guide: {
-          principle: "Schiebefenster im Kopf pflegen: Bei 2-Back immer nur die letzten zwei Symbole aktiv im Speicher halten und das älteste verwerfen.",
+          principle: "Klare Trennung zwischen Symbol-Zahlen-Zuordnung und N-Back-Vergleich über N Schritte zurück.",
           steps: [
-            "Merke dir beim Start die ersten N Karten in Reihenfolge.",
-            "Vergleiche die aktuelle Karte mit der Karte genau N Schritte davor.",
-            "Schiebe dein Gedächtnisfenster um eine Position weiter."
+            "Prüfe, ob eine Symbol-Zahlen-Zuordnung oder ein N-Back-Vergleich verlangt wird.",
+            "Merke dir die Symbole bzw. Zuordnungen präzise.",
+            "Gib die abgefragte Zahl bzw. Entscheidung ein."
           ],
-          exampleText: "2-Back: Karte 1 = Kreis, Karte 2 = Quadrat, Karte 3 = Kreis -> Treffer (wie Karte 1).",
-          commonErrors: [
-            "Vergleich mit der direkt vorherigen Karte (1-Back) statt mit N-Back.",
-            "Verlieren des Fadens bei ablenkenden Symbolen."
-          ],
-          speedTips: [
-            "Sprich das Symbol kurz in einem Wort mit (z. B. 'Kreis', 'Stern', 'Raute') und halte nur das Fenster von N Begriffen."
-          ],
-          practiceHint: "Starte mit 2-Back und steigere dich auf 3-Back."
+          example: "Kreis = 7 -> bei abgefragtem Kreis '7' eingeben.",
+          mistakes: ["Vergleich mit falschem Schrittabstand (z. B. 1 statt 2)", "Symbole verwechseln"],
+          speed: "Jedes Symbol gedanklich klar benennen."
         }
       },
       {
         id: "krn",
         code: "KRN",
-        name: "Kopfrechnen & Numerik",
-        categoryType: "ext",
-        icon: "calc",
-        defaultTimeSec: 40,
-        summary: "Ergänzendes Training für schnelles Kopfrechnen, Prozentwerte, Einheiten und Weg-Zeit-Aufgaben ohne Taschenrechner.",
-        testedSkill: "Numerische Geläufigkeit, Überschlagsdenken und sichere Anwendung von Grundrechenarten.",
-        rules: [
-          "Löse die mathematische Aufgabe im Kopf ohne Hilfsmittel.",
-          "Achte auf Einheiten (z. B. km/h, m/s, Minuten) und Rechenreihenfolge.",
-          "Gib das exakte Ergebnis ein."
-        ],
+        name: "Kopfrechnen (Audio & Lernmodus)",
+        kind: "ext",
+        sec: 40,
+        summary: "Kopfrechnen mit Grundrechenarten, Prozenten, Einheiten und Geschwindigkeit/Zeit/Strecke (Audio- oder Lernvariante).",
+        skill: "Mentale Rechenfähigkeit, Einheitenumrechnung und sicheres Arbeiten ohne Taschenrechner.",
         guide: {
-          principle: "Zerlegen und Umformen: Zerlege komplexe Multiplikationen oder Prozentwerte in einfache Teilwerte (z. B. 15 % = 10 % + 5 %).",
+          principle: "Aufgaben in überschaubare Teilrechnungen zerlegen und Einheiten vor dem Rechnen angleichen.",
           steps: [
-            "Überschlage zuerst grob die Größenordnung des Ergebnisses.",
-            "Zerlege die Zahlen in glatte Zehner- oder Teilschritte.",
-            "Kontrolliere Einheiten und Vorzeichen vor dem Absenden."
+            "Einheiten prüfen (z. B. Minuten in Stunden umrechnen).",
+            "Rechnung in einfache Teilschritte zerlegen.",
+            "Ergebnis auf Plausibilität prüfen."
           ],
-          exampleText: "18 * 15 = 18 * 10 + 18 * 5 = 180 + 90 = 270.",
-          commonErrors: [
-            "Flüchtigkeitsfehler bei Überträgen unter Zeitdruck.",
-            "Falsche Umrechnung von Minuten in Dezimalstunden (z. B. 15 min = 0,25 h, nicht 0,15 h)."
-          ],
-          speedTips: [
-            "Nutze Kommutativ- und Distributivgesetz konsequent statt schriftlicher Untereinanderrechnung."
-          ],
-          practiceHint: "Trainiere regelmäßig kurze Serien für gleichmäßige Rechengeschwindigkeit."
+          example: "480 km/h in 30 min (0,5 h) = 240 km.",
+          mistakes: ["Minuten nicht in Stunden umrechnen", "Prozentwert mit Grundwert verwechseln"],
+          speed: "Teilwerte addieren statt kompliziert am Stück zu rechnen."
         }
       },
       {
         id: "mic",
         code: "MIC",
-        name: "Instrumentenkoordination & Mehrfacharbeit",
-        categoryType: "ext",
-        icon: "controls",
-        defaultTimeSec: 45,
-        summary: "Ergänzende Browser-Simulation: Halte Kurs- und Höhenabweichung nahe Null und reagiere parallel auf Zahlenfolgen.",
-        testedSkill: "Geteilte Aufmerksamkeit, sensomotorische Kompensation (Browser-Simulation) und Aufgabenwechsel.",
-        rules: [
-          "Steuere den Kurs- und Höhenzeiger nahe 0 (mit den Tasten Pfeile/WASD oder den Steuerbuttons).",
-          "Gleichzeitig erscheinen oben Zahlen: Melde immer dann, wenn drei ungerade oder drei gerade Zahlen in Folge auftreten.",
-          "Hinweis: Dies ist eine vereinfachte Browser-Simulation und ersetzt keinen physischen Cockpit-Joystick oder Dauerbelastungstests."
-        ],
+        name: "MIC-Browser-Simulation (Koordination & Audio)",
+        kind: "ext",
+        sec: 45,
+        summary: "Browser-Simulation: Kurs, Höhe und Fahrt nahe Sollwerten halten und auf akustische Signale reagieren.",
+        skill: "Geteilte Aufmerksamkeit und sensomotorische Kompensation (Browser-Simulation, kein Hardware-Joystick).",
         guide: {
-          principle: "Kurze Korrekturen statt Übersteuern: Regle Abweichungen früh mit kleinen Impulsen aus und wirf zwischendurch einen Blick auf die Zahlenreihe.",
+          principle: "Kleine, rechtzeitige Gegenimpulse geben und parallel auf das akustische Signal achten.",
           steps: [
-            "Beobachte den Drift-Zeiger und gib kleine Gegenimpulse.",
-            "Zähle bei den erscheinenden Zahlen: 'gerade' oder 'ungerade'.",
-            "Klicke auf '3x Gerade' oder '3x Ungerade', sobald drei gleiche Paritäten in Folge erscheinen."
+            "Kurs, Höhe und Geschwindigkeit im Blick behalten.",
+            "Trägheit beachten und nicht übersteuern.",
+            "Auf das akustische Signal (z. B. gerade Zahl) reagieren."
           ],
-          exampleText: "Zahlen 2, 8, 4 -> drei gerade Zahlen in Folge -> '3x Gerade' auslösen.",
-          commonErrors: [
-            "Zu starkes Gegensteuern, das zu Pendelbewegungen führt.",
-            "Vollständiges Ausblenden der Zahlenreihe durch zu langes Starren auf einen Zeiger."
-          ],
-          speedTips: [
-            "Arbeite in kurzen Rhythmen: 2–3 Sekunden Steuerung, dann Signalcheck."
-          ],
-          practiceHint: "Nutze die Simulation als ergänzende Mehrfachaufgaben-Übung am Desktop oder Tablet."
+          example: "Abweichung +12 -> sanft gegensteuern und Signal prüfen.",
+          mistakes: ["Zu starkes Gegensteuern (Pendeln)", "Audio-Signal überhören"],
+          speed: "In kurzen Zyklen zwischen Instrumenten und Audio wechseln."
         }
       }
     ];
 
-    /* =========================================================================
-       3. PERSISTENZ & STATISTIKEN (LocalStorage mit sicherem Fallback)
-       ========================================================================= */
-    const STORAGE_KEY = "dlr_flightprep_pro_v3";
-    const memoryStore = new Map();
+    /* =====================================================================
+       3. ZUSTAND & PERSISTENZ (LocalStorage mit Fallback)
+       ===================================================================== */
+    const STORAGE_KEY = "dlr_flightprep_pro_v4";
+    const fallbackMem = new Map();
 
-    function safeReadStorage() {
+    function loadState() {
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) {
-        return memoryStore.get(STORAGE_KEY) || null;
-      }
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return fallbackMem.get(STORAGE_KEY) || { attempts: [], exams: [] };
     }
 
-    function safeWriteStorage(data) {
+    function saveState(st) {
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
       } catch (e) {
-        memoryStore.set(STORAGE_KEY, data);
+        fallbackMem.set(STORAGE_KEY, st);
       }
     }
 
-    function createInitialState() {
-      const moduleStats = {};
-      for (const m of MODULES) {
-        moduleStats[m.id] = { attempts: 0, correct: 0, totalTimeMs: 0 };
-      }
-      return {
-        results: [], // { ts, moduleId, difficulty, mode, correct, durationMs, detail }
-        exams: [],   // { ts, score, total, accuracyPct, avgMs, byModule }
-        moduleStats
-      };
-    }
+    let state = loadState();
+    state.attempts = state.attempts || [];
+    state.exams = state.exams || [];
 
-    let appState = safeReadStorage() || createInitialState();
-    // Sicherstellen, dass alle neuen Module vorhanden sind
-    appState.moduleStats = appState.moduleStats || {};
-    for (const m of MODULES) {
-      if (!appState.moduleStats[m.id]) {
-        appState.moduleStats[m.id] = { attempts: 0, correct: 0, totalTimeMs: 0 };
-      }
-    }
-    appState.results = appState.results || [];
-    appState.exams = appState.exams || [];
-
-    function recordAttempt({ moduleId, difficulty = "Anspruchsvoll", mode = "training", correct, durationMs, detail = "" }) {
-      const entry = {
+    function logAttempt(item) {
+      state.attempts.push({
         ts: Date.now(),
-        moduleId,
-        difficulty,
-        mode,
-        correct: Boolean(correct),
-        durationMs: Math.max(100, Number(durationMs) || 1000),
-        detail
-      };
-      appState.results.push(entry);
-      const st = appState.moduleStats[moduleId];
-      st.attempts += 1;
-      if (entry.correct) st.correct += 1;
-      st.totalTimeMs += entry.durationMs;
-      safeWriteStorage(appState);
-      return entry;
+        moduleId: item.moduleId,
+        difficulty: item.difficulty || "Anspruchsvoll",
+        mode: item.mode || "training",
+        correct: Boolean(item.correct),
+        durationMs: Math.max(100, Number(item.durationMs) || 1000),
+        detail: item.detail || ""
+      });
+      saveState(state);
     }
 
-    function computeOverallStats() {
-      const totalAttempts = appState.results.length;
-      const totalCorrect = appState.results.filter(r => r.correct).length;
-      const totalWrong = totalAttempts - totalCorrect;
-      const accuracyPct = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
-      const totalTimeMs = appState.results.reduce((acc, r) => acc + r.durationMs, 0);
-      const avgTimeSec = totalAttempts > 0 ? (totalTimeMs / totalAttempts / 1000).toFixed(1) : "0.0";
-
-      // Beste Serie richtiger Antworten in Folge
-      let bestStreak = 0;
-      let curStreak = 0;
-      for (const r of appState.results) {
-        if (r.correct) {
-          curStreak += 1;
-          if (curStreak > bestStreak) bestStreak = curStreak;
-        } else {
-          curStreak = 0;
-        }
-      }
-
-      // Fortschritt über abgedeckte Module & Aufgabenanzahl
-      const activeModules = MODULES.filter(m => appState.moduleStats[m.id].attempts > 0).length;
-      const moduleCoveragePct = Math.round((activeModules / MODULES.length) * 100);
-      const volumeFactor = Math.min(100, Math.round((totalAttempts / 40) * 100));
-      const overallProgressPct = Math.round(moduleCoveragePct * 0.5 + volumeFactor * 0.5);
-
-      return {
-        totalAttempts,
-        totalCorrect,
-        totalWrong,
-        accuracyPct,
-        totalTimeSec: Math.round(totalTimeMs / 1000),
-        avgTimeSec,
-        bestStreak,
-        overallProgressPct,
-        activeModules
-      };
+    function moduleMetrics(moduleId) {
+      const list = state.attempts.filter(a => a.moduleId === moduleId);
+      const count = list.length;
+      const right = list.filter(a => a.correct).length;
+      const acc = count > 0 ? Math.round((right / count) * 100) : null;
+      const avgMs = count > 0 ? Math.round(list.reduce((s, x) => s + x.durationMs, 0) / count) : 0;
+      return { count, right, acc, avgMs };
     }
 
-    function getModuleAccuracy(moduleId) {
-      const st = appState.moduleStats[moduleId];
-      if (!st || st.attempts === 0) return null;
-      return Math.round((st.correct / st.attempts) * 100);
+    function overallMetrics() {
+      const total = state.attempts.length;
+      const right = state.attempts.filter(a => a.correct).length;
+      const acc = total > 0 ? Math.round((right / total) * 100) : 0;
+      const totalMs = state.attempts.reduce((s, x) => s + x.durationMs, 0);
+      const avgSec = total > 0 ? (totalMs / total / 1000).toFixed(1) : "0.0";
+      const activeCount = MODULES.filter(m => moduleMetrics(m.id).count > 0).length;
+      const progressPct = Math.min(100, Math.round((activeCount / MODULES.length) * 50 + Math.min(50, (total / 40) * 50)));
+      return { total, right, wrong: total - right, acc, totalSec: Math.round(totalMs / 1000), avgSec, activeCount, progressPct };
     }
 
-    function getLevelLabel(acc, attempts) {
-      if (attempts < 3) return "Kalibrierung (noch wenige Aufgaben)";
-      if (acc >= 85) return "Hohes Prüfungsniveau";
-      if (acc >= 70) return "Solides Aufbauniveau";
-      if (acc >= 50) return "Grundlagen im Aufbau";
-      return "Fokus auf Strategie & Genauigkeit";
-    }
-
-    function getRecommendedModule() {
-      // Bevorzuge Module mit wenigen Versuchen oder niedrigster Trefferquote
-      let candidate = MODULES[0];
-      let lowestScore = Infinity;
-      for (const m of MODULES) {
-        const st = appState.moduleStats[m.id];
-        if (st.attempts === 0) {
-          return m;
-        }
-        const acc = (st.correct / st.attempts) * 100;
-        const score = acc + Math.min(20, st.attempts * 1.5);
-        if (score < lowestScore) {
-          lowestScore = score;
-          candidate = m;
-        }
-      }
-      return candidate;
-    }
-
-    function showToast(msg) {
+    function toast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 3000);
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
-    function randInt(min, max) {
-      return Math.floor(Math.random() * (max - min + 1)) + min;
-    }
-
-    function pickRandom(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
-    }
-
-    function shuffle(arr) {
+    const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const shuf = (arr) => {
       const copy = arr.slice();
       for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [copy[i], copy[j]] = [copy[j], copy[i]];
       }
       return copy;
-    }
+    };
 
-    /* =========================================================================
-       4. ECHTE AUFGABENGENERATOREN (PPT, WFG, RMS, OWT, SKT, VMC, KRN)
-       ========================================================================= */
+    /* =====================================================================
+       4. AUFGABENGENERATOREN (PPT, WFG, RMS, OWT, SKT, VMC, KRN)
+       ===================================================================== */
 
-    /* --- 4A. PPT: Würfelklappen (geometrisch geprüftes Netz + 3D-Ansichten) --- */
-    // Wir modellieren einen 3D-Würfel mit 6 Flächen:
-    // top, bottom, front, back, left, right.
-    // Jede Fläche hat eine Markierung (pips: 1..6 oder Symbol) und eine Orientierung (rotDeg: 0, 90, 180, 270).
-    // Standard-Kreuznetz im 5x4 Raster:
-    // Zeile 1: (1,1)=top
-    // Zeile 2: (0,2)=left, (1,2)=front, (2,2)=right, (3,2)=back
-    // Zeile 3: (1,3)=bottom
-    // Alternativ versetztes Netz für Variation:
-    const NET_LAYOUTS = [
-      {
-        name: "Kreuznetz",
-        cells: [
-          { x: 1, y: 1, face: "top" },
-          { x: 0, y: 2, face: "left" },
-          { x: 1, y: 2, face: "front" },
-          { x: 2, y: 2, face: "right" },
-          { x: 3, y: 2, face: "back" },
-          { x: 1, y: 3, face: "bottom" }
-        ]
-      },
-      {
-        name: "Versetztes T-Netz",
-        cells: [
-          { x: 0, y: 1, face: "top" },
-          { x: 0, y: 2, face: "front" },
-          { x: 1, y: 2, face: "right" },
-          { x: 2, y: 2, face: "back" },
-          { x: 0, y: 3, face: "bottom" },
-          { x: 2, y: 1, face: "left" }
-        ]
-      }
+    // PPT: Geometrisch konsistentes Kreuznetz + 3D-Würfel mit systematischen Fehlern
+    const CUBE_NET = [
+      { x: 1, y: 0, face: "top" },
+      { x: 0, y: 1, face: "left" },
+      { x: 1, y: 1, face: "front" },
+      { x: 2, y: 1, face: "right" },
+      { x: 3, y: 1, face: "back" },
+      { x: 1, y: 2, face: "bottom" }
     ];
 
-    // Dreht einen 3D-Würfel (Zustand der 6 Flächen) um X, Y oder Z (90° Schritte)
-    function rotateCubeState(state, axis, steps = 1) {
-      let s = JSON.parse(JSON.stringify(state));
-      const k = ((steps % 4) + 4) % 4;
+    function rotCube(cube, axis, times = 1) {
+      let c = JSON.parse(JSON.stringify(cube));
+      const k = ((times % 4) + 4) % 4;
       for (let i = 0; i < k; i++) {
-        const prev = JSON.parse(JSON.stringify(s));
+        const p = JSON.parse(JSON.stringify(c));
         if (axis === "y") {
-          // Nach rechts drehen: front -> left -> back -> right -> front
-          s.front = prev.right;
-          s.left = prev.front;
-          s.back = prev.left;
-          s.right = prev.back;
-          s.top = { ...prev.top, rot: (prev.top.rot + 90) % 360 };
-          s.bottom = { ...prev.bottom, rot: (prev.bottom.rot + 270) % 360 };
-        } else if (axis === "x") {
-          // Nach oben kippen: front -> top -> back -> bottom -> front
-          s.top = prev.front;
-          s.back = { ...prev.top, rot: (prev.top.rot + 180) % 360 };
-          s.bottom = { ...prev.back, rot: (prev.back.rot + 180) % 360 };
-          s.front = prev.bottom;
-          s.left = { ...prev.left, rot: (prev.left.rot + 270) % 360 };
-          s.right = { ...prev.right, rot: (prev.right.rot + 90) % 360 };
+          c.front = p.right;
+          c.left = p.front;
+          c.back = p.left;
+          c.right = p.back;
+        } else {
+          c.top = p.front;
+          c.back = p.top;
+          c.bottom = p.back;
+          c.front = p.bottom;
         }
       }
-      return s;
+      return c;
     }
 
-    function renderFaceMarkSvg(faceData, size = 48) {
-      const rot = faceData.rot || 0;
-      const accent = faceData.accent || "#22d3ee";
-      const pips = faceData.pips || 1;
-      const coordsMap = {
-        1: [[24, 24]],
-        2: [[15, 15], [33, 33]],
-        3: [[14, 34], [24, 24], [34, 14]],
-        4: [[15, 15], [33, 15], [15, 33], [33, 33]],
-        5: [[15, 15], [33, 15], [24, 24], [15, 33], [33, 33]],
-        6: [[15, 13], [33, 13], [15, 24], [33, 24], [15, 35], [33, 35]]
+    function drawNetSvg(cube) {
+      const s = 54;
+      const pad = 12;
+      const w = 4 * s + pad * 2;
+      const h = 3 * s + pad * 2;
+      const pipCoords = {
+        1: [[27, 27]],
+        2: [[17, 17], [37, 37]],
+        3: [[16, 38], [27, 27], [38, 16]],
+        4: [[17, 17], [37, 17], [17, 37], [37, 37]],
+        5: [[17, 17], [37, 17], [27, 27], [17, 37], [37, 37]],
+        6: [[17, 15], [37, 15], [17, 27], [37, 27], [17, 39], [37, 39]]
       };
-      const pts = coordsMap[pips] || coordsMap[1];
-      const dots = pts.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="3.4" fill="${accent}"/>`).join("");
-      // Asymmetrischer Richtungsbalken oben, damit Rotationen eindeutig sichtbar sind
-      const dirBar = `<rect x="14" y="6" width="12" height="3" rx="1.5" fill="${accent}" opacity="0.85"/>`;
-      return `
-        <svg width="${size}" height="${size}" viewBox="0 0 48 48" style="display:block;">
-          <rect x="2" y="2" width="44" height="44" rx="5" fill="#0b1526" stroke="#475569" stroke-width="1.5"/>
-          <g transform="rotate(${rot} 24 24)">
-            ${dirBar}
+      const cells = CUBE_NET.map(n => {
+        const x = pad + n.x * s;
+        const y = pad + n.y * s;
+        const f = cube[n.face];
+        const dots = (pipCoords[f.pips] || pipCoords[1])
+          .map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="3.4" fill="${f.color}"/>`)
+          .join("");
+        return `
+          <g transform="translate(${x},${y})">
+            <rect x="1" y="1" width="${s - 2}" height="${s - 2}" rx="6" fill="#0d192e" stroke="#64748b" stroke-width="1.5"/>
             ${dots}
           </g>
-        </svg>
-      `;
-    }
-
-    function renderNetSvg(layout, cubeState) {
-      const cell = 56;
-      const w = 4 * cell + 20;
-      const h = 4 * cell + 20;
-      const cellsHtml = layout.cells.map(c => {
-        const px = 10 + c.x * cell;
-        const py = 10 + c.y * cell;
-        const fd = cubeState[c.face];
-        return `<g transform="translate(${px + 4}, ${py + 4})">${renderFaceMarkSvg(fd, cell - 8)}</g>`;
+        `;
       }).join("");
-      return `
-        <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="max-width:100%; height:auto; background:#091220; border:1px solid rgba(148,184,224,0.2); border-radius:10px;">
-          ${cellsHtml}
-        </svg>
-      `;
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="max-width:100%;height:auto;background:#08101d;border:1px solid var(--line-soft);border-radius:10px;">${cells}</svg>`;
     }
 
-    // Isometrischer 3D-Würfel zeigt top, left, front
-    function renderIsometricCubeSvg(state, labelChar) {
-      const t = state.top;
-      const l = state.left;
-      const f = state.front;
-
-      const drawPipsOnIso = (faceObj, kind) => {
-        const pips = faceObj.pips || 1;
-        // Einfache klare Punkte auf jeder sichtbaren Fläche
-        if (kind === "top") {
-          const centers = [[100, 34], [84, 28], [116, 40], [114, 27], [86, 41], [100, 41]];
-          return centers.slice(0, pips).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="${faceObj.accent}"/>`).join("");
+    function drawIsoCubeSvg(cube, code) {
+      const renderFaceDots = (f, type) => {
+        const n = f.pips;
+        if (type === "top") {
+          const pts = [[100, 34], [84, 28], [116, 40], [114, 27], [86, 41], [100, 41]];
+          return pts.slice(0, n).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${f.color}"/>`).join("");
         }
-        if (kind === "left") {
-          const centers = [[68, 76], [54, 66], [82, 86], [54, 80], [82, 72], [68, 63]];
-          return centers.slice(0, pips).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="${faceObj.accent}"/>`).join("");
+        if (type === "left") {
+          const pts = [[68, 76], [54, 66], [82, 86], [54, 80], [82, 72], [68, 63]];
+          return pts.slice(0, n).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${f.color}"/>`).join("");
         }
-        // front
-        const centers = [[132, 76], [118, 86], [146, 66], [118, 72], [146, 80], [132, 89]];
-        return centers.slice(0, pips).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="${faceObj.accent}"/>`).join("");
+        const pts = [[132, 76], [118, 86], [146, 66], [118, 72], [146, 80], [132, 89]];
+        return pts.slice(0, n).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${f.color}"/>`).join("");
       };
 
       return `
-        <svg width="200" height="132" viewBox="0 0 200 132" style="max-width:100%; height:auto;">
-          <!-- Top face -->
-          <polygon points="100,14 162,46 100,78 38,46" fill="#0f203a" stroke="#64748b" stroke-width="1.8"/>
-          <!-- Left face -->
-          <polygon points="38,46 100,78 100,122 38,90" fill="#0b182d" stroke="#64748b" stroke-width="1.8"/>
-          <!-- Right/Front face -->
-          <polygon points="100,78 162,46 162,90 100,122" fill="#132746" stroke="#64748b" stroke-width="1.8"/>
-          ${drawPipsOnIso(t, "top")}
-          ${drawPipsOnIso(l, "left")}
-          ${drawPipsOnIso(f, "front")}
-          <text x="12" y="22" fill="#93a7c4" font-size="13" font-weight="700">${labelChar}</text>
+        <svg width="200" height="130" viewBox="0 0 200 130" style="max-width:100%;height:auto;">
+          <polygon points="100,14 162,46 100,78 38,46" fill="#10223d" stroke="#64748b" stroke-width="1.6"/>
+          <polygon points="38,46 100,78 100,121 38,89" fill="#0b182c" stroke="#64748b" stroke-width="1.6"/>
+          <polygon points="100,78 162,46 162,89 100,121" fill="#14294a" stroke="#64748b" stroke-width="1.6"/>
+          ${renderFaceDots(cube.top, "top")}
+          ${renderFaceDots(cube.left, "left")}
+          ${renderFaceDots(cube.front, "front")}
+          <text x="12" y="22" fill="#9bb0cc" font-size="13" font-weight="700">${code}</text>
         </svg>
       `;
     }
 
-    function generatePPTTask(difficulty = "Anspruchsvoll") {
-      const layout = pickRandom(NET_LAYOUTS);
-      const accents = ["#22d3ee", "#34d399", "#fbbf24", "#38bdf8", "#a78bfa", "#f472b6"];
-      const pipSet = shuffle([1, 2, 3, 4, 5, 6]);
+    function genPPT(diff) {
+      const pips = shuf([1, 2, 3, 4, 5, 6]);
+      const palette = diff === "Extrem anspruchsvoll"
+        ? ["#22d3ee", "#22d3ee", "#22d3ee", "#22d3ee", "#22d3ee", "#22d3ee"]
+        : ["#22d3ee", "#34d399", "#fbbf24", "#38bdf8", "#a78bfa", "#f472b6"];
       const faces = ["top", "bottom", "front", "back", "left", "right"];
-      const baseState = {};
-      faces.forEach((f, idx) => {
-        baseState[f] = {
-          pips: pipSet[idx],
-          rot: pickRandom([0, 90, 180, 270]),
-          accent: difficulty === "Extrem anspruchsvoll" ? accents[0] : accents[idx % accents.length]
-        };
+      const netCube = {};
+      faces.forEach((f, i) => {
+        netCube[f] = { pips: pips[i], color: palette[i] };
       });
 
-      // Korrekter gefalteter Würfel: zufällig gedreht, aber mathematisch aus baseState abgeleitet
-      let validState = JSON.parse(JSON.stringify(baseState));
-      const rotSteps = randInt(0, 3);
-      for (let i = 0; i < rotSteps; i++) {
-        validState = rotateCubeState(validState, i % 2 === 0 ? "y" : "x", 1);
+      let valid = JSON.parse(JSON.stringify(netCube));
+      const turns = rInt(0, 3);
+      for (let i = 0; i < turns; i++) {
+        valid = rotCube(valid, i % 2 === 0 ? "y" : "x", 1);
       }
 
-      // Distraktor 1: Gegenüberliegende Fläche fälschlich auf 'right' gesetzt (unmöglich beim Falten)
-      const d1 = JSON.parse(JSON.stringify(validState));
-      d1.right = JSON.parse(JSON.stringify(validState.left));
-      d1.right.pips = (validState.left.pips % 6) + 1;
+      // Fehler 1: Gegenüberliegende Fläche (bottom) fälschlich als top gesetzt
+      const badOpp = JSON.parse(JSON.stringify(valid));
+      badOpp.top = JSON.parse(JSON.stringify(valid.bottom));
 
-      // Distraktor 2: Andere Punktzahl auf Front-Fläche (falsche Zuordnung)
-      const d2 = JSON.parse(JSON.stringify(validState));
-      const otherPip = pipSet.find(p => p !== validState.top.pips && p !== validState.left.pips && p !== validState.front.pips) || 2;
-      d2.front = { ...validState.front, pips: otherPip };
+      // Fehler 2: Falsche Punktzahl an front
+      const badPip = JSON.parse(JSON.stringify(valid));
+      const altP = pips.find(x => x !== valid.top.pips && x !== valid.left.pips && x !== valid.front.pips) || 2;
+      badPip.front = { ...valid.front, pips: altP };
 
-      // Distraktor 3: Top und Left vertauscht
-      const d3 = JSON.parse(JSON.stringify(validState));
-      const tmp = d3.top;
-      d3.top = d3.left;
-      d3.left = tmp;
+      // Fehler 3: Vertauschte Seitenflächen
+      const badSwap = JSON.parse(JSON.stringify(valid));
+      const tmp = badSwap.left;
+      badSwap.left = badSwap.front;
+      badSwap.front = tmp;
 
       const letters = ["A", "B", "C", "D"];
-      const rawOptions = shuffle([
-        { isCorrect: true, state: validState, reason: "Alle drei sichtbaren Flächen und ihre Punktwerte stimmen nach dem Falten und Drehen mit dem Netz überein." },
-        { isCorrect: false, state: d1, reason: "Fehlerhafte Nachbarschaft / Gegenflächen-Konflikt: Die rechte Seite passt so nicht zum Netz." },
-        { isCorrect: false, state: d2, reason: "Die Punktzahl an der Vorderseite stimmt nicht mit der gefalteten Fläche überein." },
-        { isCorrect: false, state: d3, reason: "Deck- und Seitenfläche sind vertauscht dargestellt." }
-      ]).map((opt, idx) => ({
-        id: letters[idx],
-        label: `Würfel ${letters[idx]}`,
-        ...opt
-      }));
+      const opts = shuf([
+        { ok: true, cube: valid, why: "Passt geometrisch nach Faltung und Drehung zum Netz." },
+        { ok: false, cube: badOpp, why: "Gegenüberliegende Flächen sind unzulässig kombiniert." },
+        { ok: false, cube: badPip, why: "Punktmuster an der Vorderfläche stimmt nicht mit dem Netz überein." },
+        { ok: false, cube: badSwap, why: "Nachbarschaftsbeziehung der Seitenflächen stimmt nicht." }
+      ]).map((o, idx) => ({ id: letters[idx], ...o }));
 
-      const correctOpt = rawOptions.find(o => o.isCorrect);
-
+      const rightOpt = opts.find(o => o.ok);
       return {
-        id: "ppt_" + Date.now() + "_" + randInt(100, 999),
         moduleId: "ppt",
-        difficulty,
-        prompt: `Welcher 3D-Würfel (A–D) lässt sich aus dem gezeigten Netz (${layout.name}) korrekt falten?`,
-        netSvg: renderNetSvg(layout, baseState),
-        options: rawOptions,
-        correctId: correctOpt.id,
-        explanation: `${correctOpt.label} ist richtig. ${correctOpt.reason}`
+        diff,
+        prompt: "Welcher der vier 3D-Würfel entsteht beim korrekten Falten des aufgeklappten Netzes?",
+        netSvg: drawNetSvg(netCube),
+        options: opts,
+        correctId: rightOpt.id,
+        explanation: `Richtig ist Würfel ${rightOpt.id}: ${rightOpt.why}`
       };
     }
 
-    /* --- 4B. WFG: Wegfiguren / Kurvenzählen (orthogonaler Pfad + Kreuzprodukt) --- */
-    // Richtungen: 0 = Nord (oben), 1 = Ost (rechts), 2 = Süd (unten), 3 = West (links)
-    const DIRS = [
-      { name: "Nord", dx: 0, dy: -1 },
-      { name: "Ost", dx: 1, dy: 0 },
-      { name: "Süd", dx: 0, dy: 1 },
-      { name: "West", dx: -1, dy: 0 }
+    // WFG: Wegfiguren / Kurvenzählen (Vektor-Kurvenberechnung aus Bewegungsrichtung)
+    const VECS = [
+      { dx: 0, dy: -1 }, // 0: Nord
+      { dx: 1, dy: 0 },  // 1: Ost
+      { dx: 0, dy: 1 },  // 2: Süd
+      { dx: -1, dy: 0 }  // 3: West
     ];
 
-    function turnDir(dirIdx, turnSide) {
-      // turnSide: "L" -> -1 mod 4, "R" -> +1 mod 4
-      return turnSide === "R" ? (dirIdx + 1) % 4 : (dirIdx + 3) % 4;
-    }
+    function genWFG(diff) {
+      const targetTurns = diff === "Extrem anspruchsvoll" ? rInt(9, 12) : diff === "Sehr anspruchsvoll" ? rInt(7, 9) : rInt(5, 7);
+      const ask = pick(["L", "R"]);
 
-    function generateWFGTask(difficulty = "Anspruchsvoll") {
-      const turnCount = difficulty === "Extrem anspruchsvoll"
-        ? randInt(9, 13)
-        : difficulty === "Sehr anspruchsvoll"
-        ? randInt(7, 10)
-        : randInt(5, 8);
-
-      const askSide = pickRandom(["L", "R"]); // "L" = Linkskurven, "R" = Rechtskurven
-
-      // Versuche selbstschneidungsfreien Pfad auf einem Gitter zu erzeugen
-      let points = [];
+      let pts = [];
       let turns = [];
-      let success = false;
-
-      for (let attempt = 0; attempt < 60 && !success; attempt++) {
-        points = [];
+      for (let attempt = 0; attempt < 80; attempt++) {
+        pts = [];
         turns = [];
-        const visited = new Set();
-        let x = randInt(2, 6);
-        let y = randInt(2, 5);
-        let dir = randInt(0, 3);
-        points.push({ x, y });
-        visited.add(`${x},${y}`);
+        const seen = new Set();
+        let x = rInt(2, 6);
+        let y = rInt(2, 5);
+        let dir = rInt(0, 3);
+        pts.push({ x, y });
+        seen.add(`${x},${y}`);
 
-        let ok = true;
-        for (let step = 0; step <= turnCount; step++) {
-          const segLen = randInt(1, 2);
-          let nx = x;
-          let ny = y;
-          for (let s = 0; s < segLen; s++) {
-            nx += DIRS[dir].dx;
-            ny += DIRS[dir].dy;
-            const key = `${nx},${ny}`;
-            if (nx < 0 || nx > 11 || ny < 0 || ny > 7 || visited.has(key)) {
-              ok = false;
+        let validPath = true;
+        for (let step = 0; step <= targetTurns; step++) {
+          const len = rInt(1, 2);
+          for (let k = 0; k < len; k++) {
+            x += VECS[dir].dx;
+            y += VECS[dir].dy;
+            const key = `${x},${y}`;
+            if (x < 0 || x > 11 || y < 0 || y > 7 || seen.has(key)) {
+              validPath = false;
               break;
             }
-            visited.add(key);
-            points.push({ x: nx, y: ny });
+            seen.add(key);
+            pts.push({ x, y });
           }
-          if (!ok) break;
-          x = nx;
-          y = ny;
-
-          if (step < turnCount) {
-            const side = pickRandom(["L", "R"]);
+          if (!validPath) break;
+          if (step < targetTurns) {
+            const side = pick(["L", "R"]);
             turns.push(side);
-            dir = turnDir(dir, side);
+            dir = side === "R" ? (dir + 1) % 4 : (dir + 3) % 4;
           }
         }
-        if (ok && turns.length === turnCount) {
-          success = true;
-        }
+        if (validPath && turns.length === targetTurns) break;
       }
 
-      // Fallback falls nötig
-      if (!success) {
-        points = [{ x: 1, y: 4 }, { x: 3, y: 4 }, { x: 3, y: 2 }, { x: 6, y: 2 }, { x: 6, y: 5 }, { x: 9, y: 5 }];
+      if (turns.length < 3) {
+        pts = [{ x: 1, y: 4 }, { x: 4, y: 4 }, { x: 4, y: 2 }, { x: 7, y: 2 }, { x: 7, y: 5 }, { x: 10, y: 5 }];
         turns = ["L", "R", "R", "L"];
       }
 
-      const leftCount = turns.filter(t => t === "L").length;
-      const rightCount = turns.filter(t => t === "R").length;
-      const targetCount = askSide === "L" ? leftCount : rightCount;
+      const leftN = turns.filter(t => t === "L").length;
+      const rightN = turns.filter(t => t === "R").length;
+      const ans = ask === "L" ? leftN : rightN;
 
-      // SVG rendern
-      const cell = 46;
-      const pad = 28;
-      const svgW = 12 * cell + pad * 2;
-      const svgH = 8 * cell + pad * 2;
-
-      const toPx = (pt) => ({
-        px: pad + pt.x * cell + cell / 2,
-        py: pad + pt.y * cell + cell / 2
-      });
-
-      const polyPts = points.map(p => {
-        const { px, py } = toPx(p);
-        return `${px},${py}`;
+      const cell = 44;
+      const pad = 26;
+      const w = 12 * cell + pad * 2;
+      const h = 8 * cell + pad * 2;
+      const mapPt = (p) => ({ x: pad + p.x * cell + cell / 2, y: pad + p.y * cell + cell / 2 });
+      const poly = pts.map(p => {
+        const m = mapPt(p);
+        return `${m.x},${m.y}`;
       }).join(" ");
+      const sPt = mapPt(pts[0]);
+      const ePt = mapPt(pts[pts.length - 1]);
+      const prevPt = mapPt(pts[Math.max(0, pts.length - 2)]);
+      const deg = (Math.atan2(ePt.y - prevPt.y, ePt.x - prevPt.x) * 180) / Math.PI;
 
-      const startPt = toPx(points[0]);
-      const endPt = toPx(points[points.length - 1]);
-      const prevEndPt = toPx(points[Math.max(0, points.length - 2)]);
-      const angleRad = Math.atan2(endPt.py - prevEndPt.py, endPt.px - prevEndPt.px);
-      const angleDeg = (angleRad * 180) / Math.PI;
-
-      const svgHtml = `
-        <svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" style="max-width:100%; height:auto; background:#091220; border:1px solid rgba(148,184,224,0.2); border-radius:10px;">
-          <polyline points="${polyPts}" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-          <circle cx="${startPt.px}" cy="${startPt.py}" r="8" fill="#10b981"/>
-          <text x="${startPt.px}" y="${startPt.py - 13}" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">START</text>
-          <g transform="translate(${endPt.px}, ${endPt.py}) rotate(${angleDeg})">
-            <polygon points="10,0 -7,-7 -4,0 -7,7" fill="#fbbf24"/>
+      const svg = `
+        <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="max-width:100%;height:auto;background:#08101d;border:1px solid var(--line-soft);border-radius:10px;">
+          <polyline points="${poly}" fill="none" stroke="#22d3ee" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="${sPt.x}" cy="${sPt.y}" r="7" fill="#10b981"/>
+          <text x="${sPt.x}" y="${sPt.y - 12}" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">START</text>
+          <g transform="translate(${ePt.x},${ePt.y}) rotate(${deg})">
+            <polygon points="9,0 -6,-6 -3,0 -6,6" fill="#fbbf24"/>
           </g>
-          <text x="${endPt.px}" y="${endPt.py + 22}" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">ZIEL</text>
+          <text x="${ePt.x}" y="${ePt.y + 20}" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">ZIEL</text>
         </svg>
       `;
 
-      const sideLabel = askSide === "L" ? "Linkskurven" : "Rechtskurven";
-      const candidates = new Set([targetCount]);
-      while (candidates.size < 4) {
-        const delta = randInt(-2, 2);
-        const val = Math.max(0, targetCount + delta);
-        candidates.add(val);
+      const labelSide = ask === "L" ? "Linkskurven" : "Rechtskurven";
+      const choices = new Set([ans]);
+      while (choices.size < 4) {
+        choices.add(Math.max(0, ans + rInt(-2, 2)));
       }
-      const options = shuffle(Array.from(candidates)).map(val => ({
-        id: String(val),
-        label: `${val} ${val === 1 ? (askSide === "L" ? "Linkskurve" : "Rechtskurve") : sideLabel}`
-      }));
 
       return {
-        id: "wfg_" + Date.now() + "_" + randInt(100, 999),
         moduleId: "wfg",
-        difficulty,
-        prompt: `Verfolge den Weg von START bis ZIEL aus Sicht der Bewegungsrichtung. Wie viele ${sideLabel} gibt es?`,
-        svgHtml,
-        options,
-        correctId: String(targetCount),
-        explanation: `Der Pfad hat insgesamt ${leftCount} Linkskurve(n) und ${rightCount} Rechtskurve(n). Gesucht waren ${sideLabel}: ${targetCount}.`
+        diff,
+        prompt: `Verfolge den Weg von START bis ZIEL aus Sicht der Bewegungsrichtung. Wie viele ${labelSide} gibt es?`,
+        svg,
+        correctId: String(ans),
+        options: shuf(Array.from(choices)).map(v => ({ id: String(v), label: `${v} ${labelSide}` })),
+        explanation: `Exakte Kurvenzählung: ${leftN} Linkskurve(n), ${rightN} Rechtskurve(n). Gesucht waren ${labelSide}: ${ans}.`
       };
     }
 
-    /* --- 4C. RMS: Akustisches Gedächtnis (Rückwärts-Zahlenkette) --- */
-    function generateRMSTask(difficulty = "Anspruchsvoll") {
-      const length = difficulty === "Extrem anspruchsvoll"
-        ? randInt(7, 8)
-        : difficulty === "Sehr anspruchsvoll"
-        ? randInt(6, 7)
-        : randInt(5, 6);
+    // RMS: Variante A (Rückwärts) vs. Variante B (Running Memory Span - letzte N Ziffern)
+    function genRMS(diff, variant = "reverse") {
+      const nLast = diff === "Extrem anspruchsvoll" ? 4 : 3;
+      const len = variant === "rms_stream"
+        ? rInt(nLast + 3, nLast + 6)
+        : diff === "Extrem anspruchsvoll" ? rInt(7, 8) : diff === "Sehr anspruchsvoll" ? rInt(6, 7) : rInt(5, 6);
 
-      const rate = difficulty === "Extrem anspruchsvoll"
-        ? 1.18
-        : difficulty === "Sehr anspruchsvoll"
-        ? 1.02
-        : 0.9;
-
-      const pauseMs = difficulty === "Extrem anspruchsvoll"
-        ? 650
-        : difficulty === "Sehr anspruchsvoll"
-        ? 850
-        : 1050;
+      const rate = diff === "Extrem anspruchsvoll" ? 1.15 : diff === "Sehr anspruchsvoll" ? 1.0 : 0.88;
+      const gapMs = diff === "Extrem anspruchsvoll" ? 650 : diff === "Sehr anspruchsvoll" ? 850 : 1050;
 
       const digits = [];
-      for (let i = 0; i < length; i++) {
-        let d = randInt(1, 9);
-        if (i > 0 && d === digits[i - 1]) {
-          d = (d % 9) + 1;
-        }
+      for (let i = 0; i < len; i++) {
+        let d = rInt(1, 9);
+        if (i > 0 && d === digits[i - 1]) d = (d % 9) + 1;
         digits.push(d);
       }
-      const reversedStr = digits.slice().reverse().join("");
+
+      const expected = variant === "rms_stream"
+        ? digits.slice(-nLast).join("")
+        : digits.slice().reverse().join("");
 
       return {
-        id: "rms_" + Date.now() + "_" + randInt(100, 999),
         moduleId: "rms",
-        difficulty,
+        diff,
+        variant,
+        nLast,
         digits,
-        reversedStr,
+        expected,
         rate,
-        pauseMs,
-        prompt: `Höre aufmerksam zu (${digits.length} Ziffern) und gib die Zahlenfolge danach RÜCKWÄRTS ein.`,
-        explanation: `Gehört vorwärts: ${digits.join(" - ")}. Korrekt rückwärts: ${digits.slice().reverse().join(" - ")}.`
+        gapMs,
+        prompt: variant === "rms_stream"
+          ? `Running Memory Span: Höre den Zahlenstrom und gib am Ende die LETZTEN ${nLast} Ziffern in Reihenfolge ein.`
+          : `Rückwärts-Zahlenfolge: Höre die ${digits.length} Ziffern und gib sie danach RÜCKWÄRTS ein.`,
+        explanation: `Gesprochene Folge: ${digits.join(" - ")}. Erwartete Eingabe: ${expected}.`
       };
     }
 
-    /* --- 4D. OWT: Optischer Wahrnehmungstest (Skaleninstrumente) --- */
-    function generateOWTTask(difficulty = "Anspruchsvoll") {
-      const criteria = [
-        { key: "cyan", label: "TÜRKIS umrandeten Instrumenten" },
-        { key: "amber", label: "GELB umrandeten Instrumenten" },
-        { key: "emerald", label: "GRÜN umrandeten Instrumenten" }
+    // OWT: Optischer Wahrnehmungstest
+    function genOWT(diff) {
+      const specs = [
+        { key: "cyan", name: "TÜRKISEN", hex: "#22d3ee" },
+        { key: "amber", name: "GELBEN", hex: "#fbbf24" },
+        { key: "emerald", name: "GRÜNEN", hex: "#34d399" }
       ];
-      const targetCrit = pickRandom(criteria);
-      const count = difficulty === "Extrem anspruchsvoll" ? 9 : 6;
-      const step = pickRandom([5, 10, 20]);
-      const maxVal = step * 10;
+      const target = pick(specs);
+      const count = diff === "Extrem anspruchsvoll" ? 9 : 6;
+      const step = pick([5, 10, 20]);
+      const max = step * 10;
+      const previewSec = diff === "Extrem anspruchsvoll" ? 6 : 8;
 
-      const gauges = [];
+      const items = [];
       for (let i = 0; i < count; i++) {
-        const crit = i < 2 ? targetCrit : pickRandom(criteria);
-        const val = randInt(1, 9) * step;
-        gauges.push({
-          idx: i + 1,
-          critKey: crit.key,
-          critLabel: crit.label,
-          value: val,
-          maxVal
-        });
+        const sp = i < 2 ? target : pick(specs);
+        items.push({ slot: i + 1, sp, val: rInt(1, 9) * step });
       }
+      const mixed = shuf(items).map((it, idx) => ({ ...it, slot: idx + 1 }));
+      const answerStr = mixed.filter(x => x.sp.key === target.key).map(x => x.val).join(", ");
 
-      const shuffledGauges = shuffle(gauges).map((g, idx) => ({ ...g, slot: idx + 1 }));
-      const matching = shuffledGauges.filter(g => g.critKey === targetCrit.key);
-      const expectedAnswer = matching.map(g => g.value).join(", ");
-
-      const svgGauges = shuffledGauges.map(g => {
-        const borderCol = g.critKey === "cyan" ? "#22d3ee" : g.critKey === "amber" ? "#fbbf24" : "#34d399";
-        // Zeigerwinkel von -120 deg (0) bis +120 deg (maxVal)
-        const ratio = g.value / g.maxVal;
-        const angle = -120 + ratio * 240;
-        const rad = ((angle - 90) * Math.PI) / 180;
-        const nx = 50 + Math.cos(rad) * 30;
-        const ny = 52 + Math.sin(rad) * 30;
+      const gridHtml = mixed.map(it => {
+        const ang = -120 + (it.val / max) * 240;
+        const rad = ((ang - 90) * Math.PI) / 180;
+        const x2 = (50 + Math.cos(rad) * 30).toFixed(1);
+        const y2 = (50 + Math.sin(rad) * 30).toFixed(1);
         return `
-          <div style="background:#091220; border:2px solid ${borderCol}; border-radius:10px; padding:10px; text-align:center;">
-            <div style="font-size:0.75rem; color:#93a7c4; margin-bottom:4px;">INST #${g.slot}</div>
-            <svg width="100" height="86" viewBox="0 0 100 92">
-              <circle cx="50" cy="52" r="36" fill="#0d182b" stroke="#475569" stroke-width="2"/>
-              <line x1="50" y1="52" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
-              <circle cx="50" cy="52" r="4" fill="${borderCol}"/>
-              <text x="50" y="84" text-anchor="middle" fill="#93a7c4" font-size="10">0–${g.maxVal} (St. ${step})</text>
+          <div style="background:#08101d;border:2px solid ${it.sp.hex};border-radius:10px;padding:10px;text-align:center;">
+            <div style="font-size:0.72rem;color:var(--ink-secondary);">ANZEIGE #${it.slot}</div>
+            <svg width="96" height="84" viewBox="0 0 100 90">
+              <circle cx="50" cy="50" r="35" fill="#0d182b" stroke="#64748b" stroke-width="1.8"/>
+              <line x1="50" y1="50" x2="${x2}" y2="${y2}" stroke="#f8fafc" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="50" cy="50" r="3.8" fill="${it.sp.hex}"/>
+              <text x="50" y="83" text-anchor="middle" fill="#9bb0cc" font-size="10">0-${max} (+${step})</text>
             </svg>
           </div>
         `;
       }).join("");
 
       return {
-        id: "owt_" + Date.now() + "_" + randInt(100, 999),
         moduleId: "owt",
-        difficulty,
-        prompt: `Lies die Zeigerwerte aller ${targetCrit.label} in Reihenfolge (mit Komma getrennt, z. B. "30, 70") ab.`,
-        svgGauges,
-        expectedAnswer,
-        explanation: `Gesuchte Werte (${targetCrit.label}): ${expectedAnswer} (jeder Teilstrich entspricht ${step} Einheiten bis ${maxVal}).`
+        diff,
+        previewSec,
+        prompt: `Merke dir die Werte aller ${target.name} Instrumente (in Reihenfolge, z. B. "20, 60").`,
+        gridHtml,
+        answerStr,
+        explanation: `Gesuchte Werte (${target.name}): ${answerStr} (Skalenschritt ${step}, Bereich 0-${max}).`
       };
     }
 
-    /* --- 4E. SKT: Dreieckstest / Konzentration --- */
-    function generateSKTTask(difficulty = "Anspruchsvoll") {
+    // SKT: Dreieckstest
+    function genSKT(diff) {
       const rules = [
-        { id: "even", text: "Hat das Dreieck eine GERADE Anzahl an Punkten?", eval: (p) => p.dots % 2 === 0 },
-        { id: "gt3", text: "Hat das Dreieck MEHR als 3 Punkte?", eval: (p) => p.dots > 3 },
-        { id: "cyanUp", text: "Ist das Dreieck TÜRKIS und zeigt nach OBEN (0°)?", eval: (p) => p.color === "#22d3ee" && p.rot === 0 }
+        { text: "Hat das Dreieck eine GERADE Punktzahl?", test: (d) => d.dots % 2 === 0 },
+        { text: "Hat das Dreieck MEHR als 3 Punkte?", test: (d) => d.dots > 3 },
+        { text: "Ist das Dreieck TÜRKIS und zeigt nach OBEN (0°)?", test: (d) => d.color === "#22d3ee" && d.rot === 0 }
       ];
-      const rule = pickRandom(rules);
-      const dots = randInt(1, 6);
-      const rot = difficulty === "Anspruchsvoll" ? pickRandom([0, 180]) : pickRandom([0, 90, 180, 270]);
-      const color = pickRandom(["#22d3ee", "#fbbf24", "#34d399"]);
+      const rule = pick(rules);
+      const dots = rInt(1, 6);
+      const rot = diff === "Anspruchsvoll" ? pick([0, 180]) : pick([0, 90, 180, 270]);
+      const color = pick(["#22d3ee", "#fbbf24", "#34d399"]);
 
-      const coordsMap = {
-        1: [[50, 58]],
-        2: [[42, 62], [58, 62]],
-        3: [[50, 44], [40, 64], [60, 64]],
-        4: [[42, 48], [58, 48], [42, 64], [58, 64]],
-        5: [[50, 38], [40, 54], [60, 54], [38, 68], [62, 68]],
-        6: [[42, 42], [58, 42], [38, 56], [62, 56], [36, 68], [64, 68]]
+      const pipPos = {
+        1: [[50, 56]],
+        2: [[42, 60], [58, 60]],
+        3: [[50, 42], [40, 62], [60, 62]],
+        4: [[42, 46], [58, 46], [42, 62], [58, 62]],
+        5: [[50, 38], [40, 52], [60, 52], [38, 66], [62, 66]],
+        6: [[42, 40], [58, 40], [38, 54], [62, 54], [36, 66], [64, 66]]
       };
-      const pts = (coordsMap[dots] || coordsMap[1]).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="#070e1a"/>`).join("");
-
-      const svgHtml = `
-        <svg width="130" height="110" viewBox="0 0 100 90">
-          <g transform="rotate(${rot} 50 48)">
-            <polygon points="50,14 86,76 14,76" fill="${color}" stroke="#e2e8f0" stroke-width="1.5"/>
-            ${pts}
+      const circles = (pipPos[dots] || pipPos[1]).map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="3.4" fill="#060b14"/>`).join("");
+      const svg = `
+        <svg width="126" height="106" viewBox="0 0 100 88">
+          <g transform="rotate(${rot} 50 46)">
+            <polygon points="50,12 85,74 15,74" fill="${color}" stroke="#e2e8f0" stroke-width="1.5"/>
+            ${circles}
           </g>
         </svg>
       `;
-
-      const isYes = rule.eval({ dots, rot, color });
+      const isYes = rule.test({ dots, rot, color });
       return {
-        id: "skt_" + Date.now() + "_" + randInt(100, 999),
         moduleId: "skt",
-        difficulty,
+        diff,
         prompt: rule.text,
-        svgHtml,
+        svg,
         correctId: isYes ? "JA" : "NEIN",
         options: [
-          { id: "JA", label: "Ja (Trifft zu)" },
-          { id: "NEIN", label: "Nein (Trifft nicht zu)" }
+          { id: "JA", label: "Ja" },
+          { id: "NEIN", label: "Nein" }
         ],
-        explanation: `Merkmale: ${dots} Punkt(e), Farbe ${color === "#22d3ee" ? "Türkis" : color === "#fbbf24" ? "Gelb" : "Grün"}, Drehung ${rot}°. Regel: "${rule.text}" -> ${isYes ? "Ja" : "Nein"}.`
+        explanation: `${dots} Punkt(e), Drehung ${rot}° -> "${rule.text}" = ${isYes ? "Ja" : "Nein"}.`
       };
     }
 
-    /* --- 4F. VMC: Visuelles Gedächtnis (N-Back) --- */
-    function generateVMCTask(difficulty = "Anspruchsvoll") {
-      const nBack = difficulty === "Extrem anspruchsvoll" ? 3 : 2;
-      const seqLen = nBack + randInt(3, 5);
-      const shapes = ["Kreis", "Quadrat", "Raute", "Stern"];
-      const seq = [];
-      for (let i = 0; i < seqLen; i++) {
-        seq.push(pickRandom(shapes));
+    // VMC: Variante A (Symbol-Zahlen-Zuordnung) vs. Variante B (N-Back)
+    function genVMC(diff, variant = "nback") {
+      if (variant === "pair") {
+        const pairs = [
+          { sym: "Kreis", num: 3 },
+          { sym: "Quadrat", num: 7 },
+          { sym: "Raute", num: 5 },
+          { sym: "Stern", num: 9 }
+        ];
+        const chosen = pick(pairs);
+        return {
+          moduleId: "vmc",
+          diff,
+          variant,
+          pairs,
+          target: chosen,
+          correctId: String(chosen.num),
+          explanation: `Zuordnung: "${chosen.sym}" entspricht der Zahl ${chosen.num}.`
+        };
       }
-      // Mit 50% Wahrscheinlichkeit einen echten N-Back-Treffer setzen
-      if (Math.random() < 0.5) {
-        seq[seqLen - 1] = seq[seqLen - 1 - nBack];
-      }
-      const isMatch = seq[seqLen - 1] === seq[seqLen - 1 - nBack];
 
+      const nBack = diff === "Extrem anspruchsvoll" ? 3 : 2;
+      const len = nBack + rInt(3, 5);
+      const syms = ["Kreis", "Quadrat", "Raute", "Stern"];
+      const seq = Array.from({ length: len }, () => pick(syms));
+      if (Math.random() < 0.5) seq[len - 1] = seq[len - 1 - nBack];
+      const match = seq[len - 1] === seq[len - 1 - nBack];
       return {
-        id: "vmc_" + Date.now() + "_" + randInt(100, 999),
         moduleId: "vmc",
-        difficulty,
+        diff,
+        variant,
         nBack,
         seq,
-        correctId: isMatch ? "MATCH" : "NO_MATCH",
+        correctId: match ? "MATCH" : "NO_MATCH",
         prompt: `${nBack}-Back: Stimmt das LETZTE Symbol mit dem Symbol ${nBack} Schritte davor überein?`,
-        explanation: `Sequenz: ${seq.join(" -> ")}. Letztes Symbol: "${seq[seqLen - 1]}", Symbol ${nBack} Schritte davor: "${seq[seqLen - 1 - nBack]}" -> ${isMatch ? "Übereinstimmung" : "Keine Übereinstimmung"}.`
+        explanation: `Folge: ${seq.join(" -> ")}. Vergleich "${seq[len - 1]}" mit "${seq[len - 1 - nBack]}" = ${match ? "Übereinstimmung" : "Keine Übereinstimmung"}.`
       };
     }
 
-    /* --- 4G. KRN: Kopfrechnen & Numerik --- */
-    function generateKRNTask(difficulty = "Anspruchsvoll") {
-      const kind = pickRandom(["mul", "pct", "speed"]);
-      if (kind === "mul") {
-        const a = randInt(14, difficulty === "Extrem anspruchsvoll" ? 48 : 29);
-        const b = pickRandom([12, 15, 16, 25]);
-        const ans = a * b;
+    // KRN: Kopfrechnen (Audio oder Schriftlich)
+    function genKRN(diff, audioOnly = false) {
+      const modeKind = pick(["mul", "pct", "dist"]);
+      if (modeKind === "mul") {
+        const a = rInt(14, diff === "Extrem anspruchsvoll" ? 45 : 28);
+        const b = pick([12, 15, 16, 25]);
         return {
-          id: "krn_" + Date.now() + "_" + randInt(100, 999),
           moduleId: "krn",
-          difficulty,
-          prompt: `Berechne im Kopf: ${a} × ${b} = ?`,
-          answerNum: ans,
-          explanation: `${a} × ${b} = ${ans}.`
+          diff,
+          audioOnly,
+          spokenText: `${a} mal ${b}`,
+          prompt: `Berechne im Kopf: ${a} × ${b}`,
+          answer: a * b,
+          explanation: `${a} × ${b} = ${a * b}.`
         };
       }
-      if (kind === "pct") {
-        const pct = pickRandom([15, 20, 25, 35]);
-        const base = randInt(4, 24) * 20;
+      if (modeKind === "pct") {
+        const pct = pick([15, 20, 25]);
+        const base = rInt(4, 20) * 20;
         const ans = (pct / 100) * base;
         return {
-          id: "krn_" + Date.now() + "_" + randInt(100, 999),
           moduleId: "krn",
-          difficulty,
+          diff,
+          audioOnly,
+          spokenText: `${pct} Prozent von ${base}`,
           prompt: `Wie viel sind ${pct} % von ${base}?`,
-          answerNum: ans,
-          explanation: `${pct} % von ${base} = (${pct}/100) × ${base} = ${ans}.`
+          answer: ans,
+          explanation: `${pct} % von ${base} = ${ans}.`
         };
       }
-      const v = pickRandom([90, 120, 150, 180]); // km/h
-      const mins = pickRandom([20, 30, 45]);
-      const dist = (v * mins) / 60;
+      const speed = pick([120, 150, 180, 240]);
+      const mins = pick([15, 20, 30, 45]);
+      const dist = (speed * mins) / 60;
       return {
-        id: "krn_" + Date.now() + "_" + randInt(100, 999),
         moduleId: "krn",
-        difficulty,
-        prompt: `Strecke in km bei ${v} km/h und ${mins} Minuten Fahrtzeit?`,
-        answerNum: dist,
-        explanation: `${mins} min = ${(mins / 60).toFixed(2)} h -> ${v} km/h × ${(mins / 60).toFixed(2)} h = ${dist} km.`
+        diff,
+        audioOnly,
+        spokenText: `Strecke bei ${speed} km/h in ${mins} Minuten`,
+        prompt: `Welche Strecke (in km) wird bei ${speed} km/h in ${mins} Minuten zurückgelegt?`,
+        answer: dist,
+        explanation: `${mins} min = ${mins / 60} h -> ${speed} × ${mins / 60} = ${dist} km.`
       };
     }
 
-    function buildTaskForModule(moduleId, difficulty = "Anspruchsvoll") {
-      switch (moduleId) {
-        case "ppt": return generatePPTTask(difficulty);
-        case "wfg": return generateWFGTask(difficulty);
-        case "rms": return generateRMSTask(difficulty);
-        case "owt": return generateOWTTask(difficulty);
-        case "skt": return generateSKTTask(difficulty);
-        case "vmc": return generateVMCTask(difficulty);
-        case "krn":
-        default: return generateKRNTask(difficulty);
+    function buildTask(moduleId, diff, opts = {}) {
+      if (moduleId === "ppt") return genPPT(diff);
+      if (moduleId === "wfg") return genWFG(diff);
+      if (moduleId === "rms") return genRMS(diff, opts.rmsVariant || "reverse");
+      if (moduleId === "owt") return genOWT(diff);
+      if (moduleId === "skt") return genSKT(diff);
+      if (moduleId === "vmc") return genVMC(diff, opts.vmcVariant || "nback");
+      return genKRN(diff, Boolean(opts.audioOnly));
+    }
+
+    /* =====================================================================
+       5. EIGENSTÄNDIGE TESTANSICHT & AUDIO
+       ===================================================================== */
+    let session = null;
+
+    function speakTextGerman(text, rate = 1.0, onDone) {
+      const okApi = typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+      if (!okApi) {
+        toast("Sprachausgabe im Browser nicht verfügbar.");
+        if (onDone) onDone();
+        return () => {};
       }
+      let stopFlag = false;
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "de-DE";
+        u.rate = rate;
+        u.onend = () => { if (!stopFlag && onDone) onDone(); };
+        u.onerror = () => { if (!stopFlag && onDone) onDone(); };
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        if (onDone) onDone();
+      }
+      return () => {
+        stopFlag = true;
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      };
     }
 
-    /* =========================================================================
-       5. VOLLBILD-TESTANSICHT (Einzelaufgaben, MIC-Simulation & Prüfung)
-       ========================================================================= */
-    let activeSession = null;
-
-    function openFocusScreen(modeLabel, timeLimitSec, onAbortCleanup) {
-      activeSession = {
-        modeLabel,
-        remainingSec: timeLimitSec,
-        timerId: null,
-        cleanup: onAbortCleanup || null
+    function speakSequenceGerman(digits, rate, gapMs, onDone) {
+      const okApi = typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+      if (!okApi) {
+        toast("Sprachausgabe im Browser nicht verfügbar.");
+        if (onDone) onDone();
+        return () => {};
+      }
+      let idx = 0;
+      let cancelled = false;
+      const nextDigit = () => {
+        if (cancelled) return;
+        if (idx >= digits.length) {
+          if (onDone) onDone();
+          return;
+        }
+        const word = String(digits[idx++]);
+        try {
+          const u = new SpeechSynthesisUtterance(word);
+          u.lang = "de-DE";
+          u.rate = rate;
+          u.onend = () => { if (!cancelled) setTimeout(nextDigit, gapMs); };
+          u.onerror = () => { if (!cancelled) setTimeout(nextDigit, gapMs); };
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(u);
+        } catch (e) {
+          setTimeout(nextDigit, gapMs);
+        }
       };
-      const screen = document.getElementById("focus-screen");
-      document.getElementById("focus-mode-label").textContent = modeLabel;
-      screen.classList.add("active");
-      updateTimerDisplay();
+      nextDigit();
+      return () => {
+        cancelled = true;
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      };
+    }
 
-      if (timeLimitSec && timeLimitSec > 0) {
-        activeSession.timerId = setInterval(() => {
-          if (!activeSession) return;
-          activeSession.remainingSec -= 1;
-          updateTimerDisplay();
-          if (activeSession.remainingSec <= 0) {
-            clearInterval(activeSession.timerId);
-            if (typeof activeSession.onTimeout === "function") {
-              activeSession.onTimeout();
-            }
+    function openTestView(label, seconds, cleanupFn) {
+      session = { label, rem: seconds, tid: null, cleanup: cleanupFn || null, onTimeOut: null };
+      document.getElementById("test-title-label").textContent = label;
+      document.getElementById("test-overlay").classList.add("open");
+      renderClock();
+      if (seconds > 0) {
+        session.tid = setInterval(() => {
+          if (!session) return;
+          session.rem -= 1;
+          renderClock();
+          if (session.rem <= 0) {
+            clearInterval(session.tid);
+            if (session.onTimeOut) session.onTimeOut();
           }
         }, 1000);
       }
     }
 
-    function updateTimerDisplay() {
-      const el = document.getElementById("focus-timer");
-      if (!activeSession || !activeSession.remainingSec) {
-        el.textContent = "FREI";
-        return;
-      }
-      const s = Math.max(0, activeSession.remainingSec);
-      const mm = String(Math.floor(s / 60)).padStart(2, "0");
-      const ss = String(s % 60).padStart(2, "0");
-      el.textContent = `${mm}:${ss}`;
+    function renderClock() {
+      const el = document.getElementById("test-clock");
+      if (!session || !session.rem) { el.textContent = "--:--"; return; }
+      const s = Math.max(0, session.rem);
+      el.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
     }
 
-    function closeFocusScreen() {
-      if (activeSession) {
-        if (activeSession.timerId) clearInterval(activeSession.timerId);
-        if (typeof activeSession.cleanup === "function") activeSession.cleanup();
+    function closeTestView() {
+      if (session) {
+        if (session.tid) clearInterval(session.tid);
+        if (session.cleanup) session.cleanup();
       }
-      activeSession = null;
-      document.getElementById("focus-screen").classList.remove("active");
-      document.getElementById("focus-body").innerHTML = "";
-      renderCurrentView();
+      session = null;
+      document.getElementById("test-overlay").classList.remove("open");
+      document.getElementById("test-container").innerHTML = "";
+      renderView();
     }
 
-    document.getElementById("btn-abort-task").addEventListener("click", () => {
-      closeFocusScreen();
-      showToast("Aufgabe abgebrochen. Bisherige Statistiken sind gespeichert.");
+    document.getElementById("btn-abort").addEventListener("click", () => {
+      closeTestView();
+      toast("Testansicht geschlossen. Statistiken bleiben erhalten.");
     });
 
-    /* --- Sprachausgabe für RMS --- */
-    function speakDigitsGerman(digits, rate = 1.0, pauseMs = 900, onDone) {
-      let idx = 0;
-      let cancelled = false;
-      const hasSpeech = typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
-
-      function step() {
-        if (cancelled) return;
-        if (idx >= digits.length) {
-          if (typeof onDone === "function") onDone();
-          return;
-        }
-        const numWord = String(digits[idx]);
-        idx += 1;
-
-        if (hasSpeech) {
-          try {
-            const utter = new SpeechSynthesisUtterance(numWord);
-            utter.lang = "de-DE";
-            utter.rate = rate;
-            utter.onend = () => {
-              if (!cancelled) setTimeout(step, pauseMs);
-            };
-            utter.onerror = () => {
-              if (!cancelled) setTimeout(step, pauseMs);
-            };
-            window.speechSynthesis.cancel();
-            window.speechSynthesis.speak(utter);
-            return;
-          } catch (e) {
-            // Fallback auf Zeitintervall
-          }
-        }
-        setTimeout(step, Math.max(650, pauseMs));
-      }
-
-      step();
-      return () => {
-        cancelled = true;
-        if (hasSpeech) {
-          try { window.speechSynthesis.cancel(); } catch (e) {}
-        }
-      };
-    }
-
-    /* --- Einzelaufgabe im Fokusmodus starten --- */
-    function launchSingleTask(moduleId, difficulty = "Anspruchsvoll") {
+    function startModuleTask(moduleId, diff, extra = {}) {
       if (moduleId === "mic") {
-        launchMICSimulation(difficulty);
+        startMICBrowserSim(diff);
         return;
       }
 
       const mod = MODULES.find(m => m.id === moduleId);
-      const task = buildTaskForModule(moduleId, difficulty);
-      const startTime = performance.now();
+      const task = buildTask(moduleId, diff, extra);
+      const t0 = performance.now();
+      let stopAudio = null;
 
-      openFocusScreen(`${mod.code} – ${mod.name} (${difficulty})`, mod.defaultTimeSec, () => {
+      openTestView(`${mod.code} · ${mod.name} (${diff})`, mod.sec, () => {
         if (stopAudio) stopAudio();
       });
 
-      let stopAudio = null;
-      let audioPlayedOnce = false;
-      let audioFinished = moduleId !== "rms";
-      const body = document.getElementById("focus-body");
+      const container = document.getElementById("test-container");
 
-      const finishTask = (userCorrect, answerSummary) => {
-        if (activeSession && activeSession.timerId) clearInterval(activeSession.timerId);
+      const completeTask = (isOk, info) => {
+        if (session && session.tid) clearInterval(session.tid);
         if (stopAudio) stopAudio();
-        const durationMs = Math.round(performance.now() - startTime);
-        recordAttempt({
-          moduleId,
-          difficulty,
-          mode: "training",
-          correct: userCorrect,
-          durationMs,
-          detail: answerSummary
-        });
+        const ms = Math.round(performance.now() - t0);
+        logAttempt({ moduleId, difficulty: diff, mode: "training", correct: isOk, durationMs: ms, detail: info });
 
-        body.innerHTML = `
-          <div class="task-stage">
-            <div class="card-header">
-              <div class="card-title">${svgIcon(userCorrect ? "check" : "abort", userCorrect ? "ico-cyan" : "")} ${userCorrect ? "Richtig gelöst" : "Nicht korrekt"}</div>
-              <span class="badge ${userCorrect ? "badge-ok" : "badge-warn"}">${(durationMs / 1000).toFixed(1)} s</span>
+        container.innerHTML = `
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">${isOk ? "Antwort korrekt" : "Antwort nicht korrekt"}</div>
+              <span class="tag ${isOk ? "tag-dlr" : "tag-ext"}">${(ms / 1000).toFixed(1)} s</span>
             </div>
-            <p style="color:var(--text-muted); margin-bottom:12px;">${task.explanation}</p>
-            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-              <button class="btn btn-primary" id="btn-next-same">${svgIcon("play")} Nächste Aufgabe (${mod.code})</button>
-              <button class="btn" id="btn-back-to-menu">Zurück zur Übersicht</button>
+            <p style="color:var(--ink-secondary);margin-bottom:16px;">${task.explanation}</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btn-again">${icon("play")} Nächste Aufgabe</button>
+              <button class="btn" id="btn-exit">Zurück</button>
             </div>
           </div>
         `;
-        document.getElementById("btn-next-same").addEventListener("click", () => launchSingleTask(moduleId, difficulty));
-        document.getElementById("btn-back-to-menu").addEventListener("click", () => closeFocusScreen());
+        document.getElementById("btn-again").addEventListener("click", () => startModuleTask(moduleId, diff, extra));
+        document.getElementById("btn-exit").addEventListener("click", closeTestView);
       };
 
-      if (activeSession) {
-        activeSession.onTimeout = () => finishTask(false, "Zeit abgelaufen");
-      }
+      if (session) session.onTimeOut = () => completeTask(false, "Zeit abgelaufen");
 
       if (moduleId === "rms") {
-        body.innerHTML = `
-          <div class="task-stage">
-            <div class="kpi-label">AKUSTISCHES ARBEITSGEDÄCHTNIS (RMS)</div>
-            <h2 style="font-size:1.2rem; margin:6px 0 12px;">${task.prompt}</h2>
-            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:14px;">
-              Die Ziffern werden während der Wiedergabe nicht eingeblendet. Die Folge wird in diesem Modus einmalig abgespielt.
-            </p>
-            <button class="btn btn-primary" id="btn-play-rms">${svgIcon("audio")} Zahlenfolge abspielen</button>
-            <div id="rms-status" style="margin-top:14px; font-size:0.9rem; color:var(--accent-cyan);">Bereit zur Wiedergabe.</div>
-            <div style="margin-top:18px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-              <input type="text" id="rms-input" placeholder="Rückwärts-Ziffern (z.B. 9284)" autocomplete="off" />
-              <button class="btn btn-primary" id="btn-submit-rms" disabled>Antwort prüfen</button>
+        let played = false;
+        let ready = false;
+        container.innerHTML = `
+          <div class="panel">
+            <div class="metric-cap">RMS · AKUSTISCHES GEDÄCHTNIS</div>
+            <h2 style="font-size:1.15rem;margin:6px 0 10px;">${task.prompt}</h2>
+            <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:14px;">Während der Wiedergabe werden keine Ziffern angezeigt; eine Wiederholung ist in diesem Modus deaktiviert.</p>
+            <button class="btn btn-primary" id="rms-start">${icon("rms")} Wiedergabe starten</button>
+            <div id="rms-state" style="margin-top:12px;font-size:0.88rem;color:var(--cyan);">Bereit.</div>
+            <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+              <input type="text" id="rms-ans" placeholder="Ziffernfolge eingeben" autocomplete="off" />
+              <button class="btn btn-primary" id="rms-check" disabled>Prüfen</button>
             </div>
           </div>
         `;
-        const playBtn = document.getElementById("btn-play-rms");
-        const statusEl = document.getElementById("rms-status");
-        const inputEl = document.getElementById("rms-input");
-        const submitBtn = document.getElementById("btn-submit-rms");
-
-        playBtn.addEventListener("click", () => {
-          if (audioPlayedOnce) return;
-          audioPlayedOnce = true;
-          playBtn.disabled = true;
-          statusEl.textContent = "Wiedergabe läuft – bitte aufmerksam zuhören...";
-          stopAudio = speakDigitsGerman(task.digits, task.rate, task.pauseMs, () => {
-            audioFinished = true;
-            statusEl.textContent = "Wiedergabe beendet. Jetzt die Ziffern rückwärts eingeben.";
-            submitBtn.disabled = false;
-            inputEl.focus();
+        const sBtn = document.getElementById("rms-start");
+        const cBtn = document.getElementById("rms-check");
+        sBtn.addEventListener("click", () => {
+          if (played) return;
+          played = true;
+          sBtn.disabled = true;
+          document.getElementById("rms-state").textContent = "Wiedergabe läuft...";
+          stopAudio = speakSequenceGerman(task.digits, task.rate, task.gapMs, () => {
+            ready = true;
+            cBtn.disabled = false;
+            document.getElementById("rms-state").textContent = "Wiedergabe beendet. Jetzt eingeben.";
           });
         });
-
-        submitBtn.addEventListener("click", () => {
-          if (!audioFinished) return;
-          const cleaned = inputEl.value.replace(/[^0-9]/g, "");
-          const ok = cleaned === task.reversedStr;
-          finishTask(ok, `Eingabe: ${cleaned || "-"} / Soll: ${task.reversedStr}`);
+        cBtn.addEventListener("click", () => {
+          if (!ready) return;
+          const val = document.getElementById("rms-ans").value.replace(/[^0-9]/g, "");
+          completeTask(val === task.expected, `Eingabe:${val || "-"} / Soll:${task.expected}`);
         });
         return;
       }
 
       if (moduleId === "owt") {
-        body.innerHTML = `
-          <div class="task-stage">
-            <div class="kpi-label">OPTISCHER WAHRNEHMUNGSTEST (OWT)</div>
-            <h2 style="font-size:1.15rem; margin:6px 0 16px;">${task.prompt}</h2>
-            <div class="grid-3">${task.svgGauges}</div>
-            <div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;">
-              <input type="text" id="owt-input" placeholder="Werte durch Komma trennen" style="min-width:240px;" />
-              <button class="btn btn-primary" id="btn-submit-owt">Auswerten</button>
+        container.innerHTML = `
+          <div class="panel">
+            <div class="metric-cap">OWT · OPTISCHER WAHRNEHMUNGSTEST</div>
+            <h2 style="font-size:1.12rem;margin:6px 0 14px;">${task.prompt}</h2>
+            <div id="owt-grid" class="grid-3">${task.gridHtml}</div>
+            <div id="owt-hidden" style="display:none;padding:18px;border-radius:10px;background:#08101d;border:1px solid var(--line-soft);color:var(--ink-secondary);margin-bottom:14px;">
+              Anzeige ausgeblendet. Bitte gesuchte Werte eingeben:
+            </div>
+            <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+              <input type="text" id="owt-in" placeholder="z. B. 20, 60" />
+              <button class="btn btn-primary" id="owt-sub">Auswerten</button>
             </div>
           </div>
         `;
-        document.getElementById("btn-submit-owt").addEventListener("click", () => {
+        setTimeout(() => {
+          const g = document.getElementById("owt-grid");
+          const h = document.getElementById("owt-hidden");
+          if (g && h) { g.style.display = "none"; h.style.display = "block"; }
+        }, task.previewSec * 1000);
+
+        document.getElementById("owt-sub").addEventListener("click", () => {
           const norm = (s) => s.split(",").map(x => x.trim()).filter(Boolean).join(",");
-          const ok = norm(document.getElementById("owt-input").value) === norm(task.expectedAnswer);
-          finishTask(ok, `Eingabe: ${document.getElementById("owt-input").value}`);
+          const ok = norm(document.getElementById("owt-in").value) === norm(task.answerStr);
+          completeTask(ok, `OWT:${document.getElementById("owt-in").value}`);
+        });
+        return;
+      }
+
+      if (moduleId === "vmc" && task.variant === "pair") {
+        const legend = task.pairs.map(p => `<div class="subcard" style="margin:0;"><strong>${p.sym}</strong> = ${p.num}</div>`).join("");
+        container.innerHTML = `
+          <div class="panel">
+            <div class="metric-cap">VMC · SYMBOL-ZAHLEN-ZUORDNUNG</div>
+            <h2 style="font-size:1.12rem;margin:6px 0 12px;">Präge dir die Zuordnungen ein (werden in 5 Sekunden ausgeblendet):</h2>
+            <div id="vmc-legend" class="grid-4" style="margin-bottom:14px;">${legend}</div>
+            <div id="vmc-query" style="display:none;margin-bottom:14px;font-size:1.05rem;font-weight:600;color:var(--cyan);">
+              Welche Zahl gehört zum Symbol „${task.target.sym}“?
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input type="number" id="vmc-num-in" placeholder="Zahl eingeben" />
+              <button class="btn btn-primary" id="vmc-num-sub">Prüfen</button>
+            </div>
+          </div>
+        `;
+        setTimeout(() => {
+          const l = document.getElementById("vmc-legend");
+          const q = document.getElementById("vmc-query");
+          if (l && q) { l.style.display = "none"; q.style.display = "block"; }
+        }, 5000);
+
+        document.getElementById("vmc-num-sub").addEventListener("click", () => {
+          const v = document.getElementById("vmc-num-in").value.trim();
+          completeTask(v === task.correctId, `VMC-Pair:${v}`);
         });
         return;
       }
 
       if (moduleId === "krn") {
-        body.innerHTML = `
-          <div class="task-stage">
-            <div class="kpi-label">KOPFRECHNEN & NUMERIK (KRN)</div>
-            <h2 style="font-size:1.25rem; margin:8px 0 16px;">${task.prompt}</h2>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <input type="number" step="any" id="krn-input" placeholder="Ergebnis eingeben" />
-              <button class="btn btn-primary" id="btn-submit-krn">Antwort prüfen</button>
+        container.innerHTML = `
+          <div class="panel">
+            <div class="metric-cap">KRN · KOPFRECHNEN ${task.audioOnly ? "(AUDIO-VARIANTE)" : "(LERNVARIANTE)"}</div>
+            <h2 style="font-size:1.15rem;margin:8px 0 12px;">${task.audioOnly ? "Höre die Aufgabe und gib das Ergebnis ein:" : task.prompt}</h2>
+            ${task.audioOnly
+              ? `<button class="btn btn-primary btn-sm" id="krn-speak" style="margin-bottom:14px;">${icon("rms")} Aufgabe vorlesen</button>`
+              : ""}
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input type="number" step="any" id="krn-ans" placeholder="Ergebnis" />
+              <button class="btn btn-primary" id="krn-sub">Prüfen</button>
             </div>
           </div>
         `;
-        document.getElementById("btn-submit-krn").addEventListener("click", () => {
-          const val = parseFloat(document.getElementById("krn-input").value.replace(",", "."));
-          const ok = !Number.isNaN(val) && Math.abs(val - task.answerNum) < 0.01;
-          finishTask(ok, `Eingabe: ${val} / Soll: ${task.answerNum}`);
+        if (task.audioOnly) {
+          document.getElementById("krn-speak").addEventListener("click", () => {
+            stopAudio = speakTextGerman(task.spokenText, 0.95);
+          });
+        }
+        document.getElementById("krn-sub").addEventListener("click", () => {
+          const n = parseFloat(String(document.getElementById("krn-ans").value).replace(",", "."));
+          completeTask(!Number.isNaN(n) && Math.abs(n - task.answer) < 0.01, `KRN:${n}`);
         });
         return;
       }
 
-      // Multiple-Choice / Visuelle Generatoren (PPT, WFG, SKT, VMC)
-      let visualBlock = "";
-      if (moduleId === "ppt") {
-        visualBlock = `
-          <div style="display:flex; flex-direction:column; align-items:center; gap:8px; margin:12px 0;">
-            <div style="font-size:0.8rem; color:var(--text-muted);">Aufgeklapptes Würfelnetz</div>
-            ${task.netSvg}
-          </div>
-        `;
-      } else if (moduleId === "wfg" || moduleId === "skt") {
-        visualBlock = `<div style="display:flex; justify-content:center; margin:14px 0;">${task.svgHtml}</div>`;
-      } else if (moduleId === "vmc") {
-        const cardsHtml = task.seq.map((sym, i) => {
-          const isLast = i === task.seq.length - 1;
-          return `<div style="padding:10px 14px; border-radius:8px; background:#091220; border:1px solid ${isLast ? "#22d3ee" : "rgba(148,184,224,0.2)"}; font-weight:600; font-size:0.9rem;">#${i + 1}: ${sym}</div>`;
-        }).join("");
-        visualBlock = `<div style="display:flex; flex-wrap:wrap; gap:8px; margin:14px 0;">${cardsHtml}</div>`;
+      // PPT, WFG, SKT, VMC (N-Back)
+      let vis = "";
+      if (moduleId === "ppt") vis = `<div style="display:flex;justify-content:center;margin:12px 0;">${task.netSvg}</div>`;
+      else if (moduleId === "wfg" || moduleId === "skt") vis = `<div style="display:flex;justify-content:center;margin:12px 0;">${task.svg}</div>`;
+      else if (moduleId === "vmc") {
+        vis = `<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">${task.seq.map((s, i) => `<div style="padding:8px 12px;border-radius:8px;background:#08101d;border:1px solid var(--line-soft);font-size:0.86rem;">#${i + 1}: <strong>${s}</strong></div>`).join("")}</div>`;
       }
 
-      const optsHtml = task.options.map(o => {
-        const inner = o.state
-          ? renderIsometricCubeSvg(o.state, o.id)
-          : `<span style="font-weight:700; font-size:1rem;">${o.label}</span>`;
-        return `<button class="option-card" data-opt-id="${o.id}">${inner}</button>`;
+      const choicesHtml = task.options.map(o => {
+        const inner = o.cube ? drawIsoCubeSvg(o.cube, o.id) : `<span style="font-weight:700;">${o.label}</span>`;
+        return `<button class="choice-btn" data-cid="${o.id}">${inner}</button>`;
       }).join("");
 
-      body.innerHTML = `
-        <div class="task-stage">
-          <div class="kpi-label">${mod.code} – ${mod.name.toUpperCase()}</div>
-          <h2 style="font-size:1.15rem; margin:6px 0 8px;">${task.prompt}</h2>
-          ${visualBlock}
-          <div class="options-grid">${optsHtml}</div>
+      container.innerHTML = `
+        <div class="panel">
+          <div class="metric-cap">${mod.code} · ${mod.name.toUpperCase()}</div>
+          <h2 style="font-size:1.12rem;margin:6px 0 8px;">${task.prompt}</h2>
+          ${vis}
+          <div class="choice-grid">${choicesHtml}</div>
         </div>
       `;
 
-      body.querySelectorAll(".option-card").forEach(btn => {
+      container.querySelectorAll("[data-cid]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const chosen = btn.getAttribute("data-opt-id");
-          finishTask(chosen === task.correctId, `Gewählt: ${chosen}`);
+          const cid = btn.getAttribute("data-cid");
+          completeTask(cid === task.correctId, `Gewählt:${cid}`);
         });
       });
     }
 
-    /* --- MIC Browser-Simulation (Kurs/Höhe + 3-in-Folge Parität) --- */
-    function launchMICSimulation(difficulty = "Anspruchsvoll") {
+    // MIC-Browser-Simulation (Kurs, Höhe, Geschwindigkeit + akustisches Signal)
+    function startMICBrowserSim(diff) {
       const mod = MODULES.find(m => m.id === "mic");
-      const startTime = performance.now();
-      openFocusScreen(`${mod.code} – Browser-Simulation (${difficulty})`, mod.defaultTimeSec);
+      const t0 = performance.now();
+      openTestView(`${mod.code} · Browser-Simulation (${diff})`, mod.sec);
 
-      let course = randInt(-25, 25);
-      let alt = randInt(-25, 25);
-      let inBandTicks = 0;
-      let totalTicks = 0;
-      let parityHits = 0;
-      let parityErrors = 0;
-      const numStream = [];
-      let consecutiveEven = 0;
-      let consecutiveOdd = 0;
+      let hdg = rInt(-20, 20);
+      let alt = rInt(-20, 20);
+      let spd = rInt(-20, 20);
+      let ticks = 0;
+      let onTargetTicks = 0;
+      let audioHits = 0;
+      let audioFalse = 0;
+      let lastWasEven = false;
 
-      const body = document.getElementById("focus-body");
-      body.innerHTML = `
-        <div class="task-stage">
-          <div class="badge badge-ext" style="margin-bottom:8px;">Browser-Simulation (kein physischer Joystick)</div>
-          <h2 style="font-size:1.15rem; margin-bottom:6px;">Kurs- und Höhenabweichung nahe 0 halten + auf 3 gleiche Paritäten in Folge reagieren</h2>
-          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:14px;">
-            Steuerung mit Pfeiltasten / WASD oder den Buttons. Klicke auf "3x Gerade" oder "3x Ungerade", sobald drei Zahlen derselben Art direkt nacheinander erscheinen.
-          </p>
+      const c = document.getElementById("test-container");
+      c.innerHTML = `
+        <div class="panel">
+          <div class="tag tag-ext" style="margin-bottom:8px;">MIC-Browser-Simulation (kein Hardware-Joystick)</div>
+          <h2 style="font-size:1.12rem;margin-bottom:6px;">Kurs, Höhe und Fahrt nahe 0 halten – bei gerader Zahl „Gerade“ melden</h2>
+          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:14px;">Steuerung per Buttons oder Pfeiltasten/WASD. Trägheit und leichte Drift sind aktiv.</p>
 
-          <div class="detail-box" style="margin-bottom:14px; text-align:center;">
-            <div class="kpi-label">AKTUELLE ZAHLENFOLGE</div>
-            <div id="mic-stream" style="font-size:1.45rem; font-weight:700; color:var(--accent-cyan); margin:8px 0;">--</div>
-            <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-              <button class="btn btn-sm btn-primary" id="mic-btn-even">3x Gerade</button>
-              <button class="btn btn-sm btn-primary" id="mic-btn-odd">3x Ungerade</button>
+          <div class="subcard" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <div class="metric-cap">AUDIO-SIGNAL (GERADE ZAHLEN)</div>
+              <div id="mic-sig-txt" style="font-size:0.95rem;font-weight:600;color:var(--cyan);">Warte auf nächstes Signal...</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-sm btn-primary" id="mic-even-btn">Gerade erkannt</button>
+              <button class="btn btn-sm" id="mic-say-btn">${icon("rms")} Zahl ansagen</button>
             </div>
           </div>
 
-          <div class="grid-2">
-            <div class="detail-box">
-              <div class="kpi-label">KURS-ABWEICHUNG (ZIEL: -12 bis +12)</div>
-              <div id="mic-course-val" style="font-size:1.3rem; font-weight:700; margin:6px 0;">0</div>
-              <div style="display:flex; gap:8px;">
-                <button class="btn btn-sm" id="mic-left">Links (-8)</button>
-                <button class="btn btn-sm" id="mic-right">Rechts (+8)</button>
+          <div class="grid-3">
+            <div class="subcard">
+              <div class="metric-cap">KURS-ABWEICHUNG</div>
+              <div id="m-hdg" style="font-size:1.25rem;font-weight:700;margin:6px 0;">0</div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm" id="m-hdg-l">-8</button>
+                <button class="btn btn-sm" id="m-hdg-r">+8</button>
               </div>
             </div>
-            <div class="detail-box">
-              <div class="kpi-label">HÖHEN-ABWEICHUNG (ZIEL: -12 bis +12)</div>
-              <div id="mic-alt-val" style="font-size:1.3rem; font-weight:700; margin:6px 0;">0</div>
-              <div style="display:flex; gap:8px;">
-                <button class="btn btn-sm" id="mic-up">Steigen (+8)</button>
-                <button class="btn btn-sm" id="mic-down">Sinken (-8)</button>
+            <div class="subcard">
+              <div class="metric-cap">HÖHEN-ABWEICHUNG</div>
+              <div id="m-alt" style="font-size:1.25rem;font-weight:700;margin:6px 0;">0</div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm" id="m-alt-d">-8</button>
+                <button class="btn btn-sm" id="m-alt-u">+8</button>
+              </div>
+            </div>
+            <div class="subcard">
+              <div class="metric-cap">FAHRT-ABWEICHUNG</div>
+              <div id="m-spd" style="font-size:1.25rem;font-weight:700;margin:6px 0;">0</div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm" id="m-spd-d">-8</button>
+                <button class="btn btn-sm" id="m-spd-u">+8</button>
               </div>
             </div>
           </div>
 
-          <div style="margin-top:16px; display:flex; justify-content:flex-end;">
-            <button class="btn btn-primary" id="mic-finish">Simulation auswerten</button>
+          <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+            <button class="btn btn-primary" id="mic-end">Simulation auswerten</button>
           </div>
         </div>
       `;
 
-      const updateHud = () => {
-        const cEl = document.getElementById("mic-course-val");
-        const aEl = document.getElementById("mic-alt-val");
-        const sEl = document.getElementById("mic-stream");
-        if (!cEl || !aEl || !sEl) return;
-        cEl.textContent = `${course > 0 ? "+" : ""}${course}`;
-        cEl.style.color = Math.abs(course) <= 12 ? "#34d399" : "#f87171";
-        aEl.textContent = `${alt > 0 ? "+" : ""}${alt}`;
-        aEl.style.color = Math.abs(alt) <= 12 ? "#34d399" : "#f87171";
-        sEl.textContent = numStream.slice(-5).join("   ") || "--";
+      const refresh = () => {
+        const a = document.getElementById("m-hdg");
+        const b = document.getElementById("m-alt");
+        const d = document.getElementById("m-spd");
+        if (!a || !b || !d) return;
+        a.textContent = hdg; a.style.color = Math.abs(hdg) <= 12 ? "#34d399" : "#f87171";
+        b.textContent = alt; b.style.color = Math.abs(alt) <= 12 ? "#34d399" : "#f87171";
+        d.textContent = spd; d.style.color = Math.abs(spd) <= 12 ? "#34d399" : "#f87171";
       };
 
-      const nudge = (dc, da) => {
-        course = Math.max(-60, Math.min(60, course + dc));
-        alt = Math.max(-60, Math.min(60, alt + da));
-        updateHud();
+      const clamp = (v) => Math.max(-60, Math.min(60, v));
+      document.getElementById("m-hdg-l").addEventListener("click", () => { hdg = clamp(hdg - 8); refresh(); });
+      document.getElementById("m-hdg-r").addEventListener("click", () => { hdg = clamp(hdg + 8); refresh(); });
+      document.getElementById("m-alt-d").addEventListener("click", () => { alt = clamp(alt - 8); refresh(); });
+      document.getElementById("m-alt-u").addEventListener("click", () => { alt = clamp(alt + 8); refresh(); });
+      document.getElementById("m-spd-d").addEventListener("click", () => { spd = clamp(spd - 8); refresh(); });
+      document.getElementById("m-spd-u").addEventListener("click", () => { spd = clamp(spd + 8); refresh(); });
+
+      const triggerNumber = () => {
+        const n = rInt(1, 9);
+        lastWasEven = n % 2 === 0;
+        const stEl = document.getElementById("mic-sig-txt");
+        if (stEl) stEl.textContent = `Signal ausgegeben (Ziffer ${n})`;
+        speakTextGerman(String(n), 1.0);
       };
 
-      const keyHandler = (e) => {
-        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") nudge(-8, 0);
-        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") nudge(8, 0);
-        if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") nudge(0, 8);
-        if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") nudge(0, -8);
-      };
-      window.addEventListener("keydown", keyHandler);
-
-      document.getElementById("mic-left").addEventListener("click", () => nudge(-8, 0));
-      document.getElementById("mic-right").addEventListener("click", () => nudge(8, 0));
-      document.getElementById("mic-up").addEventListener("click", () => nudge(0, 8));
-      document.getElementById("mic-down").addEventListener("click", () => nudge(0, -8));
-
-      document.getElementById("mic-btn-even").addEventListener("click", () => {
-        if (consecutiveEven >= 3) {
-          parityHits += 1;
-          consecutiveEven = 0;
-          showToast("3x Gerade korrekt erkannt");
-        } else {
-          parityErrors += 1;
-          showToast("Noch keine 3 geraden Zahlen in Folge");
-        }
+      document.getElementById("mic-say-btn").addEventListener("click", triggerNumber);
+      document.getElementById("mic-even-btn").addEventListener("click", () => {
+        if (lastWasEven) { audioHits += 1; lastWasEven = false; toast("Gerade Zahl erkannt"); }
+        else { audioFalse += 1; toast("Letzte Zahl war nicht gerade"); }
       });
 
-      document.getElementById("mic-btn-odd").addEventListener("click", () => {
-        if (consecutiveOdd >= 3) {
-          parityHits += 1;
-          consecutiveOdd = 0;
-          showToast("3x Ungerade korrekt erkannt");
-        } else {
-          parityErrors += 1;
-          showToast("Noch keine 3 ungeraden Zahlen in Folge");
-        }
-      });
+      const loop = setInterval(() => {
+        ticks += 1;
+        hdg = clamp(hdg + pick([-3, -2, 2, 3]));
+        alt = clamp(alt + pick([-3, -2, 2, 3]));
+        spd = clamp(spd + pick([-3, -2, 2, 3]));
+        if (Math.abs(hdg) <= 12 && Math.abs(alt) <= 12 && Math.abs(spd) <= 12) onTargetTicks += 1;
+        if (ticks % 4 === 0) triggerNumber();
+        refresh();
+      }, 1000);
 
-      const simInterval = setInterval(() => {
-        totalTicks += 1;
-        // Drift + leichte Störung
-        course += pickRandom([-4, -2, 2, 4]);
-        alt += pickRandom([-4, -2, 2, 4]);
-        course = Math.max(-60, Math.min(60, course));
-        alt = Math.max(-60, Math.min(60, alt));
-        if (Math.abs(course) <= 12 && Math.abs(alt) <= 12) {
-          inBandTicks += 1;
-        }
-
-        if (totalTicks % 2 === 1) {
-          const n = randInt(1, 9);
-          numStream.push(n);
-          if (n % 2 === 0) {
-            consecutiveEven += 1;
-            consecutiveOdd = 0;
-          } else {
-            consecutiveOdd += 1;
-            consecutiveEven = 0;
-          }
-        }
-        updateHud();
-      }, 900);
-
-      const finishMic = () => {
-        clearInterval(simInterval);
-        if (activeSession && activeSession.timerId) clearInterval(activeSession.timerId);
-        window.removeEventListener("keydown", keyHandler);
-        const durationMs = Math.round(performance.now() - startTime);
-        const holdRatio = totalTicks > 0 ? inBandTicks / totalTicks : 0;
-        const passed = holdRatio >= 0.45 && parityErrors <= 2;
-
-        recordAttempt({
+      const finish = () => {
+        clearInterval(loop);
+        if (session && session.tid) clearInterval(session.tid);
+        const ms = Math.round(performance.now() - t0);
+        const ratio = ticks > 0 ? onTargetTicks / ticks : 0;
+        const ok = ratio >= 0.4 && audioFalse <= 2;
+        logAttempt({
           moduleId: "mic",
-          difficulty,
+          difficulty: diff,
           mode: "training",
-          correct: passed,
-          durationMs,
-          detail: `Haltequote ${Math.round(holdRatio * 100)}%, Treffer ${parityHits}, Fehler ${parityErrors}`
+          correct: ok,
+          durationMs: ms,
+          detail: `Zielbereich ${Math.round(ratio * 100)}%, Audio-Treffer ${audioHits}, Fehler ${audioFalse}`
         });
-
-        body.innerHTML = `
-          <div class="task-stage">
-            <h2 style="font-size:1.2rem; margin-bottom:10px;">MIC-Simulation ausgewertet</h2>
-            <p style="color:var(--text-muted); margin-bottom:14px;">
-              Im Zielbereich gehalten: <strong>${Math.round(holdRatio * 100)} %</strong> · Signal-Treffer: <strong>${parityHits}</strong> · Fehlreaktionen: <strong>${parityErrors}</strong>.
+        c.innerHTML = `
+          <div class="panel">
+            <h2 style="font-size:1.15rem;margin-bottom:10px;">MIC-Browser-Simulation ausgewertet</h2>
+            <p style="color:var(--ink-secondary);margin-bottom:14px;">
+              Zeit im Zielbereich: <strong>${Math.round(ratio * 100)} %</strong> · Audio-Treffer: <strong>${audioHits}</strong> · Fehlreaktionen: <strong>${audioFalse}</strong>
             </p>
-            <button class="btn btn-primary" id="mic-done-btn">Zurück zur Übersicht</button>
+            <button class="btn btn-primary" id="mic-done">Zurück</button>
           </div>
         `;
-        document.getElementById("mic-done-btn").addEventListener("click", () => closeFocusScreen());
+        document.getElementById("mic-done").addEventListener("click", closeTestView);
       };
 
-      if (activeSession) {
-        activeSession.onTimeout = finishMic;
-        activeSession.cleanup = () => {
-          clearInterval(simInterval);
-          window.removeEventListener("keydown", keyHandler);
-        };
+      if (session) {
+        session.onTimeOut = finish;
+        session.cleanup = () => clearInterval(loop);
       }
-      document.getElementById("mic-finish").addEventListener("click", finishMic);
-      updateHud();
+      document.getElementById("mic-end").addEventListener("click", finish);
+      refresh();
     }
 
-    /* --- Prüfungssimulation (Trainingssimulation) --- */
-    function launchExamSimulation(questionCount = 8, difficulty = "Anspruchsvoll") {
-      const poolIds = ["ppt", "wfg", "rms", "owt", "skt", "vmc", "krn"];
-      const questions = [];
-      for (let i = 0; i < questionCount; i++) {
-        const modId = poolIds[i % poolIds.length];
-        questions.push(buildTaskForModule(modId, difficulty));
-      }
-      const shuffledQuestions = shuffle(questions);
-
+    // Prüfungssimulation (Trainingssimulation)
+    function startExamSim(count, diff) {
+      const pool = ["ppt", "wfg", "rms", "owt", "skt", "vmc", "krn"];
+      const tasks = shuf(Array.from({ length: count }, (_, i) => buildTask(pool[i % pool.length], diff)));
       let idx = 0;
-      const answers = []; // { task, userCorrect, durationMs, chosenInfo }
+      const records = [];
       let qStart = performance.now();
-      let stopCurrentAudio = null;
+      let stopAudio = null;
 
-      openFocusScreen(`Trainingssimulation (${difficulty})`, questionCount * 45, () => {
-        if (stopCurrentAudio) stopCurrentAudio();
+      openTestView(`Trainingssimulation (${diff})`, count * 45, () => {
+        if (stopAudio) stopAudio();
       });
 
-      const body = document.getElementById("focus-body");
+      const container = document.getElementById("test-container");
 
       const finishExam = () => {
-        if (activeSession && activeSession.timerId) clearInterval(activeSession.timerId);
-        if (stopCurrentAudio) stopCurrentAudio();
+        if (session && session.tid) clearInterval(session.tid);
+        if (stopAudio) stopAudio();
+        const right = records.filter(r => r.ok).length;
+        const wrong = records.filter(r => !r.ok);
+        const pct = records.length > 0 ? Math.round((right / records.length) * 100) : 0;
+        const avgMs = records.length > 0 ? Math.round(records.reduce((s, x) => s + x.ms, 0) / records.length) : 0;
 
-        const correctCount = answers.filter(a => a.userCorrect).length;
-        const wrongItems = answers.filter(a => !a.userCorrect);
-        const pct = answers.length > 0 ? Math.round((correctCount / answers.length) * 100) : 0;
-        const avgMs = answers.length > 0 ? Math.round(answers.reduce((s, a) => s + a.durationMs, 0) / answers.length) : 0;
-
-        for (const a of answers) {
-          recordAttempt({
-            moduleId: a.task.moduleId,
-            difficulty: a.task.difficulty,
-            mode: "exam",
-            correct: a.userCorrect,
-            durationMs: a.durationMs,
-            detail: a.chosenInfo
-          });
+        for (const r of records) {
+          logAttempt({ moduleId: r.task.moduleId, difficulty: diff, mode: "exam", correct: r.ok, durationMs: r.ms, detail: r.info });
         }
+        state.exams.push({ ts: Date.now(), right, total: records.length, pct, avgMs });
+        saveState(state);
 
-        appState.exams.push({
-          ts: Date.now(),
-          score: correctCount,
-          total: answers.length,
-          accuracyPct: pct,
-          avgMs
-        });
-        safeWriteStorage(appState);
-
-        const errorAnalysisHtml = wrongItems.length === 0
-          ? `<p style="color:#34d399;">Alle beantworteten Aufgaben waren korrekt.</p>`
-          : wrongItems.map((w, i) => {
+        const errHtml = wrong.length === 0
+          ? `<p style="color:#34d399;">Keine Fehler in den beantworteten Aufgaben.</p>`
+          : wrong.map((w, i) => {
               const m = MODULES.find(x => x.id === w.task.moduleId);
-              return `
-                <div class="detail-box">
-                  <div style="font-weight:700; color:#fca5a5;">#${i + 1} · ${m.code} – ${m.name}</div>
-                  <div style="font-size:0.88rem; color:var(--text-main); margin:4px 0;">${w.task.prompt}</div>
-                  <div style="font-size:0.85rem; color:var(--text-muted);">${w.task.explanation}</div>
-                </div>
-              `;
+              return `<div class="subcard"><strong>#${i + 1} · ${m.code}</strong><div style="margin:4px 0;">${w.task.prompt}</div><div style="font-size:0.84rem;color:var(--ink-secondary);">${w.task.explanation}</div></div>`;
             }).join("");
 
-        body.innerHTML = `
-          <div class="task-stage">
-            <div class="kpi-label">AUSWERTUNG – EIGENE TRAININGSSIMULATION</div>
-            <h2 style="font-size:1.35rem; margin:6px 0 14px;">Ergebnis: ${correctCount} / ${answers.length} (${pct} %)</h2>
-            <div class="grid-3" style="margin-bottom:18px;">
-              <div class="detail-box"><div class="kpi-label">TREFFERQUOTE</div><div style="font-size:1.25rem; font-weight:700;">${pct} %</div></div>
-              <div class="detail-box"><div class="kpi-label">SCHWANKUNGSBREITE</div><div style="font-size:1.25rem; font-weight:700;">${correctCount} R / ${wrongItems.length} F</div></div>
-              <div class="detail-box"><div class="kpi-label">DURCHSCHN. ZEIT</div><div style="font-size:1.25rem; font-weight:700;">${(avgMs / 1000).toFixed(1)} s</div></div>
+        container.innerHTML = `
+          <div class="panel">
+            <div class="metric-cap">AUSWERTUNG · EIGENE TRAININGSSIMULATION</div>
+            <h2 style="font-size:1.3rem;margin:6px 0 14px;">Ergebnis: ${right} / ${records.length} (${pct} %)</h2>
+            <div class="grid-3" style="margin-bottom:16px;">
+              <div class="subcard"><div class="metric-cap">TREFFERQUOTE</div><div style="font-size:1.2rem;font-weight:700;">${pct} %</div></div>
+              <div class="subcard"><div class="metric-cap">RICHTIG / FALSCH</div><div style="font-size:1.2rem;font-weight:700;">${right} / ${wrong.length}</div></div>
+              <div class="subcard"><div class="metric-cap">DURCHSCHN. ZEIT</div><div style="font-size:1.2rem;font-weight:700;">${(avgMs / 1000).toFixed(1)} s</div></div>
             </div>
-            <h3 style="font-size:1rem; margin-bottom:10px;">Fehleranalyse</h3>
-            ${errorAnalysisHtml}
-            <div style="margin-top:18px;">
-              <button class="btn btn-primary" id="exam-exit-btn">Zurück zur Plattform</button>
-            </div>
+            <h3 style="font-size:1rem;margin-bottom:8px;">Fehleranalyse</h3>
+            ${errHtml}
+            <div style="margin-top:16px;"><button class="btn btn-primary" id="ex-close">Zurück</button></div>
           </div>
         `;
-        document.getElementById("exam-exit-btn").addEventListener("click", () => closeFocusScreen());
+        document.getElementById("ex-close").addEventListener("click", closeTestView);
       };
 
-      if (activeSession) {
-        activeSession.onTimeout = finishExam;
-      }
+      if (session) session.onTimeOut = finishExam;
 
-      const renderQuestion = () => {
-        if (stopCurrentAudio) {
-          stopCurrentAudio();
-          stopCurrentAudio = null;
-        }
-        if (idx >= shuffledQuestions.length) {
-          finishExam();
-          return;
-        }
-        const task = shuffledQuestions[idx];
+      const renderStep = () => {
+        if (stopAudio) { stopAudio(); stopAudio = null; }
+        if (idx >= tasks.length) { finishExam(); return; }
+        const task = tasks[idx];
         const mod = MODULES.find(m => m.id === task.moduleId);
         qStart = performance.now();
 
-        const submitStep = (isCorrect, chosenInfo) => {
-          answers.push({
-            task,
-            userCorrect: Boolean(isCorrect),
-            durationMs: Math.round(performance.now() - qStart),
-            chosenInfo
-          });
+        const next = (ok, info) => {
+          records.push({ task, ok: Boolean(ok), ms: Math.round(performance.now() - qStart), info });
           idx += 1;
-          renderQuestion();
+          renderStep();
         };
 
         if (task.moduleId === "rms") {
-          let played = false;
-          let ready = false;
-          body.innerHTML = `
-            <div class="task-stage">
-              <div class="kpi-label">AUFGABE ${idx + 1} VON ${shuffledQuestions.length} · ${mod.code}</div>
-              <h2 style="font-size:1.15rem; margin:8px 0 12px;">${task.prompt}</h2>
-              <button class="btn btn-primary" id="ex-rms-play">${svgIcon("audio")} Folge einmalig anhören</button>
-              <div id="ex-rms-info" style="margin-top:10px; font-size:0.86rem; color:var(--accent-cyan);">Bitte Wiedergabe starten.</div>
-              <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
-                <input type="text" id="ex-rms-in" placeholder="Rückwärts eingeben" />
-                <button class="btn btn-primary" id="ex-rms-next" disabled>Weiter</button>
+          let started = false;
+          let canSubmit = false;
+          container.innerHTML = `
+            <div class="panel">
+              <div class="metric-cap">AUFGABE ${idx + 1} VON ${tasks.length} · ${mod.code}</div>
+              <h2 style="font-size:1.1rem;margin:6px 0 12px;">${task.prompt}</h2>
+              <button class="btn btn-primary btn-sm" id="ex-r-play">${icon("rms")} Einmalig anhören</button>
+              <div id="ex-r-st" style="margin-top:10px;font-size:0.86rem;color:var(--cyan);">Bereit.</div>
+              <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+                <input type="text" id="ex-r-in" placeholder="Ziffernfolge" />
+                <button class="btn btn-primary" id="ex-r-go" disabled>Weiter</button>
               </div>
             </div>
           `;
-          const pBtn = document.getElementById("ex-rms-play");
-          const nBtn = document.getElementById("ex-rms-next");
-          pBtn.addEventListener("click", () => {
-            if (played) return;
-            played = true;
-            pBtn.disabled = true;
-            document.getElementById("ex-rms-info").textContent = "Ansage läuft...";
-            stopCurrentAudio = speakDigitsGerman(task.digits, task.rate, task.pauseMs, () => {
-              ready = true;
-              nBtn.disabled = false;
-              document.getElementById("ex-rms-info").textContent = "Jetzt rückwärts eingeben.";
+          const p = document.getElementById("ex-r-play");
+          const g = document.getElementById("ex-r-go");
+          p.addEventListener("click", () => {
+            if (started) return;
+            started = true; p.disabled = true;
+            document.getElementById("ex-r-st").textContent = "Wiedergabe läuft...";
+            stopAudio = speakSequenceGerman(task.digits, task.rate, task.gapMs, () => {
+              canSubmit = true; g.disabled = false;
+              document.getElementById("ex-r-st").textContent = "Jetzt eingeben.";
             });
           });
-          nBtn.addEventListener("click", () => {
-            if (!ready) return;
-            const val = document.getElementById("ex-rms-in").value.replace(/[^0-9]/g, "");
-            submitStep(val === task.reversedStr, `RMS:${val}`);
+          g.addEventListener("click", () => {
+            if (!canSubmit) return;
+            const v = document.getElementById("ex-r-in").value.replace(/[^0-9]/g, "");
+            next(v === task.expected, `RMS:${v}`);
           });
           return;
         }
 
         if (task.moduleId === "owt" || task.moduleId === "krn") {
-          const vis = task.moduleId === "owt" ? `<div class="grid-3" style="margin-bottom:14px;">${task.svgGauges}</div>` : "";
-          body.innerHTML = `
-            <div class="task-stage">
-              <div class="kpi-label">AUFGABE ${idx + 1} VON ${shuffledQuestions.length} · ${mod.code}</div>
-              <h2 style="font-size:1.15rem; margin:8px 0 12px;">${task.prompt}</h2>
-              ${vis}
-              <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                <input type="text" id="ex-txt-in" placeholder="Antwort eingeben" />
-                <button class="btn btn-primary" id="ex-txt-next">Weiter</button>
+          const extraVis = task.moduleId === "owt" ? `<div class="grid-3" style="margin-bottom:12px;">${task.gridHtml}</div>` : "";
+          container.innerHTML = `
+            <div class="panel">
+              <div class="metric-cap">AUFGABE ${idx + 1} VON ${tasks.length} · ${mod.code}</div>
+              <h2 style="font-size:1.1rem;margin:6px 0 12px;">${task.prompt}</h2>
+              ${extraVis}
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <input type="text" id="ex-t-in" placeholder="Antwort" />
+                <button class="btn btn-primary" id="ex-t-go">Weiter</button>
               </div>
             </div>
           `;
-          document.getElementById("ex-txt-next").addEventListener("click", () => {
-            const raw = document.getElementById("ex-txt-in").value.trim();
+          document.getElementById("ex-t-go").addEventListener("click", () => {
+            const raw = document.getElementById("ex-t-in").value.trim();
             if (task.moduleId === "krn") {
               const num = parseFloat(raw.replace(",", "."));
-              submitStep(!Number.isNaN(num) && Math.abs(num - task.answerNum) < 0.01, `KRN:${num}`);
+              next(!Number.isNaN(num) && Math.abs(num - task.answer) < 0.01, `KRN:${num}`);
             } else {
               const norm = (s) => s.split(",").map(x => x.trim()).filter(Boolean).join(",");
-              submitStep(norm(raw) === norm(task.expectedAnswer), `OWT:${raw}`);
+              next(norm(raw) === norm(task.answerStr), `OWT:${raw}`);
             }
           });
           return;
         }
 
         let vis = "";
-        if (task.moduleId === "ppt") {
-          vis = `<div style="display:flex; justify-content:center; margin:12px 0;">${task.netSvg}</div>`;
-        } else if (task.moduleId === "wfg" || task.moduleId === "skt") {
-          vis = `<div style="display:flex; justify-content:center; margin:12px 0;">${task.svgHtml}</div>`;
-        } else if (task.moduleId === "vmc") {
-          vis = `<div style="display:flex; flex-wrap:wrap; gap:8px; margin:12px 0;">${task.seq.map((s, i) => `<span style="padding:8px 12px; background:#091220; border:1px solid rgba(148,184,224,0.2); border-radius:8px;">#${i + 1}: ${s}</span>`).join("")}</div>`;
+        if (task.moduleId === "ppt") vis = `<div style="display:flex;justify-content:center;margin:12px 0;">${task.netSvg}</div>`;
+        else if (task.moduleId === "wfg" || task.moduleId === "skt") vis = `<div style="display:flex;justify-content:center;margin:12px 0;">${task.svg}</div>`;
+        else if (task.moduleId === "vmc") {
+          vis = `<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">${(task.seq || []).map((s, i) => `<span style="padding:7px 11px;background:#08101d;border:1px solid var(--line-soft);border-radius:8px;">#${i + 1}: ${s}</span>`).join("")}</div>`;
         }
 
-        const optsHtml = task.options.map(o => {
-          const inner = o.state ? renderIsometricCubeSvg(o.state, o.id) : `<span style="font-weight:700;">${o.label}</span>`;
-          return `<button class="option-card" data-ex-opt="${o.id}">${inner}</button>`;
+        const opts = (task.options || [
+          { id: "MATCH", label: "Übereinstimmung" },
+          { id: "NO_MATCH", label: "Keine Übereinstimmung" }
+        ]).map(o => {
+          const inner = o.cube ? drawIsoCubeSvg(o.cube, o.id) : `<strong>${o.label}</strong>`;
+          return `<button class="choice-btn" data-ex-c="${o.id}">${inner}</button>`;
         }).join("");
 
-        body.innerHTML = `
-          <div class="task-stage">
-            <div class="kpi-label">AUFGABE ${idx + 1} VON ${shuffledQuestions.length} · ${mod.code}</div>
-            <h2 style="font-size:1.15rem; margin:8px 0 10px;">${task.prompt}</h2>
+        container.innerHTML = `
+          <div class="panel">
+            <div class="metric-cap">AUFGABE ${idx + 1} VON ${tasks.length} · ${mod.code}</div>
+            <h2 style="font-size:1.1rem;margin:6px 0 10px;">${task.prompt}</h2>
             ${vis}
-            <div class="options-grid">${optsHtml}</div>
+            <div class="choice-grid">${opts}</div>
           </div>
         `;
-        body.querySelectorAll("[data-ex-opt]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const chosen = btn.getAttribute("data-ex-opt");
-            submitStep(chosen === task.correctId, `Opt:${chosen}`);
-          });
+        container.querySelectorAll("[data-ex-c]").forEach(btn => {
+          btn.addEventListener("click", () => next(btn.getAttribute("data-ex-c") === task.correctId, `Opt:${btn.getAttribute("data-ex-c")}`));
         });
       };
 
-      renderQuestion();
+      renderStep();
     }
 
-    /* =========================================================================
-       6. SEITENRENDERING (Dashboard, Trainingsbereiche, Lernhilfen, Prüfung)
-       ========================================================================= */
-    let currentView = "dashboard";
-    let selectedHandbookId = MODULES[0].id;
+    /* =====================================================================
+       6. ANSICHTEN (Dashboard, Trainingsbereiche, Lernhilfen, Prüfung)
+       ===================================================================== */
+    let currentNav = "dashboard";
+    let handbookActiveId = MODULES[0].id;
 
-    function drawPerformanceChart(canvas) {
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      const width = rect.width > 0 ? rect.width : 600;
-      const height = 210;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.scale(dpr, dpr);
-
-      ctx.clearRect(0, 0, width, height);
-
-      // Hintergrundlinien
-      ctx.strokeStyle = "rgba(148, 184, 224, 0.12)";
-      ctx.lineWidth = 1;
-      for (let p = 0; p <= 100; p += 25) {
-        const y = 20 + ((100 - p) / 100) * (height - 44);
-        ctx.beginPath();
-        ctx.moveTo(42, y);
-        ctx.lineTo(width - 16, y);
-        ctx.stroke();
-        ctx.fillStyle = "#687e9e";
-        ctx.font = "11px system-ui, sans-serif";
-        ctx.fillText(`${p}%`, 6, y + 4);
-      }
-
-      const recent = appState.results.slice(-15);
-      if (recent.length === 0) {
-        ctx.fillStyle = "#93a7c4";
-        ctx.font = "13px system-ui, sans-serif";
-        ctx.fillText("Noch keine abgeschlossenen Aufgaben vorhanden. Starte eine Übung im Fokusmodus.", 54, height / 2);
-        return;
-      }
-
-      // Gleitende Trefferquote in Prozent
-      const points = [];
-      let runningCorrect = 0;
-      recent.forEach((r, idx) => {
-        if (r.correct) runningCorrect += 1;
-        const pct = Math.round((runningCorrect / (idx + 1)) * 100);
-        const x = recent.length === 1
-          ? (width + 26) / 2
-          : 46 + (idx / (recent.length - 1)) * (width - 66);
-        const y = 20 + ((100 - pct) / 100) * (height - 44);
-        points.push({ x, y, pct });
-      });
-
-      ctx.strokeStyle = "#22d3ee";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      points.forEach((pt, i) => {
-        if (i === 0) ctx.moveTo(pt.x, pt.y);
-        else ctx.lineTo(pt.x, pt.y);
-      });
-      ctx.stroke();
-
-      for (const pt of points) {
-        ctx.fillStyle = "#0d182b";
-        ctx.strokeStyle = "#22d3ee";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-    }
-
-    function renderDashboard(container) {
-      const s = computeOverallStats();
-      const rec = getRecommendedModule();
-
-      const scoredModules = MODULES
-        .map(m => ({ mod: m, acc: getModuleAccuracy(m.id), attempts: appState.moduleStats[m.id].attempts }))
-        .filter(x => x.acc !== null)
-        .sort((a, b) => b.acc - a.acc);
-
-      const strongestText = scoredModules.length > 0
-        ? `${scoredModules[0].mod.code} (${scoredModules[0].acc} %)`
-        : "Noch keine Daten";
-      const weakestText = scoredModules.length > 0
-        ? `${scoredModules[scoredModules.length - 1].mod.code} (${scoredModules[scoredModules.length - 1].acc} %)`
-        : "Noch keine Daten";
-
-      const moduleRowsHtml = MODULES.map(m => {
-        const st = appState.moduleStats[m.id];
-        const acc = getModuleAccuracy(m.id);
+    function renderDashboard(ws) {
+      const m = overallMetrics();
+      const rows = MODULES.map(mod => {
+        const met = moduleMetrics(mod.id);
         return `
-          <div style="display:flex; flex-direction:column; gap:5px; padding:10px 0; border-bottom:1px solid rgba(148,184,224,0.09);">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <span style="font-size:0.88rem; font-weight:600;">${svgIcon(m.icon, "ico-cyan")} ${m.code} · ${m.name}</span>
-              <span style="font-size:0.84rem; color:var(--text-muted);">${acc === null ? "Keine Daten" : `${acc} % (${st.correct}/${st.attempts})`}</span>
+          <div style="padding:9px 0;border-bottom:1px solid rgba(148,184,224,0.08);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span style="font-size:0.86rem;font-weight:600;display:flex;align-items:center;gap:7px;">${icon(mod.id, "ico-cyan")} ${mod.code} · ${mod.name}</span>
+              <span style="font-size:0.82rem;color:var(--ink-secondary);">${met.acc === null ? "Keine Daten" : `${met.acc} % (${met.right}/${met.count})`}</span>
             </div>
-            <div class="progress-track">
-              <div class="progress-fill" style="width:${acc || 0}%;"></div>
-            </div>
+            <div class="meter"><div class="meter-fill" style="width:${met.acc || 0}%;"></div></div>
           </div>
         `;
       }).join("");
 
-      container.innerHTML = `
-        <div class="page-header">
+      const recentHtml = state.attempts.length === 0
+        ? `<p style="font-size:0.86rem;color:var(--ink-muted);">Noch keine Aufgaben absolviert.</p>`
+        : state.attempts.slice().reverse().slice(0, 6).map(a => {
+            const mod = MODULES.find(x => x.id === a.moduleId);
+            return `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(148,184,224,0.08);font-size:0.84rem;">
+              <span><strong>${mod ? mod.code : a.moduleId}</strong> · ${a.difficulty}</span>
+              <span style="color:${a.correct ? "#34d399" : "#f87171"};font-weight:600;">${a.correct ? "Richtig" : "Falsch"} (${(a.durationMs / 1000).toFixed(1)} s)</span>
+            </div>`;
+          }).join("");
+
+      ws.innerHTML = `
+        <div class="ws-header">
           <div>
-            <h1 class="page-title">Cockpit-Dashboard</h1>
-            <p class="page-desc">Eigene Trefferquote und Trainingsfortschritt. Hinweis: Ein Bewerber-Perzentil wird nur bei belastbaren Vergleichsdaten ausgewiesen.</p>
+            <h1 class="ws-title">Cockpit-Dashboard</h1>
+            <p class="ws-sub">Eigene Genauigkeit und Trainingsfortschritt. Ein Bewerber-Perzentil wird mangels externer Vergleichsdaten nicht fingiert.</p>
           </div>
-          <button class="btn btn-primary" id="dash-start-rec">${svgIcon("play")} Empfohlenes Modul starten (${rec.code})</button>
+          <button class="btn btn-primary" id="dash-quick-start">${icon("play")} Training starten (PPT)</button>
         </div>
 
         <div class="grid-4" style="margin-bottom:18px;">
-          <div class="card">
-            <div class="kpi-label">Gesamtfortschritt</div>
-            <div class="kpi-value">${s.overallProgressPct} %</div>
-            <div class="kpi-sub">${s.activeModules} von ${MODULES.length} Bereichen aktiv</div>
+          <div class="panel">
+            <div class="metric-cap">Trainingsfortschritt</div>
+            <div class="metric-val">${m.progressPct} %</div>
+            <div class="metric-note">${m.activeCount} / ${MODULES.length} Module aktiv</div>
           </div>
-          <div class="card">
-            <div class="kpi-label">Eigene Trefferquote</div>
-            <div class="kpi-value">${s.accuracyPct} %</div>
-            <div class="kpi-sub">${s.totalCorrect} Richtig / ${s.totalWrong} Falsch (${s.totalAttempts} gesamt)</div>
+          <div class="panel">
+            <div class="metric-cap">Genauigkeit</div>
+            <div class="metric-val">${m.acc} %</div>
+            <div class="metric-note">${m.right} Richtig · ${m.wrong} Falsch</div>
           </div>
-          <div class="card">
-            <div class="kpi-label">Durchschn. Bearbeitungszeit</div>
-            <div class="kpi-value">${s.avgTimeSec} s</div>
-            <div class="kpi-sub">Trainingszeit gesamt: ${s.totalTimeSec} s</div>
+          <div class="panel">
+            <div class="metric-cap">Bearbeitete Aufgaben</div>
+            <div class="metric-val">${m.total}</div>
+            <div class="metric-note">Ø Zeit: ${m.avgSec} s</div>
           </div>
-          <div class="card">
-            <div class="kpi-label">Beste Serie (Streak)</div>
-            <div class="kpi-value">${s.bestStreak}</div>
-            <div class="kpi-sub">Niveau: ${getLevelLabel(s.accuracyPct, s.totalAttempts)}</div>
+          <div class="panel">
+            <div class="metric-cap">Trainingszeit</div>
+            <div class="metric-val">${m.totalSec} s</div>
+            <div class="metric-note">Lokal gespeichert</div>
           </div>
         </div>
 
         <div class="grid-2">
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">${svgIcon("chart", "ico-cyan")} Leistungsentwicklung (letzte 15 Aufgaben)</div>
-            </div>
-            <div class="chart-wrap">
-              <canvas id="perf-chart"></canvas>
-            </div>
-            <div class="detail-box">
-              <h4>Stärken, Schwächen & Empfehlung</h4>
-              <p style="font-size:0.88rem; color:var(--text-muted);">
-                <strong>Stärkster Bereich:</strong> ${strongestText}<br/>
-                <strong>Schwächster Bereich:</strong> ${weakestText}<br/>
-                <strong>Nächster Fokus:</strong> ${rec.code} – ${rec.name}
-              </p>
-            </div>
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">${icon("modules", "ico-cyan")} Leistung nach Modul</div></div>
+            ${rows}
           </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">${svgIcon("modules", "ico-cyan")} Übersicht nach Testbereich</div>
-            </div>
-            <div>${moduleRowsHtml}</div>
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">${icon("chart", "ico-cyan")} Letzte Trainingseinheiten</div></div>
+            ${recentHtml}
           </div>
         </div>
       `;
 
-      document.getElementById("dash-start-rec").addEventListener("click", () => launchSingleTask(rec.id, "Anspruchsvoll"));
-      drawPerformanceChart(document.getElementById("perf-chart"));
+      document.getElementById("dash-quick-start").addEventListener("click", () => startModuleTask("ppt", "Anspruchsvoll"));
     }
 
-    function renderModulesView(container) {
-      const cardsHtml = MODULES.map(m => {
-        const st = appState.moduleStats[m.id];
-        const acc = getModuleAccuracy(m.id);
-        const typeBadge = m.categoryType === "dlr"
-          ? `<span class="badge badge-dlr">DLR-nahes Format</span>`
-          : `<span class="badge badge-ext">Ergänzende Übung</span>`;
+    function renderModules(ws) {
+      const cards = MODULES.map(mod => {
+        const met = moduleMetrics(mod.id);
+        const kindTag = mod.kind === "dlr"
+          ? `<span class="tag tag-dlr">DLR-nahes Format</span>`
+          : `<span class="tag tag-ext">Ergänzende Übung</span>`;
+
+        const extraControl = mod.id === "rms"
+          ? `<select id="opt-rms-${mod.id}" aria-label="RMS Variante">
+               <option value="reverse">Variante A: Rückwärts-Zahlenfolge</option>
+               <option value="rms_stream">Variante B: Running Memory Span (letzte N)</option>
+             </select>`
+          : mod.id === "vmc"
+          ? `<select id="opt-vmc-${mod.id}" aria-label="VMC Variante">
+               <option value="nback">Variante B: N-Back-Symbolfolge</option>
+               <option value="pair">Variante A: Symbol-Zahlen-Zuordnung</option>
+             </select>`
+          : mod.id === "krn"
+          ? `<select id="opt-krn-${mod.id}" aria-label="KRN Modus">
+               <option value="0">Schriftliche Lernvariante</option>
+               <option value="1">Audio-Trainingsvariante</option>
+             </select>`
+          : "";
 
         return `
-          <div class="card module-card">
+          <div class="panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
             <div>
-              <div class="card-header">
-                <div class="card-title">${svgIcon(m.icon, "ico-cyan")} ${m.code} · ${m.name}</div>
-                ${typeBadge}
+              <div class="panel-head">
+                <div class="panel-title">${icon(mod.id, "ico-cyan")} ${mod.code} · ${mod.name}</div>
+                ${kindTag}
               </div>
-              <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:10px;">${m.summary}</p>
-              <div class="module-meta">
-                <span>Versuche: ${st.attempts}</span>
-                <span>Trefferquote: ${acc === null ? "--" : `${acc} %`}</span>
+              <p style="font-size:0.86rem;color:var(--ink-secondary);margin-bottom:8px;">${mod.summary}</p>
+              <p style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:10px;"><strong>Fähigkeit:</strong> ${mod.skill}</p>
+              <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--ink-secondary);">
+                <span>Versuche: ${met.count}</span>
+                <span>Genauigkeit: ${met.acc === null ? "--" : `${met.acc} %`}</span>
               </div>
+              <div class="meter"><div class="meter-fill" style="width:${met.acc || 0}%;"></div></div>
             </div>
 
-            <div style="display:flex; flex-direction:column; gap:8px;">
-              <select id="diff-${m.id}" aria-label="Schwierigkeitsgrad für ${m.code}">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <select id="diff-${mod.id}" aria-label="Schwierigkeitsstufe">
                 <option value="Anspruchsvoll">Anspruchsvoll</option>
                 <option value="Sehr anspruchsvoll">Sehr anspruchsvoll</option>
                 <option value="Extrem anspruchsvoll">Extrem anspruchsvoll</option>
               </select>
-              <div class="module-actions">
-                <button class="btn btn-primary btn-sm" data-start-mod="${m.id}" style="flex:1;">${svgIcon("play")} Aufgabe starten</button>
-                <button class="btn btn-sm" data-open-guide="${m.id}">${svgIcon("handbook")} Lernhilfe</button>
+              ${extraControl}
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" data-run="${mod.id}" style="flex:1;">${icon("play")} Starten</button>
+                <button class="btn btn-sm" data-guide="${mod.id}">${icon("handbook")} Lernhilfe</button>
               </div>
             </div>
           </div>
         `;
       }).join("");
 
-      container.innerHTML = `
-        <div class="page-header">
+      ws.innerHTML = `
+        <div class="ws-header">
           <div>
-            <h1 class="page-title">Trainingsbereiche</h1>
-            <p class="page-desc">Jede Aufgabe öffnet in einer eigenen, aufgeräumten Vollbild-Testansicht mit „Abbrechen“-Button oben links.</p>
+            <h1 class="ws-title">Trainingsbereiche</h1>
+            <p class="ws-sub">Jeder Start öffnet die eigenständige Testansicht ohne Seitennavigation und mit „Abbrechen“-Button oben links.</p>
           </div>
         </div>
-        <div class="grid-3">${cardsHtml}</div>
+        <div class="grid-3">${cards}</div>
       `;
 
-      container.querySelectorAll("[data-start-mod]").forEach(btn => {
+      ws.querySelectorAll("[data-run]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const mid = btn.getAttribute("data-start-mod");
-          const sel = document.getElementById(`diff-${mid}`);
-          launchSingleTask(mid, sel ? sel.value : "Anspruchsvoll");
+          const id = btn.getAttribute("data-run");
+          const diff = document.getElementById(`diff-${id}`).value;
+          const extra = {};
+          if (id === "rms") extra.rmsVariant = document.getElementById(`opt-rms-${id}`).value;
+          if (id === "vmc") extra.vmcVariant = document.getElementById(`opt-vmc-${id}`).value;
+          if (id === "krn") extra.audioOnly = document.getElementById(`opt-krn-${id}`).value === "1";
+          startModuleTask(id, diff, extra);
         });
       });
 
-      container.querySelectorAll("[data-open-guide]").forEach(btn => {
+      ws.querySelectorAll("[data-guide]").forEach(btn => {
         btn.addEventListener("click", () => {
-          selectedHandbookId = btn.getAttribute("data-open-guide");
-          switchView("handbook");
+          handbookActiveId = btn.getAttribute("data-guide");
+          currentNav = "handbook";
+          renderView();
         });
       });
     }
 
-    function renderHandbookView(container) {
-      const mod = MODULES.find(m => m.id === selectedHandbookId) || MODULES[0];
+    function renderHandbook(ws) {
+      const mod = MODULES.find(m => m.id === handbookActiveId) || MODULES[0];
       const g = mod.guide;
 
-      const tabsHtml = MODULES.map(m => {
-        const active = m.id === mod.id ? "btn-primary" : "";
-        return `<button class="btn btn-sm ${active}" data-hb-select="${m.id}">${m.code}</button>`;
-      }).join("");
-
-      container.innerHTML = `
-        <div class="page-header">
+      ws.innerHTML = `
+        <div class="ws-header">
           <div>
-            <h1 class="page-title">Lernhilfen & Lösungsstrategien</h1>
-            <p class="page-desc">Aufgabenprinzip, Schritt-für-Schritt-Methode, typische Fehlerquellen und Strategien für Zeitdruck.</p>
+            <h1 class="ws-title">Lernhilfen & Strategien</h1>
+            <p class="ws-sub">Prinzip, Lösungsweg, typische Fehler und Tempo-Strategie für jedes Modul.</p>
           </div>
-          <button class="btn btn-primary" id="hb-practice-btn">${svgIcon("play")} ${mod.code} direkt üben</button>
+          <button class="btn btn-primary" id="hb-start">${icon("play")} ${mod.code} trainieren</button>
         </div>
 
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">${tabsHtml}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+          ${MODULES.map(m => `<button class="btn btn-sm ${m.id === mod.id ? "btn-primary" : ""}" data-hb="${m.id}">${m.code}</button>`).join("")}
+        </div>
 
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">${svgIcon(mod.icon, "ico-cyan")} ${mod.code} – ${mod.name}</div>
-            <span class="badge ${mod.categoryType === "dlr" ? "badge-dlr" : "badge-ext"}">${mod.categoryType === "dlr" ? "DLR-nahes Format" : "Ergänzende Übung"}</span>
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">${icon(mod.id, "ico-cyan")} ${mod.code} · ${mod.name}</div>
+            <span class="tag ${mod.kind === "dlr" ? "tag-dlr" : "tag-ext"}">${mod.kind === "dlr" ? "DLR-nahes Format" : "Ergänzende Übung"}</span>
           </div>
-
-          <div class="detail-box">
-            <h4>Getestete Fähigkeit & Aufgabenprinzip</h4>
-            <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:6px;">${mod.testedSkill}</p>
-            <p style="font-size:0.9rem; color:var(--text-main);"><strong>Kernprinzip:</strong> ${g.principle}</p>
+          <div class="subcard">
+            <h4>Aufgabenprinzip & Fähigkeit</h4>
+            <p style="font-size:0.88rem;color:var(--ink-secondary);margin-bottom:6px;">${mod.skill}</p>
+            <p style="font-size:0.9rem;">${g.principle}</p>
           </div>
-
-          <div class="detail-box">
+          <div class="subcard">
             <h4>Schritt-für-Schritt-Lösungsweg</h4>
-            <ol class="detail-list">${g.steps.map(st => `<li>${st}</li>`).join("")}</ol>
+            <ol class="list-clean">${g.steps.map(s => `<li>${s}</li>`).join("")}</ol>
           </div>
-
           <div class="grid-2">
-            <div class="detail-box">
-              <h4>Beispiel & Tempo-Strategie</h4>
-              <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:8px;"><strong>Beispiel:</strong> ${g.exampleText}</p>
-              <p style="font-size:0.88rem; color:var(--accent-cyan);"><strong>Unter Zeitdruck:</strong> ${g.speedTips.join(" ")}</p>
+            <div class="subcard">
+              <h4>Beispiel & Zeitdruck-Strategie</h4>
+              <p style="font-size:0.86rem;color:var(--ink-secondary);margin-bottom:6px;"><strong>Beispiel:</strong> ${g.example}</p>
+              <p style="font-size:0.86rem;color:var(--cyan);"><strong>Tempo:</strong> ${g.speed}</p>
             </div>
-            <div class="detail-box">
-              <h4>Typische Fehlerquellen</h4>
-              <ul class="detail-list">${g.commonErrors.map(e => `<li>${e}</li>`).join("")}</ul>
+            <div class="subcard">
+              <h4>Typische Fehler</h4>
+              <ul class="list-clean">${g.mistakes.map(x => `<li>${x}</li>`).join("")}</ul>
             </div>
           </div>
         </div>
       `;
 
-      container.querySelectorAll("[data-hb-select]").forEach(btn => {
+      ws.querySelectorAll("[data-hb]").forEach(btn => {
         btn.addEventListener("click", () => {
-          selectedHandbookId = btn.getAttribute("data-hb-select");
-          renderHandbookView(container);
+          handbookActiveId = btn.getAttribute("data-hb");
+          renderHandbook(ws);
         });
       });
-
-      document.getElementById("hb-practice-btn").addEventListener("click", () => {
-        launchSingleTask(mod.id, "Anspruchsvoll");
-      });
+      document.getElementById("hb-start").addEventListener("click", () => startModuleTask(mod.id, "Anspruchsvoll"));
     }
 
-    function renderExamView(container) {
-      const historyHtml = appState.exams.length === 0
-        ? `<p style="font-size:0.88rem; color:var(--text-muted);">Noch keine Trainingssimulation abgeschlossen.</p>`
-        : appState.exams.slice().reverse().slice(0, 8).map((ex, i) => {
-            const dt = new Date(ex.ts).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
-            return `
-              <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(148,184,224,0.1); font-size:0.88rem;">
-                <span>Durchlauf #${appState.exams.length - i} (${dt})</span>
-                <span style="font-weight:700; color:var(--accent-cyan);">${ex.score}/${ex.total} (${ex.accuracyPct} %)</span>
-              </div>
-            `;
+    function renderExam(ws) {
+      const hist = state.exams.length === 0
+        ? `<p style="font-size:0.86rem;color:var(--ink-muted);">Noch keine Trainingssimulation absolviert.</p>`
+        : state.exams.slice().reverse().slice(0, 6).map((e, i) => {
+            const dt = new Date(e.ts).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
+            return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(148,184,224,0.08);font-size:0.86rem;">
+              <span>Durchlauf #${state.exams.length - i} (${dt})</span>
+              <strong style="color:var(--cyan);">${e.right}/${e.total} (${e.pct} %)</strong>
+            </div>`;
           }).join("");
 
-      container.innerHTML = `
-        <div class="page-header">
+      ws.innerHTML = `
+        <div class="ws-header">
           <div>
-            <h1 class="page-title">Prüfungssimulation (Trainingssimulation)</h1>
-            <p class="page-desc">Eigenständige Trainingssimulation ohne Lernhilfen oder sofortige Lösungsanzeige während des Durchlaufs – inklusive Fehleranalyse am Ende.</p>
+            <h1 class="ws-title">Prüfungssimulation (Trainingssimulation)</h1>
+            <p class="ws-sub">Eigenständige Trainingssimulation ohne Lernhilfen oder sofortige Lösungsanzeige – mit Fehleranalyse am Ende.</p>
           </div>
         </div>
 
         <div class="grid-2">
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">${svgIcon("exam", "ico-cyan")} Neue Trainingssimulation starten</div>
-            </div>
-            <div style="display:flex; flex-direction:column; gap:12px;">
-              <label style="font-size:0.86rem; color:var(--text-muted);">
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">${icon("exam", "ico-cyan")} Neue Simulation starten</div></div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <label style="font-size:0.84rem;color:var(--ink-secondary);">
                 Anzahl Aufgaben
-                <select id="exam-count" style="width:100%; margin-top:4px;">
-                  <option value="6">6 Aufgaben (Kurztest)</option>
-                  <option value="8" selected>8 Aufgaben (Standard-Simulation)</option>
-                  <option value="12">12 Aufgaben (Erweitert)</option>
+                <select id="ex-cnt" style="width:100%;margin-top:4px;">
+                  <option value="7">7 Aufgaben</option>
+                  <option value="10" selected>10 Aufgaben</option>
+                  <option value="14">14 Aufgaben</option>
                 </select>
               </label>
-              <label style="font-size:0.86rem; color:var(--text-muted);">
-                Schwierigkeitsgrad
-                <select id="exam-diff" style="width:100%; margin-top:4px;">
+              <label style="font-size:0.84rem;color:var(--ink-secondary);">
+                Schwierigkeitsstufe
+                <select id="ex-dif" style="width:100%;margin-top:4px;">
                   <option value="Anspruchsvoll">Anspruchsvoll</option>
                   <option value="Sehr anspruchsvoll">Sehr anspruchsvoll</option>
                   <option value="Extrem anspruchsvoll">Extrem anspruchsvoll</option>
                 </select>
               </label>
-              <button class="btn btn-primary" id="btn-start-exam">${svgIcon("play")} Trainingssimulation starten</button>
+              <button class="btn btn-primary" id="ex-begin">${icon("play")} Trainingssimulation starten</button>
             </div>
           </div>
 
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">${svgIcon("chart", "ico-cyan")} Bisherige Simulationen</div>
-            </div>
-            ${historyHtml}
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">${icon("chart", "ico-cyan")} Bisherige Simulationen</div></div>
+            ${hist}
           </div>
         </div>
       `;
 
-      document.getElementById("btn-start-exam").addEventListener("click", () => {
-        const cnt = parseInt(document.getElementById("exam-count").value, 10) || 8;
-        const diff = document.getElementById("exam-diff").value;
-        launchExamSimulation(cnt, diff);
+      document.getElementById("ex-begin").addEventListener("click", () => {
+        startExamSim(parseInt(document.getElementById("ex-cnt").value, 10) || 10, document.getElementById("ex-dif").value);
       });
     }
 
-    function renderCurrentView() {
-      const container = document.getElementById("main-content");
-      document.querySelectorAll(".nav-btn").forEach(b => {
-        b.classList.toggle("active", b.getAttribute("data-view") === currentView);
-      });
-      if (currentView === "dashboard") renderDashboard(container);
-      else if (currentView === "modules") renderModulesView(container);
-      else if (currentView === "handbook") renderHandbookView(container);
-      else if (currentView === "exam") renderExamView(container);
+    function renderView() {
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.getAttribute("data-nav") === currentNav));
+      const ws = document.getElementById("workspace");
+      if (currentNav === "dashboard") renderDashboard(ws);
+      else if (currentNav === "modules") renderModules(ws);
+      else if (currentNav === "handbook") renderHandbook(ws);
+      else if (currentNav === "exam") renderExam(ws);
     }
 
-    function switchView(viewName) {
-      currentView = viewName;
-      renderCurrentView();
-    }
-
-    /* =========================================================================
-       7. EXPORT / IMPORT & AUTOMATISIERTER GENERATOR-SELBSTTEST
-       ========================================================================= */
+    /* =====================================================================
+       7. EXPORT / IMPORT & GENERATOR-SELBSTTEST
+       ===================================================================== */
     function runGeneratorSelfCheck() {
-      let checksPassed = 0;
-      const totalChecks = 40;
+      let okCount = 0;
+      const runs = 30;
+      for (let i = 0; i < runs; i++) {
+        const p = genPPT("Anspruchsvoll");
+        if (p.options.length === 4 && p.options.filter(x => x.ok).length === 1) okCount += 1;
 
-      for (let i = 0; i < 10; i++) {
-        const ppt = generatePPTTask("Anspruchsvoll");
-        if (ppt.options.length === 4 && ppt.options.filter(o => o.isCorrect).length === 1) {
-          checksPassed += 1;
-        }
-        const wfg = generateWFGTask("Sehr anspruchsvoll");
-        if (wfg.options.some(o => o.id === wfg.correctId) && Number(wfg.correctId) >= 0) {
-          checksPassed += 1;
-        }
-        const rms = generateRMSTask("Anspruchsvoll");
-        if (rms.reversedStr === rms.digits.slice().reverse().join("")) {
-          checksPassed += 1;
-        }
-        const skt = generateSKTTask("Anspruchsvoll");
-        if (skt.correctId === "JA" || skt.correctId === "NEIN") {
-          checksPassed += 1;
-        }
+        const w = genWFG("Anspruchsvoll");
+        if (w.options.some(x => x.id === w.correctId)) okCount += 1;
+
+        const k = genKRN("Anspruchsvoll", false);
+        if (typeof k.answer === "number" && !Number.isNaN(k.answer)) okCount += 1;
       }
-
-      showToast(`Generator-Selbsttest: ${checksPassed}/${totalChecks} Prüfungen erfolgreich.`);
+      toast(`Selbsttest: ${okCount}/${runs * 3} Prüfungen bestanden.`);
     }
 
-    // Statische UI-Beschriftungen & Icons initialisieren
-    document.getElementById("brand-icon").innerHTML = svgIcon("plane", "ico-lg");
-    document.getElementById("nav-dashboard").innerHTML = `${svgIcon("dashboard")} Dashboard`;
-    document.getElementById("nav-modules").innerHTML = `${svgIcon("modules")} Trainingsbereiche`;
-    document.getElementById("nav-handbook").innerHTML = `${svgIcon("handbook")} Lernhilfen`;
-    document.getElementById("nav-exam").innerHTML = `${svgIcon("exam")} Prüfungssimulation`;
+    document.getElementById("ui-brand-icon").innerHTML = icon("plane", "ico-lg");
+    document.getElementById("nav-btn-dashboard").innerHTML = `${icon("dashboard")} Dashboard`;
+    document.getElementById("nav-btn-modules").innerHTML = `${icon("modules")} Trainingsbereiche`;
+    document.getElementById("nav-btn-handbook").innerHTML = `${icon("handbook")} Lernhilfen`;
+    document.getElementById("nav-btn-exam").innerHTML = `${icon("exam")} Prüfungssimulation`;
 
-    document.getElementById("btn-export-data").innerHTML = `${svgIcon("download")} Daten exportieren`;
-    document.getElementById("btn-import-trigger").innerHTML = `${svgIcon("upload")} Daten importieren`;
-    document.getElementById("btn-run-selfcheck").innerHTML = `${svgIcon("shield")} Generator-Check`;
-    document.getElementById("btn-abort-task").innerHTML = `${svgIcon("abort")} Abbrechen`;
+    document.getElementById("btn-export").innerHTML = `${icon("download")} Daten exportieren`;
+    document.getElementById("btn-import").innerHTML = `${icon("upload")} Daten importieren`;
+    document.getElementById("btn-selfcheck").innerHTML = `${icon("shield")} Generator-Test`;
+    document.getElementById("btn-abort").innerHTML = `${icon("abort")} Abbrechen`;
 
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => switchView(btn.getAttribute("data-view")));
+    document.querySelectorAll(".nav-item").forEach(b => {
+      b.addEventListener("click", () => {
+        currentNav = b.getAttribute("data-nav");
+        renderView();
+      });
     });
 
-    document.getElementById("btn-export-data").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+    document.getElementById("btn-export").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `dlr-flightprep-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `dlr-flightprep-data-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Trainingsdaten als JSON exportiert.");
+      toast("Daten als JSON exportiert.");
     });
 
-    const fileInput = document.getElementById("import-file-input");
-    document.getElementById("btn-import-trigger").addEventListener("click", () => fileInput.click());
-    fileInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
+    const fInp = document.getElementById("file-import");
+    document.getElementById("btn-import").addEventListener("click", () => fInp.click());
+    fInp.addEventListener("change", (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
         try {
-          const parsed = JSON.parse(String(reader.result));
-          if (parsed && typeof parsed === "object" && parsed.moduleStats) {
-            appState = parsed;
-            safeWriteStorage(appState);
-            renderCurrentView();
-            showToast("Trainingsdaten erfolgreich importiert.");
+          const parsed = JSON.parse(String(rd.result));
+          if (parsed && Array.isArray(parsed.attempts)) {
+            state = { attempts: parsed.attempts, exams: Array.isArray(parsed.exams) ? parsed.exams : [] };
+            saveState(state);
+            renderView();
+            toast("Daten importiert.");
           } else {
-            showToast("Ungültiges Backup-Format.");
+            toast("Ungültiges Dateiformat.");
           }
         } catch (err) {
-          showToast("Fehler beim Lesen der JSON-Datei.");
+          toast("Import fehlgeschlagen.");
         }
       };
-      reader.readAsText(file);
-      fileInput.value = "";
+      rd.readAsText(f);
+      fInp.value = "";
     });
 
-    document.getElementById("btn-run-selfcheck").addEventListener("click", runGeneratorSelfCheck);
-
-    window.addEventListener("resize", () => {
-      if (currentView === "dashboard") {
-        drawPerformanceChart(document.getElementById("perf-chart"));
-      }
-    });
-
-    // Startansicht rendern
-    renderCurrentView();
+    document.getElementById("btn-selfcheck").addEventListener("click", runGeneratorSelfCheck);
+    renderView();
   </script>
 </body>
 </html>
