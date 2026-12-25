@@ -1,1 +1,1726 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DLR FlightPrep Pro – Trainingsplattform für angehende Verkehrspiloten</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono für Cockpit-Zahlen -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#060b14',
+              900: '#0a1120',
+              800: '#0f172a',
+              700: '#162238',
+              600: '#1e2f4d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0a1120;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    .cockpit-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(10, 17, 32, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.14);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
+    }
+    .cockpit-card:hover {
+      border-color: rgba(34, 211, 238, 0.35);
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.22), rgba(6, 182, 212, 0.05));
+      border-left: 3px solid #22d3ee;
+      color: #22d3ee;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0a1120; }
+    ::-webkit-scrollbar-thumb { background: #1e2f4d; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #06b6d4; }
 
+    /* Dezente Animation */
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pulse-ring {
+      animation: pulseRing 1.5s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.55); }
+      70% { box-shadow: 0 0 0 12px rgba(34, 211, 238, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+
+  <!-- Toast / Message Box (ersetzt alert/confirm) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-cyan-500/40 bg-navy-800/95 px-4 py-3 text-sm text-slate-100 shadow-2xl backdrop-blur">
+    <div id="toast-text" class="font-medium"></div>
+  </div>
+
+  <!-- Bestätigungs-Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="cockpit-card w-full max-w-md rounded-2xl p-6">
+      <h3 id="confirm-title" class="text-lg font-bold text-white">Bestätigung</h3>
+      <p id="confirm-msg" class="mt-2 text-sm text-slate-300"></p>
+      <div class="mt-6 flex justify-end gap-3">
+        <button id="confirm-cancel" class="rounded-lg border border-slate-600 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800">Abbrechen</button>
+        <button id="confirm-ok" class="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white hover:bg-cyan-500">Bestätigen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar Navigation (Desktop) / Header (Mobile) -->
+  <aside class="w-full lg:w-72 lg:min-h-screen bg-navy-950 border-b lg:border-b-0 lg:border-r border-slate-800/80 flex flex-col shrink-0">
+    <!-- Branding -->
+    <div class="p-5 border-b border-slate-800/80 flex items-center justify-between lg:block">
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center shadow-lg shadow-cyan-900/30">
+          <!-- Flugzeug-Icon SVG -->
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-wide text-white leading-tight">DLR FlightPrep <span class="text-cyan-400">PRO</span></h1>
+          <p class="text-[11px] font-mono text-slate-400 uppercase tracking-wider">EFA / LH-Group Sim</p>
+        </div>
+      </div>
+      <!-- Mobile Nav Toggle -->
+      <button id="mobile-menu-btn" class="lg:hidden rounded-lg border border-slate-700 p-2 text-slate-300 hover:bg-slate-800" aria-label="Menü öffnen">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav id="main-nav" class="hidden lg:flex flex-col gap-1 p-3 flex-1">
+      <button data-page="dashboard" class="nav-item active flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        Dashboard
+      </button>
+      <button data-page="training" class="nav-item flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        Trainingsbereiche
+      </button>
+      <button data-page="guides" class="nav-item flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        Lernhilfen &amp; Strategien
+      </button>
+      <button data-page="exam" class="nav-item flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-slate-800/60 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Prüfungssimulation
+      </button>
+
+      <div class="mt-auto pt-6 border-t border-slate-800/80 space-y-2 px-1">
+        <div class="rounded-xl bg-navy-900 border border-slate-800 p-3">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Aktueller Modus</div>
+          <div class="mt-1 flex items-center gap-2 text-xs text-cyan-300 font-mono">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            LOCAL STORAGE AKTIV
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed px-1">
+          Hinweis: Dies ist eine eigenständige Trainingssimulation und steht in keinem offiziellen Zusammenhang mit DLR, Lufthansa Group oder EFA.
+        </p>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- Hauptbereich -->
+  <main class="flex-1 flex flex-col min-w-0">
+    <!-- Top Status Bar -->
+    <header class="bg-navy-900/90 backdrop-blur border-b border-slate-800/80 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 id="page-title" class="text-xl font-bold text-white">Dashboard &amp; Leistungsübersicht</h2>
+        <p id="page-subtitle" class="text-xs text-slate-400">Dein persönlicher Trainingsfortschritt für das Auswahlverfahren</p>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-mono">
+        <span class="rounded-lg bg-navy-800 border border-slate-700 px-3 py-1.5 text-slate-300">
+          Aufgaben: <strong id="top-total-tasks" class="text-cyan-400">0</strong>
+        </span>
+        <span class="rounded-lg bg-navy-800 border border-slate-700 px-3 py-1.5 text-slate-300">
+          Quote: <strong id="top-accuracy" class="text-emerald-400">0%</strong>
+        </span>
+      </div>
+    </header>
+
+    <!-- Dynamischer Seiteninhalt -->
+    <div id="content-area" class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
+      <!-- Wird durch JS befüllt -->
+    </div>
+
+    <!-- Footer mit rechtlichem / methodischem Hinweis -->
+    <footer class="border-t border-slate-800/80 bg-navy-950/80 px-6 py-4 text-center text-xs text-slate-500">
+      <p>
+        <strong>Wichtiger Hinweis zur Transparenz:</strong> Alle Aufgaben, Zeitlimits und Simulationen auf dieser Plattform sind <em>eigenständig entwickelte Übungsformate</em> auf Basis öffentlich bekannter kognitiver und technischer Anforderungen. Sie enthalten keine Originalprüfungsaufgaben und bilden kein offizielles DLR-Perzentil ab.
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURATION & KATEGORIEN
+    // =========================================================================
+    const CATEGORIES = [
+      {
+        id: 'math',
+        code: 'A',
+        name: 'Mathematik & Numerisches Denken',
+        short: 'Mathematik',
+        color: '#22d3ee',
+        desc: 'Kopfrechnen, Prozentrechnung, Dreisatz, Zahlenreihen, Überschlag, Geschwindigkeit/Zeit/Entfernung und Einheitenumrechnung.',
+        skill: 'Schnelles, fehlerfreies numerisches Arbeiten unter Zeitdruck ohne Taschenrechner.',
+        rules: 'Löse die gestellte Aufgabe korrekt. Alle Aufgaben sind dynamisch generiert und orientieren sich am typischen Prüfungsniveau.',
+        example: 'Ein Flugzeug fliegt 240 kt (Knoten) über Grund. Welche Strecke legt es in 15 Minuten zurück?',
+        exampleSol: '15 Min = 0,25 Std. -> 240 × 0,25 = 60 NM (Seemeilen).'
+      },
+      {
+        id: 'physics',
+        code: 'B',
+        name: 'Physik',
+        short: 'Physik',
+        color: '#38bdf8',
+        desc: 'Mechanik, Kräfte, Hebelgesetz, Druck, Arbeit/Leistung, Geschwindigkeit/Beschleunigung und Elektrizität/Stromkreise.',
+        skill: 'Anwendung grundlegender physikalischer Gesetze und Einheitenkontrolle.',
+        rules: 'Wähle die physikalisch korrekte Antwort oder berechne den gesuchten Wert unter Beachtung der Einheiten.',
+        example: 'Ein Stromkreis hat U = 12 V und R = 4 Ω. Wie groß ist die Stromstärke I?',
+        exampleSol: 'Ohmsches Gesetz: I = U / R = 12 / 4 = 3 A.'
+      },
+      {
+        id: 'tech',
+        code: 'C',
+        name: 'Technisches Verständnis',
+        short: 'Technik',
+        color: '#818cf8',
+        desc: 'Zahnräder & Drehrichtung, Übersetzungsverhältnisse, Flaschenzüge, Hebel sowie Luft- und Flüssigkeitsdruck.',
+        skill: 'Analytisches Erkennen von Ursache-Wirkungs-Prinzipien in mechanischen Systemen.',
+        rules: 'Analysiere die beschriebene Anordnung Schritt für Schritt und bestimme Drehrichtung, Kraft oder Übersetzung.',
+        example: '3 Zahnräder greifen direkt ineinander. Rad 1 dreht im Uhrzeigersinn. Wie dreht Rad 3?',
+        exampleSol: 'Rad 1 (Uhrzeiger) -> Rad 2 (gegen) -> Rad 3 (Uhrzeigersinn). Ungerade Anzahl = gleiche Richtung.'
+      },
+      {
+        id: 'spatial',
+        code: 'D',
+        name: 'Räumliches Vorstellungsvermögen',
+        short: 'Räumliches Denken',
+        color: '#a78bfa',
+        desc: 'Mentale Drehung, Himmelsrichtungen & Winkel, Perspektivwechsel sowie Kursänderungen.',
+        skill: 'Sichere Orientierung im 2D/3D-Raum und schnelle Berechnung von Steuerkursen.',
+        rules: 'Berechne den neuen Kurs oder die neue Richtung nach der angegebenen Drehung.',
+        example: 'Kurs 350°, Rechtskurve um 30°. Welcher neue Steuerkurs liegt an?',
+        exampleSol: '350° + 30° = 380° -> 380° - 360° = 020°.'
+      },
+      {
+        id: 'memory',
+        code: 'E',
+        name: 'Merkfähigkeit',
+        short: 'Merkfähigkeit',
+        color: '#34d399',
+        desc: 'Zahlenfolgen und Buchstaben-/Callsign-Kombinationen merken mit kurzer Anzeigezeit.',
+        skill: 'Leistungsfähigkeit des Kurzzeit- und Arbeitsgedächtnisses.',
+        rules: 'Präge dir die angezeigte Folge innerhalb der kurzen Anzeigezeit ein und gib sie anschließend exakt ein.',
+        example: 'Anzeige: LH-492-K -> Eingabe nach Ausblendung: LH-492-K',
+        exampleSol: 'Nutze Chunking: Teile die Folge in sinnvolle Blöcke (Airline, Nummer, Buchstabe).'
+      },
+      {
+        id: 'concentration',
+        code: 'F',
+        name: 'Konzentration & Aufmerksamkeit',
+        short: 'Konzentration',
+        color: '#fbbf24',
+        desc: 'Zeichenfolgen vergleichen, Abweichungen/Fehler finden und visuelle Suchaufgaben unter Zeitdruck.',
+        skill: 'Dauerhafte Genauigkeit und schnelle Informationsverarbeitung bei eintönigen Aufgaben.',
+        rules: 'Prüfe die beiden Zeichenfolgen genau oder zähle das gesuchte Zielzeichen.',
+        example: 'Vergleiche: "Q8B7X2" und "Q8B7Z2" -> Abweichung?',
+        exampleSol: 'Ja, an Position 5 steht X statt Z.'
+      },
+      {
+        id: 'english',
+        code: 'G',
+        name: 'Englisch',
+        short: 'Englisch',
+        color: '#f472b6',
+        desc: 'Aviation-naher Wortschatz, Grammatik, Synonyme/Antonyme, Satzergänzungen und Verständnis englischer Anweisungen.',
+        skill: 'Sicheres Englischverständnis als Verkehrssprache der internationalen Luftfahrt.',
+        rules: 'Wähle die grammatikalisch oder semantisch passendste Antwort.',
+        example: 'Synonym for "mandatory":',
+        exampleSol: '"compulsory" / "required" (verpflichtend).'
+      },
+      {
+        id: 'psychomotor',
+        code: 'H',
+        name: 'Psychomotorik & Koordination',
+        short: 'Psychomotorik',
+        color: '#2dd4bf',
+        desc: 'Interaktive Reaktions- und Zielklick-Übung mit Live-Messung in Millisekunden (ms).',
+        skill: 'Auge-Hand-Koordination und schnelle motorische Reaktionsfähigkeit.',
+        rules: 'Klicke sofort auf das leuchtende Ziel im Cockpit-Raster. Gemessen werden Reaktionszeit und Treffsicherheit.',
+        example: 'Sobald ein Cyan-Ziel erscheint, schnellstmöglich anklicken.',
+        exampleSol: 'Ruhige Mausführung und Blick in die Mitte des Rasters reduzieren Suchzeiten.'
+      },
+      {
+        id: 'multitask',
+        code: 'I',
+        name: 'Multitasking & Mehrfacharbeit',
+        short: 'Multitasking',
+        color: '#fb7185',
+        desc: 'Gleichzeitiges Lösen einer Kopfrechenaufgabe und Reagieren auf ein visuelles Warnsignal.',
+        skill: 'Aufmerksamkeitsverteilung und Priorisierung unter paralleler Belastung.',
+        rules: 'Löse die Rechenaufgabe und bestätige sofort den "MASTER WARN"-Button, sobald er orange aufblinkt!',
+        example: 'Rechnen: 18 + 27 = ? und gleichzeitig Warnbutton quittieren.',
+        exampleSol: 'Erst kurz scannen, Warnung quittieren (Priorität), dann Rechnung abschließen.'
+      }
+    ];
+
+    const DIFFICULTIES = [
+      { id: 'hard', label: 'Anspruchsvoll', mult: 1 },
+      { id: 'very_hard', label: 'Sehr anspruchsvoll', mult: 1.4 },
+      { id: 'extreme', label: 'Extrem anspruchsvoll', mult: 1.8 }
+    ];
+
+    const STORAGE_KEY = 'dlr_flightprep_data_v1';
+
+    // Standard-Datenstruktur (mit Demo-Option oder leerem Start)
+    function createEmptyData() {
+      return {
+        isDemo: false,
+        history: [], // Einzelne gelöste Aufgaben: { id, date, category, difficulty, correct, timeMs, mode, userAnswer, expectedAnswer, explanation }
+        exams: []    // Abgeschlossene Prüfungen: { id, date, total, correct, avgTimeMs, difficulty, byCategory, errors }
+      };
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.error('Fehler beim Laden aus LocalStorage:', e);
+      }
+      return createEmptyData();
+    }
+
+    function saveData(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        console.error('Fehler beim Speichern:', e);
+      }
+    }
+
+    let appData = loadData();
+    let currentPage = 'dashboard';
+    let currentTrainingCat = null;
+    let currentDifficulty = 'hard';
+
+    // Timer-Referenzen zum sauberen Bereinigen beim Seitenwechsel
+    let activeTimers = [];
+    function clearAllTimers() {
+      activeTimers.forEach(t => { clearTimeout(t); clearInterval(t); });
+      activeTimers = [];
+    }
+
+    // =========================================================================
+    // 2. HELFER & UI-KOMPONENTEN
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      const txt = document.getElementById('toast-text');
+      txt.textContent = msg;
+      el.className = 'fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border px-4 py-3 text-sm shadow-2xl backdrop-blur fade-in ' +
+        (type === 'success' ? 'border-emerald-500/50 bg-emerald-950/90 text-emerald-100' :
+         type === 'error' ? 'border-rose-500/50 bg-rose-950/90 text-rose-100' :
+         'border-cyan-500/40 bg-navy-800/95 text-slate-100');
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const okBtn = document.getElementById('confirm-ok');
+      const cancelBtn = document.getElementById('confirm-cancel');
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+      okBtn.onclick = () => { cleanup(); onConfirm(); };
+      cancelBtn.onclick = cleanup;
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateTopBar() {
+      const total = appData.history.length;
+      const correct = appData.history.filter(x => x.correct).length;
+      const acc = total > 0 ? Math.round((correct / total) * 100) : 0;
+      document.getElementById('top-total-tasks').textContent = total;
+      document.getElementById('top-accuracy').textContent = acc + '%';
+    }
+
+    // =========================================================================
+    // 3. DYNAMISCHE AUFGABENGENERATOREN (A bis G + H/I separat)
+    // =========================================================================
+    function generateTask(catId, difficulty = 'hard') {
+      const level = difficulty === 'extreme' ? 3 : difficulty === 'very_hard' ? 2 : 1;
+      const id = `${catId}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+
+      if (catId === 'math') {
+        const sub = randInt(1, 5);
+        if (sub === 1) {
+          // Kopfrechnen / Multiplikation
+          const a = level === 1 ? randInt(12, 35) : level === 2 ? randInt(24, 65) : randInt(45, 98);
+          const b = level === 1 ? randInt(4, 12) : level === 2 ? randInt(7, 19) : randInt(12, 27);
+          const ans = a * b;
+          const opts = shuffle([ans, ans + randInt(1, 4) * 5, ans - randInt(1, 3) * 10, ans + b]);
+          return {
+            id, category: catId, difficulty, type: 'mc',
+            prompt: `Berechne im Kopf: ${a} × ${b} = ?`,
+            options: opts.map(String),
+            answer: String(ans),
+            explanation: `Zerlegung: ${a} × ${Math.floor(b/10)*10} + ${a} × ${b%10} = ${ans}.`
+          };
+        } else if (sub === 2) {
+          // Geschwindigkeit, Zeit, Entfernung (Aviation!)
+          const speed = level === 1 ? pick([120, 180, 240, 300]) : level === 2 ? pick([150, 210, 270, 360, 420]) : pick([190, 260, 330, 450, 480]);
+          const mins = level === 1 ? pick([15, 20, 30, 45]) : level === 2 ? pick([10, 12, 20, 40, 50]) : pick([6, 15, 24, 36, 48]);
+          const ans = Math.round((speed * mins) / 60);
+          const opts = shuffle([ans, ans + 10, Math.max(5, ans - 15), Math.round(ans * 1.25)]);
+          return {
+            id, category: catId, difficulty, type: 'mc',
+            prompt: `Ein Flugzeug fliegt mit ${speed} kt (NM/h). Welche Strecke legt es in ${mins} Minuten zurück?`,
+            options: [...new Set(opts.map(v => `${v} NM`))].slice(0, 4).length === 4
+              ? shuffle([`${ans} NM`, `${ans + 12} NM`, `${Math.max(4, ans - 10)} NM`, `${ans + 20} NM`])
+              : shuffle([`${ans} NM`, `${ans + 12} NM`, `${Math.max(4, ans - 10)} NM`, `${ans + 20} NM`]),
+            answer: `${ans} NM`,
+            explanation: `Distanz = Geschwindigkeit × (Minuten / 60) = ${speed} × (${mins}/60) = ${ans} NM.`
+          };
+        } else if (sub === 3) {
+          // Prozentrechnung
+          const base = level === 1 ? pick([200, 300, 400, 500]) : level === 2 ? pick([250, 450, 600, 800]) : pick([320, 560, 750, 960]);
+          const pct = level === 1 ? pick([10, 15, 20, 25]) : level === 2 ? pick([12, 18, 35, 45]) : pick([15, 22, 35, 65]);
+          const ans = Math.round((base * pct) / 100);
+          return {
+            id, category: catId, difficulty, type: 'mc',
+            prompt: `Wie viel sind ${pct} % von ${base}?`,
+            options: shuffle([String(ans), String(ans + 10), String(Math.max(1, ans - 10)), String(ans + Math.round(base * 0.05))]),
+            answer: String(ans),
+            explanation: `10 % von ${base} sind ${base/10}. Daraus ergibt sich ${pct} % = ${ans}.`
+          };
+        } else if (sub === 4) {
+          // Zahlenreihe
+          const start = randInt(2, 15);
+          const step1 = randInt(2, 6) + level;
+          const seq = [start];
+          for (let i = 1; i < 5; i++) {
+            seq.push(seq[i - 1] + step1 + (level >= 2 ? i : 0));
+          }
+          const next = seq[4] + step1 + (level >= 2 ? 5 : 0);
+          return {
+            id, category: catId, difficulty, type: 'mc',
+            prompt: `Setze die Zahlenreihe fort: ${seq.join(', ')}, ?`,
+            options: shuffle([String(next), String(next + 2), String(next - 3), String(next + step1)]),
+            answer: String(next),
+            explanation: level >= 2
+              ? `Die Differenzen steigen jeweils um +1 an. Nächste Differenz ist +${step1 + 5} -> ${next}.`
+              : `Konstante Differenz von +${step1} zwischen den Zahlen -> ${next}.`
+          };
+        } else {
+          // Einheitenumrechnung (ft / m oder kt / km/h)
+          const feet = pick([1000, 2000, 3000, 5000, 10000]);
+          const ans = Math.round(feet * 0.3048);
+          return {
+            id, category: catId, difficulty, type: 'mc',
+            prompt: `Rechne die Flughöhe um: ${feet.toLocaleString('de-DE')} ft entsprechen etwa wie vielen Metern? (1 ft ≈ 0,305 m)`,
+            options: shuffle([`${ans} m`, `${Math.round(ans * 1.3)} m`, `${Math.round(ans * 0.7)} m`, `${Math.round(feet * 0.5)} m`]),
+            answer: `${ans} m`,
+            explanation: `${feet} × 0,3048 ≈ ${ans} m (Faustformel: ft × 0,3).`
+          };
+        }
+      }
+
+      if (catId === 'physics') {
+        const bank = [
+          () => {
+            const u = pick([12, 24, 36, 48]);
+            const r = pick([2, 3, 4, 6]);
+            const i = u / r;
+            return {
+              prompt: `In einem Stromkreis liegt eine Spannung von U = ${u} V an. Der Widerstand beträgt R = ${r} Ω. Wie groß ist die Stromstärke I?`,
+              options: shuffle([`${i} A`, `${i * 2} A`, `${u * r} A`, `${i + 2} A`]),
+              answer: `${i} A`,
+              explanation: `Ohmsches Gesetz: I = U / R = ${u} / ${r} = ${i} A.`
+            };
+          },
+          () => {
+            const f1 = pick([20, 30, 40, 50]);
+            const l1 = pick([2, 3, 4]);
+            const l2 = pick([1, 2, 5]);
+            const f2 = (f1 * l1) / l2;
+            if (!Number.isInteger(f2)) {
+              return {
+                prompt: `Ein Körper der Masse m = 5 kg wird mit a = 4 m/s² beschleunigt. Wie groß ist die wirkende Kraft F?`,
+                options: shuffle(['20 N', '9 N', '1,25 N', '40 N']),
+                answer: '20 N',
+                explanation: '2. Newtonsches Gesetz: F = m × a = 5 kg × 4 m/s² = 20 N.'
+              };
+            }
+            return {
+              prompt: `Hebelgesetz: Auf der linken Seite wirkt F1 = ${f1} N am Hebelarm l1 = ${l1} m. Welche Kraft F2 wird rechts am Hebelarm l2 = ${l2} m für Gleichgewicht benötigt?`,
+              options: shuffle([`${f2} N`, `${f1} N`, `${f2 + 10} N`, `${Math.max(5, f2 - 10)} N`]),
+              answer: `${f2} N`,
+              explanation: `F1 × l1 = F2 × l2 -> F2 = (${f1} × ${l1}) / ${l2} = ${f2} N.`
+            };
+          },
+          () => {
+            const f = pick([100, 200, 400, 500]);
+            const s = pick([2, 4, 5, 10]);
+            const w = f * s;
+            return {
+              prompt: `Welche mechanische Arbeit W wird verrichtet, wenn eine Kraft von ${f} N einen Körper über eine Strecke von ${s} m bewegt?`,
+              options: shuffle([`${w} J`, `${f / s} J`, `${w * 2} J`, `${f + s} J`]),
+              answer: `${w} J`,
+              explanation: `W = F × s = ${f} N × ${s} m = ${w} Nm (Joule).`
+            };
+          },
+          () => ({
+            prompt: `Warum sinkt der Luftdruck mit zunehmender Flughöhe?`,
+            options: shuffle([
+              'Weil die Gewichtskraft der darüberliegenden Luftsäule abnimmt',
+              'Weil die Temperatur in der Atmosphäre immer steigt',
+              'Weil der Sauerstoffgehalt prozentual stark abnimmt',
+              'Weil die Erdanziehungskraft in 10 km Höhe fast Null ist'
+            ]),
+            answer: 'Weil die Gewichtskraft der darüberliegenden Luftsäule abnimmt',
+            explanation: 'Luftdruck entsteht durch das Gewicht der über einem Punkt befindlichen Luftsäule. Mit steigender Höhe wird diese Säule kürzer und leichter.'
+          })
+        ];
+        const chosen = pick(bank)();
+        return { id, category: catId, difficulty, type: 'mc', ...chosen };
+      }
+
+      if (catId === 'tech') {
+        const sub = randInt(1, 3);
+        if (sub === 1) {
+          const gears = level === 1 ? randInt(3, 5) : randInt(4, 9);
+          const firstDir = pick(['im Uhrzeigersinn', 'gegen den Uhrzeigersinn']);
+          const same = gears % 2 === 1;
+          const ans = same ? firstDir : (firstDir === 'im Uhrzeigersinn' ? 'gegen den Uhrzeigersinn' : 'im Uhrzeigersinn');
+          return {
+            id, category: catId, difficulty, type: 'mc',
+            prompt: `${gears} Zahnräder sind in einer Reihe direkt ineinander verzahnt. Das 1. Rad dreht sich ${firstDir}. In welche Richtung dreht sich das ${gears}. Rad?`,
+            options: shuffle(['im Uhrzeigersinn', 'gegen den Uhrzeigersinn', 'Es blockiert', 'Steht still']),
+            answer: ans,
+            explanation: `Bei direkter Verzahnung wechselt die Drehrichtung bei jedem Rad. Ungerade Anzahl (${gears}) = gleiche Drehrichtung wie Rad 1.`
+          };
+        } else if (sub === 2) {
+          const z1 = pick([10, 12, 16, 20]);
+          const z2 = z1 * pick([2, 3, 4]);
+          const rpm1 = pick([600, 900, 1200]);
+          const rpm2 = Math.round((rpm1 * z1) / z2);
+          return {
+            id, category: catId, difficulty, type: 'mc',
+            prompt: `Zahnrad A (${z1} Zähne, ${rpm1} U/min) treibt Zahnrad B (${z2} Zähne) an. Mit welcher Drehzahl dreht sich Rad B?`,
+            options: shuffle([`${rpm2} U/min`, `${rpm1} U/min`, `${rpm2 * 2} U/min`, `${Math.round(rpm1 * (z2 / z1))} U/min`]),
+            answer: `${rpm2} U/min`,
+            explanation: `Übersetzungsverhältnis: n2 = n1 × (z1 / z2) = ${rpm1} × (${z1}/${z2}) = ${rpm2} U/min.`
+          };
+        } else {
+          const load = pick([100, 160, 200, 400]);
+          const ropes = pick([2, 4]);
+          const ans = load / ropes;
+          return {
+            id, category: catId, difficulty, type: 'mc',
+            prompt: `Ein Flaschenzug besitzt ${ropes} tragende Seile. Welche Zugkraft (ohne Reibung) wird benötigt, um eine Last von ${load} N zu halten?`,
+            options: shuffle([`${ans} N`, `${load} N`, `${ans / 2} N`, `${load * ropes} N`]),
+            answer: `${ans} N`,
+            explanation: `Die Gewichtskraft verteilt sich gleichmäßig auf alle tragenden Seile: ${load} N / ${ropes} = ${ans} N.`
+          };
+        }
+      }
+
+      if (catId === 'spatial') {
+        const startHdg = randInt(0, 35) * 10;
+        const turnDir = pick(['Rechtskurve', 'Linkskurve']);
+        const delta = level === 1 ? pick([30, 45, 90, 120]) : level === 2 ? pick([65, 115, 135, 150]) : pick([145, 175, 210, 245]);
+        let newHdg = turnDir === 'Rechtskurve' ? startHdg + delta : startHdg - delta;
+        newHdg = ((newHdg % 360) + 360) % 360;
+        const fmt = n => String(n === 0 ? 360 : n).padStart(3, '0') + '°';
+        return {
+          id, category: catId, difficulty, type: 'mc',
+          prompt: `Du fliegst Steuerkurs ${fmt(startHdg)} und leitest eine ${turnDir} um ${delta}° ein. Welcher neue Kurs liegt an?`,
+          options: shuffle([fmt(newHdg), fmt((newHdg + 20) % 360), fmt((newHdg + 340) % 360), fmt((newHdg + 180) % 360)]),
+          answer: fmt(newHdg),
+          explanation: `${fmt(startHdg)} ${turnDir === 'Rechtskurve' ? '+' : '−'} ${delta}° = ${newHdg}° (auf 360°-Kompasskreis normiert: ${fmt(newHdg)}).`
+        };
+      }
+
+      if (catId === 'memory') {
+        const len = level === 1 ? 5 : level === 2 ? 7 : 9;
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let seq = '';
+        for (let i = 0; i < len; i++) seq += chars[randInt(0, chars.length - 1)];
+        return {
+          id, category: catId, difficulty, type: 'memory',
+          prompt: 'Präge dir die folgende Code-Folge genau ein!',
+          memoryText: seq,
+          showMs: level === 1 ? 3500 : level === 2 ? 3000 : 2500,
+          answer: seq,
+          explanation: `Die korrekte Folge lautete "${seq}". Nutze Chunking (z.B. in 2er- oder 3er-Blöcken merken).`
+        };
+      }
+
+      if (catId === 'concentration') {
+        const len = level === 1 ? 7 : level === 2 ? 9 : 11;
+        const pool = '0123456789ABCDEFHKLMNPQRSTVWXYZ';
+        let s1 = '';
+        for (let i = 0; i < len; i++) s1 += pool[randInt(0, pool.length - 1)];
+        const isDifferent = Math.random() < 0.55;
+        let s2 = s1;
+        let diffPos = -1;
+        if (isDifferent) {
+          diffPos = randInt(0, len - 1);
+          let replacement = pool[randInt(0, pool.length - 1)];
+          while (replacement === s1[diffPos]) replacement = pool[randInt(0, pool.length - 1)];
+          s2 = s1.slice(0, diffPos) + replacement + s1.slice(diffPos + 1);
+        }
+        return {
+          id, category: catId, difficulty, type: 'mc',
+          prompt: `Sind die beiden Zeichenfolgen exakt identisch?\nA: ${s1}\nB: ${s2}`,
+          options: ['Identisch', 'Abweichung vorhanden'],
+          answer: isDifferent ? 'Abweichung vorhanden' : 'Identisch',
+          explanation: isDifferent
+            ? `Es gibt eine Abweichung an Stelle ${diffPos + 1}: "${s1[diffPos]}" vs. "${s2[diffPos]}".`
+            : 'Beide Zeichenfolgen stimmen Zeichen für Zeichen überein.'
+        };
+      }
+
+      if (catId === 'english') {
+        const bank = [
+          {
+            prompt: 'Which word is the closest synonym for "mandatory"?',
+            options: shuffle(['compulsory', 'optional', 'temporary', 'flexible']),
+            answer: 'compulsory',
+            explanation: '"mandatory" und "compulsory" bedeuten beide "verpflichtend / vorgeschrieben".'
+          },
+          {
+            prompt: 'Complete the sentence: "The aircraft ____ cleared for takeoff by the tower."',
+            options: shuffle(['was', 'were', 'are', 'have']),
+            answer: 'was',
+            explanation: 'Singular Subjekt ("The aircraft") im Passiv der Vergangenheit -> "was cleared".'
+          },
+          {
+            prompt: 'What is the opposite (antonym) of "accelerate"?',
+            options: shuffle(['decelerate', 'climb', 'maintain', 'proceed']),
+            answer: 'decelerate',
+            explanation: '"accelerate" = beschleunigen, "decelerate" = abbremsen / verzögern.'
+          },
+          {
+            prompt: 'What does "visibility" mean in an aviation weather report (METAR)?',
+            options: shuffle(['Sichtweite', 'Windgeschwindigkeit', 'Wolkendecke', 'Luftdruck']),
+            answer: 'Sichtweite',
+            explanation: '"Visibility" bezeichnet die horizontale Sichtweite am Boden oder im Flug.'
+          },
+          {
+            prompt: 'Choose the correct form: "If the weather ____ worse, we will divert."',
+            options: shuffle(['gets', 'got', 'will get', 'getting']),
+            answer: 'gets',
+            explanation: 'If-Satz Typ 1: If + Simple Present ("gets"), Hauptsatz mit "will".'
+          }
+        ];
+        return { id, category: catId, difficulty, type: 'mc', ...pick(bank) };
+      }
+
+      return generateTask('math', difficulty);
+    }
+
+    // =========================================================================
+    // 4. LERNHILFEN & STRATEGIEN INHALTE
+    // =========================================================================
+    const GUIDES = [
+      {
+        catId: 'math',
+        title: 'Kopfrechnen & Aviation-Mathematik unter Zeitdruck',
+        desc: 'Wie du Prozent-, Geschwindigkeits- und Multiplikationsaufgaben ohne Taschenrechner blitzschnell löst.',
+        steps: [
+          'Zahlen zerlegen: 24 × 15 = 24 × 10 + 24 × 5 = 240 + 120 = 360.',
+          'Für NM/Minuten: Immer auf Stundenbrüche umrechnen (15 min = 1/4, 20 min = 1/3, 30 min = 1/2).',
+          'Bei Prozentrechnung erst 10 % oder 1 % bestimmen und hochrechnen.'
+        ],
+        example: '180 kt für 20 min = 180 × (1/3) = 60 NM.',
+        mistakes: 'Einheiten vergessen (Minuten vs. Stunden) oder sich bei hohen Zahlen festbeißen statt zu überschlagen.',
+        tips: 'Ausschlussverfahren nutzen: Oft reicht die letzte Ziffer oder die grobe Größenordnung, um 2–3 falsche Optionen zu streichen.'
+      },
+      {
+        catId: 'physics',
+        title: 'Physikalische Zusammenhänge & Einheitenkontrolle',
+        desc: 'Sichere Anwendung von Ohmschem Gesetz, Hebelgesetz, Newton und Druckformeln.',
+        steps: [
+          'Gegebene und gesuchte Größe mit Einheit herausschreiben.',
+          'Formel prüfen: F = m·a, I = U/R, W = F·s, F1·l1 = F2·l2.',
+          'Ergebnis auf Plausibilität testen (z. B. größerer Widerstand = kleinerer Strom).'
+        ],
+        example: 'U = 24 V, R = 6 Ω -> I = 24 / 6 = 4 A.',
+        mistakes: 'Formel falsch umstellen oder kW/W bzw. cm/m verwechseln.',
+        tips: 'Merke dir das Formeldreieck (U oben, R und I unten) für sofortigen Zugriff.'
+      },
+      {
+        catId: 'tech',
+        title: 'Mechanik, Zahnräder & Flaschenzüge systematisch lösen',
+        desc: 'Ursache-Wirkungs-Prinzipien in wenigen Sekunden durchschauen.',
+        steps: [
+          'Bei Zahnradreihen: Ungerade Anzahl = gleiche Drehrichtung wie Rad 1, gerade = entgegengesetzt.',
+          'Übersetzung: Großes Rad dreht langsamer als kleines Rad.',
+          'Flaschenzug: Zähle nur die Seile, die direkt an der beweglichen Last ziehen.'
+        ],
+        example: '5 Zahnräder in Reihe -> Rad 5 dreht genauso wie Rad 1.',
+        mistakes: 'Das Zugseil, an dem nach unten gezogen wird, fälschlich als tragendes Seil mitzählen.',
+        tips: 'Pfeile im Kopf einzeichnen und immer vom Antrieb zur Last arbeiten.'
+      },
+      {
+        catId: 'spatial',
+        title: 'Räumliches Denken & Steuerkurs-Berechnung',
+        desc: 'Sichere Orientierung im 360°-Kompasskreis und mentale Rotation.',
+        steps: [
+          'Rechtskurve = Kurs addieren (+), Linkskurve = Kurs subtrahieren (−).',
+          'Bei Überschreitung von 360° ziehst du 360 ab; unter 0° addierst du 360.',
+          'Große Kurven (z. B. 180°) direkt als Gegenkurs ablesen.'
+        ],
+        example: 'Kurs 020°, Linkskurve 50° -> 20 − 50 = −30 -> −30 + 360 = 330°.',
+        mistakes: 'Links und rechts bei der Kurvenrechnung verwechseln.',
+        tips: 'Stell dir das Zifferblatt einer Uhr vor: 12 = 360°, 3 = 090°, 6 = 180°, 9 = 270°.'
+      },
+      {
+        catId: 'memory',
+        title: 'Merkfähigkeit & Chunking-Technik',
+        desc: 'Wie du lange Zahlen- und Callsign-Folgen zuverlässig im Kurzzeitgedächtnis hältst.',
+        steps: [
+          'Chunking: Zerlege 8 Zeichen in 2er- oder 3er-Gruppen (z. B. AB7-9K2).',
+          'Rhythmus nutzen: Sprich dir die Blöcke innerlich laut vor.',
+          'Sofort nach Ausblendung eintippen, bevor du abgelenkt wirst.'
+        ],
+        example: 'L4K9P2 -> "L4 – K9 – P2" (3 einfache Einheiten statt 6).',
+        mistakes: 'Alle Zeichen einzeln als endlose Kette lesen.',
+        tips: 'Verbinde Buchstabenpaare blitzschnell mit vertrauten Abkürzungen.'
+      },
+      {
+        catId: 'concentration',
+        title: 'Konzentration & Fehlererkennung',
+        desc: 'Gleichmäßig schnell und fehlerfrei Zeichenketten abgleichen.',
+        steps: [
+          'Vergleiche in kleinen Blöcken (3 Zeichen links, Mitte, rechts).',
+          'Achte besonders auf ähnlich aussehende Zeichen: 0/O, 8/B, 5/S, 2/Z.',
+          'Sobald du eine Abweichung findest, sofort entscheiden.'
+        ],
+        example: 'Q8B7X2 vs. Q8B7Z2 -> erst Q8B, dann 7X2 vs. 7Z2 -> sofort erkannt!',
+        mistakes: 'Zu schnell drüberfliegen und ähnliche Zeichen "korrigiert" lesen.',
+        tips: 'Geschwindigkeit entsteht durch Struktur, nicht durch Hektik.'
+      },
+      {
+        catId: 'english',
+        title: 'Aviation-Englisch & Grammatik-Shortcuts',
+        desc: 'Typische Prüfungsfallen in Wortschatz und Satzbau sicher umgehen.',
+        steps: [
+          'Signalwörter in der Frage suchen (if, since, yesterday, mandatory).',
+          'Zeitform prüfen: Simple Present, Past Simple oder Passiv?',
+          'Synonyme/Antonyme über Wortstämme ableiten (de- = gegen/vermindern).'
+        ],
+        example: '"accelerate" vs. "decelerate" (Präfix "de-" kehrt die Bedeutung um).',
+        mistakes: 'Falsche Freunde (False Friends) wie "actually" (eigentlich, nicht aktuell).',
+        tips: 'Lies den fertigen Satz mit deiner gewählten Option im Kopf einmal flüssig durch.'
+      },
+      {
+        catId: 'psychomotor',
+        title: 'Psychomotorik & Reaktionsoptimierung',
+        desc: 'Schnelle Auge-Hand-Koordination bei Zielklick- und Tracking-Aufgaben.',
+        steps: [
+          'Blick auf das Zentrum des Feldes richten (peripheres Sehen nutzen).',
+          'Hand locker auf der Maus halten, nicht verkrampfen.',
+          'Präzision vor überhasteten Fehlklicks priorisieren.'
+        ],
+        example: 'Unter 450 ms pro Zielklick gilt in dieser Übung als sehr stark.',
+        mistakes: 'Mit den Augen die Ecken einzeln abscannen statt aus der Mitte zu reagieren.',
+        tips: 'Regelmäßige kurze Einheiten (3–5 Min.) wirken besser als langes Durchpowern.'
+      },
+      {
+        catId: 'multitask',
+        title: 'Multitasking & Priorisierung (Cockpit-Prinzip)',
+        desc: 'Umgang mit parallelen Informationskanälen ohne Blockade.',
+        steps: [
+          'Rechnen starten, aber Warnsignale (MASTER WARN) sofort als Priorität 1 abarbeiten.',
+          'Zwischenergebnis im Kopf "parken", Warnbutton klicken, sofort weiterrechnen.',
+          'Ruhig bleiben – Stress kostet mehr Zeit als die Aufgabe selbst.'
+        ],
+        example: 'Aviate, Navigate, Communicate: Erst das kritische Signal, dann die Nebenaufgabe.',
+        mistakes: 'Sich komplett in der Rechenaufgabe verlieren und das Signal übersehen.',
+        tips: 'Übe bewusst den schnellen Fokuswechsel zwischen Text und Warnlampe.'
+      }
+    ];
+
+    // =========================================================================
+    // 5. NAVIGATION & SEITEN-RENDERING
+    // =========================================================================
+    function navigateTo(page, param = null) {
+      clearAllTimers();
+      currentPage = page;
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.page === page);
+      });
+      // Mobile Menü nach Klick schließen
+      const nav = document.getElementById('main-nav');
+      if (window.innerWidth < 1024) nav.classList.add('hidden');
+
+      const titleEl = document.getElementById('page-title');
+      const subEl = document.getElementById('page-subtitle');
+
+      if (page === 'dashboard') {
+        titleEl.textContent = 'Dashboard & Leistungsübersicht';
+        subEl.textContent = 'Dein persönlicher Trainingsfortschritt für das Auswahlverfahren';
+        renderDashboard();
+      } else if (page === 'training') {
+        if (param) {
+          currentTrainingCat = param;
+          const cat = CATEGORIES.find(c => c.id === param);
+          titleEl.textContent = `${cat.code}. ${cat.name}`;
+          subEl.textContent = 'Einzeltraining mit Sofort-Feedback und Erklärung';
+          renderTrainingView(cat);
+        } else {
+          currentTrainingCat = null;
+          titleEl.textContent = 'Trainingsbereiche';
+          subEl.textContent = 'Wähle einen Bereich für gezieltes Training auf Prüfungsniveau';
+          renderTrainingHub();
+        }
+      } else if (page === 'guides') {
+        titleEl.textContent = 'Lernhilfen & Strategien';
+        subEl.textContent = 'Systematische Lösungsprinzipien für schnelles & sicheres Arbeiten';
+        renderGuides(param);
+      } else if (page === 'exam') {
+        titleEl.textContent = 'Prüfungssimulation (Trainingssimulation)';
+        subEl.textContent = 'Zufällige Aufgabenmischung unter Zeitdruck ohne Lernhilfen';
+        renderExamSetup();
+      }
+      updateTopBar();
+    }
+
+    // -------------------------------------------------------------------------
+    // SEITE 1: DASHBOARD
+    // -------------------------------------------------------------------------
+    function renderDashboard() {
+      const container = document.getElementById('content-area');
+      const hist = appData.history;
+      const total = hist.length;
+      const correct = hist.filter(h => h.correct).length;
+      const wrong = total - correct;
+      const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const avgTime = total > 0 ? (hist.reduce((s, h) => s + (h.timeMs || 0), 0) / total / 1000).toFixed(1) : '0.0';
+      const totalTimeMin = total > 0 ? Math.round(hist.reduce((s, h) => s + (h.timeMs || 0), 0) / 60000) : 0;
+      const bestExam = appData.exams.length > 0 ? Math.max(...appData.exams.map(e => Math.round((e.correct / e.total) * 100))) : null;
+
+      // Kategorien-Statistik
+      const catStats = CATEGORIES.map(cat => {
+        const items = hist.filter(h => h.category === cat.id);
+        const c = items.filter(h => h.correct).length;
+        const acc = items.length > 0 ? Math.round((c / items.length) * 100) : null;
+        return { ...cat, total: items.length, correct: c, accuracy: acc };
+      });
+      const practiced = catStats.filter(c => c.total > 0);
+      const strongest = practiced.length ? practiced.reduce((a, b) => a.accuracy >= b.accuracy ? a : b) : null;
+      const weakest = practiced.length ? practiced.reduce((a, b) => a.accuracy <= b.accuracy ? a : b) : null;
+      const progressPct = Math.min(100, Math.round((practiced.length / CATEGORIES.length) * 100));
+
+      container.innerHTML = `
+        <div class="fade-in space-y-6">
+          <!-- Info Banner Perzentil-Hinweis -->
+          <div class="rounded-2xl border border-cyan-500/30 bg-cyan-950/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm text-cyan-100 leading-relaxed">
+              <strong class="text-cyan-300">Transparenz-Hinweis:</strong> Die angezeigten Prozentwerte sind deine <strong>eigene Trefferquote</strong> – kein erfundenes DLR-Perzentil gegenüber anderen Bewerbern.
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button id="btn-export-json" class="rounded-lg bg-navy-800 border border-slate-600 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-cyan-400">JSON Export</button>
+              <label class="cursor-pointer rounded-lg bg-navy-800 border border-slate-600 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-cyan-400">
+                JSON Import
+                <input id="input-import-json" type="file" accept=".json" class="hidden" />
+              </label>
+              <button id="btn-reset-data" class="rounded-lg bg-rose-950/70 border border-rose-500/40 px-3 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-900">Reset</button>
+            </div>
+          </div>
+
+          <!-- KPI Karten -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="cockpit-card rounded-2xl p-5">
+              <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Gesamtfortschritt</div>
+              <div class="mt-2 text-3xl font-extrabold font-mono text-cyan-400">${progressPct}%</div>
+              <div class="mt-1 text-xs text-slate-500">${practiced.length} / ${CATEGORIES.length} Bereiche geübt</div>
+            </div>
+            <div class="cockpit-card rounded-2xl p-5">
+              <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Trefferquote</div>
+              <div class="mt-2 text-3xl font-extrabold font-mono text-emerald-400">${accuracy}%</div>
+              <div class="mt-1 text-xs text-slate-500">${correct} richtig / ${wrong} falsch</div>
+            </div>
+            <div class="cockpit-card rounded-2xl p-5">
+              <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Bearbeitungszeit (Ø)</div>
+              <div class="mt-2 text-3xl font-extrabold font-mono text-white">${avgTime}s</div>
+              <div class="mt-1 text-xs text-slate-500">Gesamt: ${totalTimeMin} Min. Training</div>
+            </div>
+            <div class="cockpit-card rounded-2xl p-5">
+              <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Beste Prüfung</div>
+              <div class="mt-2 text-3xl font-extrabold font-mono text-amber-400">${bestExam !== null ? bestExam + '%' : '—'}</div>
+              <div class="mt-1 text-xs text-slate-500">${appData.exams.length} Prüfung(en) absolviert</div>
+            </div>
+          </div>
+
+          <!-- Diagramm & Empfehlung -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="cockpit-card rounded-2xl p-5 lg:col-span-2 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-base font-bold text-white">Leistungsentwicklung</h3>
+                  <p class="text-xs text-slate-400">Trefferquote der letzten Trainingseinheiten</p>
+                </div>
+                <span class="text-xs font-mono text-cyan-400">${total} Datenpunkte</span>
+              </div>
+              <div class="relative h-56 w-full flex items-center justify-center bg-navy-950/60 rounded-xl border border-slate-800/80 p-3">
+                <canvas id="perf-chart" class="w-full h-full"></canvas>
+              </div>
+            </div>
+
+            <div class="cockpit-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+              <div>
+                <h3 class="text-base font-bold text-white mb-3">Analyse &amp; Empfehlung</h3>
+                <div class="space-y-3 text-sm">
+                  <div class="rounded-xl bg-emerald-950/30 border border-emerald-500/20 p-3">
+                    <div class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">Stärkster Bereich</div>
+                    <div class="mt-1 font-semibold text-white">${strongest ? `${strongest.short} (${strongest.accuracy}%)` : 'Noch keine Daten'}</div>
+                  </div>
+                  <div class="rounded-xl bg-rose-950/30 border border-rose-500/20 p-3">
+                    <div class="text-[11px] uppercase tracking-wider text-rose-400 font-semibold">Schwächster Bereich</div>
+                    <div class="mt-1 font-semibold text-white">${weakest ? `${weakest.short} (${weakest.accuracy}%)` : 'Noch keine Daten'}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="rounded-xl bg-navy-800 border border-cyan-500/30 p-3">
+                <div class="text-xs text-cyan-300 font-semibold">Nächster Schritt</div>
+                <p class="mt-1 text-xs text-slate-300">
+                  ${weakest
+                    ? `Trainiere als Nächstes <strong>${weakest.short}</strong>, um deine Quote anzuheben.`
+                    : 'Starte dein erstes Modul im Bereich Trainingsbereiche oder teste dich in der Prüfungssimulation.'}
+                </p>
+                <button onclick="navigateTo('training', '${weakest ? weakest.id : 'math'}')" class="mt-3 w-full rounded-lg bg-cyan-600 hover:bg-cyan-500 py-2 text-xs font-bold text-white transition">
+                  Jetzt trainieren →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Einzelbewertung aller Bereiche -->
+          <div class="cockpit-card rounded-2xl p-6">
+            <h3 class="text-base font-bold text-white mb-4">Leistung nach Testbereich</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${catStats.map(c => `
+                <div class="rounded-xl bg-navy-900/80 border border-slate-800 p-4 hover:border-cyan-500/40 transition cursor-pointer" onclick="navigateTo('training', '${c.id}')">
+                  <div class="flex items-center justify-between text-sm">
+                    <span class="font-semibold text-slate-200">${c.code}. ${c.short}</span>
+                    <span class="font-mono font-bold ${c.accuracy === null ? 'text-slate-500' : c.accuracy >= 75 ? 'text-emerald-400' : c.accuracy >= 50 ? 'text-amber-400' : 'text-rose-400'}">
+                      ${c.accuracy !== null ? c.accuracy + '%' : '—'}
+                    </span>
+                  </div>
+                  <div class="mt-2.5 h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-500" style="width: ${c.accuracy || 0}%; background-color: ${c.color};"></div>
+                  </div>
+                  <div class="mt-2 flex justify-between text-[11px] text-slate-500 font-mono">
+                    <span>${c.total} Aufgaben</span>
+                    <span>${c.correct} richtig</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Canvas Chart zeichnen
+      drawPerfChart(hist);
+
+      // Export / Import / Reset Events
+      document.getElementById('btn-export-json').onclick = () => {
+        const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `dlr-flightprep-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Trainingsdaten als JSON exportiert.', 'success');
+      };
+
+      document.getElementById('input-import-json').onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!Array.isArray(parsed.history)) throw new Error('Ungültiges Format');
+            appData = parsed;
+            saveData(appData);
+            showToast('Daten erfolgreich importiert!', 'success');
+            navigateTo('dashboard');
+          } catch (err) {
+            showToast('Fehler beim Import: Ungültige JSON-Datei.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      document.getElementById('btn-reset-data').onclick = () => {
+        showConfirm('Daten zurücksetzen', 'Möchtest du wirklich alle gespeicherten Trainingsergebnisse und Prüfungen dauerhaft löschen?', () => {
+          appData = createEmptyData();
+          saveData(appData);
+          showToast('Alle Daten wurden zurückgesetzt.', 'info');
+          navigateTo('dashboard');
+        });
+      };
+    }
+
+    function drawPerfChart(hist) {
+      const canvas = document.getElementById('perf-chart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(300, rect.width - 24);
+      canvas.height = Math.max(160, rect.height - 24);
+
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Gitterlinien
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = 18 + (i * (h - 38)) / 4;
+        ctx.beginPath(); ctx.moveTo(36, y); ctx.lineTo(w - 14, y); ctx.stroke();
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px JetBrains Mono';
+        ctx.fillText(`${100 - i * 25}%`, 2, y + 3);
+      }
+
+      if (hist.length === 0) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '13px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('Noch keine Trainingsdaten vorhanden – absolviere erste Aufgaben!', w / 2, h / 2);
+        return;
+      }
+
+      // Gleitende Trefferquote in Blöcken (max. 12 Punkte)
+      const slice = hist.slice(-60);
+      const chunkSize = Math.max(1, Math.ceil(slice.length / 10));
+      const points = [];
+      for (let i = 0; i < slice.length; i += chunkSize) {
+        const ch = slice.slice(i, i + chunkSize);
+        const acc = Math.round((ch.filter(x => x.correct).length / ch.length) * 100);
+        points.push(acc);
+      }
+      if (points.length === 1) points.push(points[0]);
+
+      const stepX = (w - 56) / (points.length - 1);
+      ctx.beginPath();
+      points.forEach((p, idx) => {
+        const x = 38 + idx * stepX;
+        const y = 18 + ((100 - p) / 100) * (h - 38);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Punkte
+      points.forEach((p, idx) => {
+        const x = 38 + idx * stepX;
+        const y = 18 + ((100 - p) / 100) * (h - 38);
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#06b6d4';
+        ctx.fill();
+        ctx.strokeStyle = '#0a1120';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // SEITE 2: TRAININGSBEREICHE HUB
+    // -------------------------------------------------------------------------
+    function renderTrainingHub() {
+      const container = document.getElementById('content-area');
+      container.innerHTML = `
+        <div class="fade-in grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          ${CATEGORIES.map(cat => {
+            const items = appData.history.filter(h => h.category === cat.id);
+            const acc = items.length ? Math.round((items.filter(x => x.correct).length / items.length) * 100) : null;
+            return `
+              <div class="cockpit-card rounded-2xl p-6 flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg font-mono font-bold text-sm text-navy-950" style="background:${cat.color}">${cat.code}</span>
+                    <span class="text-xs font-mono text-slate-400">${acc !== null ? `Quote: ${acc}%` : 'Neu'}</span>
+                  </div>
+                  <h3 class="mt-4 text-lg font-bold text-white">${cat.name}</h3>
+                  <p class="mt-2 text-xs text-slate-400 leading-relaxed">${cat.desc}</p>
+                </div>
+                <div class="flex gap-2 pt-2">
+                  <button onclick="navigateTo('training', '${cat.id}')" class="flex-1 rounded-xl bg-cyan-600 hover:bg-cyan-500 py-2.5 text-xs font-bold text-white transition">Training starten</button>
+                  <button onclick="navigateTo('guides', '${cat.id}')" class="rounded-xl border border-slate-700 hover:border-cyan-400 px-3 py-2.5 text-xs font-semibold text-slate-300 transition">Lernhilfe</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // SEITE 2b: EINZELNE TRAININGSANSICHT
+    // -------------------------------------------------------------------------
+    function renderTrainingView(cat) {
+      const container = document.getElementById('content-area');
+      const items = appData.history.filter(h => h.category === cat.id);
+      const correct = items.filter(x => x.correct).length;
+      const acc = items.length ? Math.round((correct / items.length) * 100) : 0;
+
+      container.innerHTML = `
+        <div class="fade-in space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button onclick="navigateTo('training')" class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-800">← Alle Bereiche</button>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-400">Schwierigkeit:</span>
+              <select id="train-difficulty" class="rounded-lg bg-navy-800 border border-slate-600 px-3 py-1.5 text-xs text-white focus:border-cyan-400 outline-none">
+                ${DIFFICULTIES.map(d => `<option value="${d.id}" ${d.id === currentDifficulty ? 'selected' : ''}>${d.label}</option>`).join('')}
+              </select>
+              <button onclick="navigateTo('guides', '${cat.id}')" class="rounded-lg border border-cyan-500/40 bg-cyan-950/40 px-3 py-1.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-900/50">Lernhilfe öffnen</button>
+            </div>
+          </div>
+
+          <!-- Info Card -->
+          <div class="cockpit-card rounded-2xl p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 space-y-2 text-sm">
+              <h3 class="text-lg font-bold text-white">${cat.name}</h3>
+              <p class="text-slate-300"><strong class="text-cyan-400">Getestete Fähigkeit:</strong> ${cat.skill}</p>
+              <p class="text-slate-400"><strong class="text-slate-200">Regeln:</strong> ${cat.rules}</p>
+              <div class="mt-3 rounded-xl bg-navy-950/70 border border-slate-800 p-3 text-xs">
+                <span class="text-cyan-400 font-semibold">Beispiel:</span> ${cat.example}<br/>
+                <span class="text-emerald-400 font-semibold">Lösungsweg:</span> ${cat.exampleSol}
+              </div>
+            </div>
+            <div class="rounded-xl bg-navy-900 border border-slate-800 p-4 flex flex-col justify-center gap-2 text-center">
+              <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Deine Statistik</div>
+              <div class="text-4xl font-extrabold font-mono text-cyan-400">${items.length ? acc + '%' : '—'}</div>
+              <div class="text-xs text-slate-400 font-mono">${correct} von ${items.length} richtig</div>
+              <button id="btn-start-session" class="mt-3 w-full rounded-xl bg-cyan-600 hover:bg-cyan-500 py-2.5 text-sm font-bold text-white transition">
+                Übung starten
+              </button>
+            </div>
+          </div>
+
+          <!-- Aktiver Übungsbereich -->
+          <div id="training-arena" class="cockpit-card rounded-2xl p-6 hidden"></div>
+        </div>
+      `;
+
+      document.getElementById('train-difficulty').onchange = (e) => {
+        currentDifficulty = e.target.value;
+      };
+      document.getElementById('btn-start-session').onclick = () => {
+        const arena = document.getElementById('training-arena');
+        arena.classList.remove('hidden');
+        if (cat.id === 'psychomotor') runPsychomotorArena(arena);
+        else if (cat.id === 'multitask') runMultitaskArena(arena);
+        else runStandardQuestion(arena, cat);
+      };
+    }
+
+    function runStandardQuestion(arena, cat) {
+      clearAllTimers();
+      const task = generateTask(cat.id, currentDifficulty);
+      const startTime = Date.now();
+
+      if (task.type === 'memory') {
+        arena.innerHTML = `
+          <div class="text-center space-y-5 py-6">
+            <div class="text-xs font-mono text-cyan-400 uppercase tracking-widest">Merkphase – Präge dir den Code ein</div>
+            <div class="inline-block rounded-2xl bg-navy-950 border-2 border-cyan-500 px-10 py-6 text-4xl font-mono font-bold tracking-[0.25em] text-white">${task.memoryText}</div>
+            <p class="text-xs text-slate-400">Wird in wenigen Sekunden ausgeblendet...</p>
+          </div>
+        `;
+        const t = setTimeout(() => {
+          arena.innerHTML = `
+            <div class="max-w-md mx-auto space-y-4 py-4">
+              <h4 class="text-base font-bold text-white text-center">Gib die gemerkte Zeichenfolge ein:</h4>
+              <input id="mem-input" type="text" autocomplete="off" placeholder="z.B. A7K9P" class="w-full rounded-xl bg-navy-950 border border-slate-600 px-4 py-3 text-center text-xl font-mono tracking-widest uppercase text-white focus:border-cyan-400 outline-none" />
+              <button id="mem-submit" class="w-full rounded-xl bg-cyan-600 hover:bg-cyan-500 py-3 font-bold text-white">Antwort prüfen</button>
+              <div id="feedback-box"></div>
+            </div>
+          `;
+          const inp = document.getElementById('mem-input');
+          inp.focus();
+          const submit = () => {
+            const val = inp.value.trim().toUpperCase();
+            const isOk = val === task.answer;
+            const timeMs = Date.now() - startTime;
+            recordAnswer(cat.id, currentDifficulty, isOk, timeMs, 'training', val, task.answer, task.explanation);
+            showInlineFeedback(arena, cat, isOk, val || '(leer)', task.answer, task.explanation, timeMs);
+          };
+          document.getElementById('mem-submit').onclick = submit;
+          inp.onkeydown = e => { if (e.key === 'Enter') submit(); };
+        }, task.showMs);
+        activeTimers.push(t);
+        return;
+      }
+
+      // Multiple-Choice Aufgabe
+      arena.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+            <span>SCHWIERIGKEIT: ${DIFFICULTIES.find(d => d.id === currentDifficulty).label.toUpperCase()}</span>
+            <span id="live-timer">0.0s</span>
+          </div>
+          <div class="rounded-xl bg-navy-950 border border-slate-800 p-6 text-lg font-semibold text-white whitespace-pre-line leading-relaxed">
+            ${task.prompt}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="options-grid">
+            ${task.options.map(opt => `
+              <button data-opt="${opt.replace(/"/g, '&quot;')}" class="opt-btn rounded-xl border border-slate-700 bg-navy-900 hover:border-cyan-400 hover:bg-navy-800 p-4 text-left text-sm font-semibold text-slate-100 transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="feedback-box"></div>
+        </div>
+      `;
+
+      const timerInt = setInterval(() => {
+        const el = document.getElementById('live-timer');
+        if (el) el.textContent = ((Date.now() - startTime) / 1000).toFixed(1) + 's';
+      }, 100);
+      activeTimers.push(timerInt);
+
+      document.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.onclick = () => {
+          clearInterval(timerInt);
+          const chosen = btn.dataset.opt;
+          const isOk = chosen === task.answer;
+          const timeMs = Date.now() - startTime;
+          document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+          recordAnswer(cat.id, currentDifficulty, isOk, timeMs, 'training', chosen, task.answer, task.explanation);
+          showInlineFeedback(arena, cat, isOk, chosen, task.answer, task.explanation, timeMs);
+        };
+      });
+    }
+
+    function showInlineFeedback(arena, cat, isOk, userAns, correctAns, explanation, timeMs) {
+      const box = document.getElementById('feedback-box');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="mt-4 rounded-xl border p-4 fade-in ${isOk ? 'border-emerald-500/40 bg-emerald-950/30' : 'border-rose-500/40 bg-rose-950/30'}">
+          <div class="flex items-center justify-between">
+            <span class="font-bold ${isOk ? 'text-emerald-400' : 'text-rose-400'}">${isOk ? '✓ Richtig!' : '✕ Leider falsch'}</span>
+            <span class="text-xs font-mono text-slate-400">Zeit: ${(timeMs / 1000).toFixed(1)}s</span>
+          </div>
+          <p class="mt-2 text-sm text-slate-200">Deine Antwort: <strong>${userAns}</strong> · Richtige Lösung: <strong class="text-emerald-300">${correctAns}</strong></p>
+          <p class="mt-1 text-xs text-slate-300">${explanation}</p>
+          <button id="btn-next-q" class="mt-4 rounded-lg bg-cyan-600 hover:bg-cyan-500 px-5 py-2 text-xs font-bold text-white transition">Nächste Aufgabe →</button>
+        </div>
+      `;
+      document.getElementById('btn-next-q').onclick = () => runStandardQuestion(arena, cat);
+    }
+
+    // Psychomotorik Live-Übung
+    function runPsychomotorArena(arena) {
+      clearAllTimers();
+      let round = 0;
+      const maxRounds = 5;
+      let times = [];
+      let targetStart = 0;
+
+      arena.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex justify-between items-center text-xs font-mono text-slate-400">
+            <span>PSYCHOMOTORIK – 5 ZIELE SO SCHNELL WIE MÖGLICH ANKLICKEN</span>
+            <span id="psy-status">Runde 0 / ${maxRounds}</span>
+          </div>
+          <div id="psy-field" class="relative h-72 w-full rounded-2xl bg-navy-950 border border-slate-700 overflow-hidden"></div>
+          <div id="psy-result" class="text-sm text-slate-300"></div>
+        </div>
+      `;
+
+      const field = document.getElementById('psy-field');
+      function nextTarget() {
+        field.innerHTML = '';
+        if (round >= maxRounds) {
+          const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+          const ok = avg <= 900;
+          recordAnswer('psychomotor', currentDifficulty, ok, avg, 'training', `${avg} ms`, '≤ 900 ms', `Durchschnittliche Reaktionszeit über 5 Ziele: ${avg} ms.`);
+          document.getElementById('psy-result').innerHTML = `
+            <div class="rounded-xl border border-cyan-500/40 bg-cyan-950/30 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-white">Durchgang beendet! Ø Reaktionszeit: <span class="text-cyan-400 font-mono">${avg} ms</span></div>
+                <div class="text-xs text-slate-300">Einzelwerte: ${times.map(t => t + ' ms').join(', ')}</div>
+              </div>
+              <button id="psy-restart" class="rounded-lg bg-cyan-600 hover:bg-cyan-500 px-4 py-2 text-xs font-bold text-white">Nochmal starten</button>
+            </div>
+          `;
+          document.getElementById('psy-restart').onclick = () => runPsychomotorArena(arena);
+          return;
+        }
+        round++;
+        document.getElementById('psy-status').textContent = `Runde ${round} / ${maxRounds}`;
+        const delay = randInt(400, 1100);
+        const t = setTimeout(() => {
+          const btn = document.createElement('button');
+          const x = randInt(5, 85);
+          const y = randInt(8, 78);
+          btn.className = 'absolute h-12 w-12 rounded-full bg-cyan-400 border-4 border-white shadow-lg pulse-ring cursor-pointer transition-transform active:scale-90';
+          btn.style.left = x + '%';
+          btn.style.top = y + '%';
+          targetStart = Date.now();
+          btn.onclick = () => {
+            times.push(Date.now() - targetStart);
+            nextTarget();
+          };
+          field.appendChild(btn);
+        }, delay);
+        activeTimers.push(t);
+      }
+      nextTarget();
+    }
+
+    // Multitasking Live-Übung
+    function runMultitaskArena(arena) {
+      clearAllTimers();
+      let warnCount = 0;
+      let warnHits = 0;
+      let mathOk = false;
+      let warnActive = false;
+      const startTime = Date.now();
+      const a = randInt(14, 39), b = randInt(12, 29);
+      const ans = a + b;
+      const opts = shuffle([ans, ans + 2, ans - 3, ans + 10]);
+
+      arena.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs font-mono text-cyan-400 uppercase">Löse die Aufgabe &amp; quittiere jedes MASTER WARN Signal!</span>
+            <button id="master-warn-btn" class="rounded-xl border border-slate-700 bg-navy-900 px-5 py-2.5 text-xs font-bold text-slate-400 transition">
+              MASTER WARN (INAKTIV)
+            </button>
+          </div>
+          <div class="rounded-xl bg-navy-950 border border-slate-800 p-6 text-center text-2xl font-bold text-white">
+            ${a} + ${b} = ?
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="mt-opts">
+            ${opts.map(o => `<button data-v="${o}" class="mt-opt rounded-xl border border-slate-700 bg-navy-900 hover:border-cyan-400 py-3 font-mono font-bold text-white">${o}</button>`).join('')}
+          </div>
+          <div id="mt-feedback"></div>
+        </div>
+      `;
+
+      const warnBtn = document.getElementById('master-warn-btn');
+      const warnTimer = setInterval(() => {
+        if (!warnActive && warnCount < 2) {
+          warnActive = true;
+          warnCount++;
+          warnBtn.className = 'rounded-xl border border-amber-300 bg-amber-500 px-5 py-2.5 text-xs font-extrabold text-navy-950 animate-pulse cursor-pointer';
+          warnBtn.textContent = '⚠ MASTER WARN! KLICKEN!';
+        }
+      }, 2200);
+      activeTimers.push(warnTimer);
+
+      warnBtn.onclick = () => {
+        if (warnActive) {
+          warnActive = false;
+          warnHits++;
+          warnBtn.className = 'rounded-xl border border-emerald-500/40 bg-emerald-950/50 px-5 py-2.5 text-xs font-bold text-emerald-300';
+          warnBtn.textContent = `QUITTiert (${warnHits})`;
+        }
+      };
+
+      document.querySelectorAll('.mt-opt').forEach(btn => {
+        btn.onclick = () => {
+          clearInterval(warnTimer);
+          const v = Number(btn.dataset.v);
+          mathOk = v === ans;
+          const totalOk = mathOk && (warnCount === 0 || warnHits >= 1);
+          const timeMs = Date.now() - startTime;
+          recordAnswer('multitask', currentDifficulty, totalOk, timeMs, 'training', `${v} / Warn: ${warnHits}`, `${ans} / Warn quittiert`, 'Sowohl Rechnung als auch visuelles Signal müssen parallel verarbeitet werden.');
+          document.getElementById('mt-feedback').innerHTML = `
+            <div class="rounded-xl border p-4 ${totalOk ? 'border-emerald-500/40 bg-emerald-950/30' : 'border-rose-500/40 bg-rose-950/30'}">
+              <div class="font-bold ${totalOk ? 'text-emerald-400' : 'text-rose-400'}">${totalOk ? '✓ Starke Leistung!' : '✕ Ausbaufähig'}</div>
+              <p class="text-xs text-slate-200 mt-1">Rechnung: ${mathOk ? 'Richtig' : 'Falsch'} (${ans}) · Quittierte Warnungen: ${warnHits}/${warnCount}</p>
+              <button id="mt-next" class="mt-3 rounded-lg bg-cyan-600 hover:bg-cyan-500 px-4 py-2 text-xs font-bold text-white">Nächste Übung →</button>
+            </div>
+          `;
+          document.getElementById('mt-next').onclick = () => runMultitaskArena(arena);
+        };
+      });
+    }
+
+    function recordAnswer(category, difficulty, correct, timeMs, mode, userAnswer, expectedAnswer, explanation) {
+      appData.history.push({
+        id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        date: new Date().toISOString(),
+        category, difficulty, correct, timeMs, mode,
+        userAnswer, expectedAnswer, explanation
+      });
+      saveData(appData);
+      updateTopBar();
+    }
+
+    // -------------------------------------------------------------------------
+    // SEITE 3: LERNHILFEN & STRATEGIEN
+    // -------------------------------------------------------------------------
+    function renderGuides(filterCat = null) {
+      const container = document.getElementById('content-area');
+      const selected = filterCat || 'all';
+      container.innerHTML = `
+        <div class="fade-in space-y-6">
+          <div class="flex flex-col sm:flex-row gap-3 justify-between">
+            <input id="guide-search" type="text" placeholder="Nach Strategie, Begriff oder Kategorie suchen..." class="flex-1 rounded-xl bg-navy-900 border border-slate-700 px-4 py-2.5 text-sm text-white focus:border-cyan-400 outline-none" />
+            <select id="guide-filter" class="rounded-xl bg-navy-900 border border-slate-700 px-4 py-2.5 text-sm text-white focus:border-cyan-400 outline-none">
+              <option value="all" ${selected === 'all' ? 'selected' : ''}>Alle Bereiche</option>
+              ${CATEGORIES.map(c => `<option value="${c.id}" ${selected === c.id ? 'selected' : ''}>${c.code}. ${c.short}</option>`).join('')}
+            </select>
+          </div>
+          <div id="guides-list" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+        </div>
+      `;
+
+      const listEl = document.getElementById('guides-list');
+      const searchEl = document.getElementById('guide-search');
+      const filterEl = document.getElementById('guide-filter');
+
+      function draw() {
+        const q = searchEl.value.toLowerCase().trim();
+        const catF = filterEl.value;
+        const filtered = GUIDES.filter(g => {
+          const matchCat = catF === 'all' || g.catId === catF;
+          const matchQ = !q || g.title.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q) || g.tips.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+
+        listEl.innerHTML = filtered.map(g => {
+          const cat = CATEGORIES.find(c => c.id === g.catId);
+          return `
+            <article class="cockpit-card rounded-2xl p-6 flex flex-col justify-between gap-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="rounded-md px-2.5 py-1 text-[11px] font-mono font-bold text-navy-950" style="background:${cat.color}">${cat.code}. ${cat.short}</span>
+                </div>
+                <h3 class="text-lg font-bold text-white">${g.title}</h3>
+                <p class="text-xs text-slate-400">${g.desc}</p>
+                <div class="rounded-xl bg-navy-950/70 border border-slate-800 p-3 space-y-1.5 text-xs">
+                  <div class="font-semibold text-cyan-400">Schritt-für-Schritt-Methode:</div>
+                  <ul class="list-disc pl-4 space-y-1 text-slate-300">
+                    ${g.steps.map(s => `<li>${s}</li>`).join('')}
+                  </ul>
+                </div>
+                <div class="text-xs text-slate-300"><strong class="text-emerald-400">Beispiel:</strong> ${g.example}</div>
+                <div class="text-xs text-slate-300"><strong class="text-rose-400">Typische Fehler:</strong> ${g.mistakes}</div>
+                <div class="text-xs text-slate-300"><strong class="text-amber-400">Speed-Tipp:</strong> ${g.tips}</div>
+              </div>
+              <button onclick="navigateTo('training', '${g.catId}')" class="w-full rounded-xl bg-cyan-600/20 border border-cyan-500/40 hover:bg-cyan-600 py-2.5 text-xs font-bold text-cyan-200 hover:text-white transition">
+                Direkt üben: ${cat.short} →
+              </button>
+            </article>
+          `;
+        }).join('') || `<div class="col-span-2 text-center py-10 text-slate-400 text-sm">Keine passende Lernhilfe gefunden.</div>`;
+      }
+
+      searchEl.oninput = draw;
+      filterEl.onchange = draw;
+      draw();
+    }
+
+    // -------------------------------------------------------------------------
+    // SEITE 4: PRÜFUNGSSIMULATION
+    // -------------------------------------------------------------------------
+    function renderExamSetup() {
+      const container = document.getElementById('content-area');
+      const lastExams = appData.exams.slice(-3).reverse();
+
+      container.innerHTML = `
+        <div class="fade-in max-w-3xl mx-auto space-y-6">
+          <div class="cockpit-card rounded-2xl p-6 sm:p-8 space-y-6">
+            <div>
+              <span class="rounded-full bg-amber-500/20 border border-amber-500/40 px-3 py-1 text-[11px] font-mono font-bold text-amber-300">TRAININGSSIMULATION</span>
+              <h3 class="mt-3 text-2xl font-extrabold text-white">Prüfungsmodus starten</h3>
+              <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+                Dich erwartet eine zufällige Mischung aus den Bereichen A–G unter Zeitdruck. Während der Prüfung gibt es <strong>keine Lernhilfen</strong>, <strong>keine Lösungen</strong> und <strong>kein sofortiges Feedback</strong>.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-2">Anzahl Aufgaben</label>
+                <select id="exam-count" class="w-full rounded-xl bg-navy-950 border border-slate-700 px-4 py-3 text-sm text-white focus:border-cyan-400 outline-none">
+                  <option value="10">10 Aufgaben (ca. 4 Min.)</option>
+                  <option value="20" selected>20 Aufgaben (ca. 8 Min.)</option>
+                  <option value="30">30 Aufgaben (ca. 12 Min.)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-2">Schwierigkeitsgrad</label>
+                <select id="exam-diff" class="w-full rounded-xl bg-navy-950 border border-slate-700 px-4 py-3 text-sm text-white focus:border-cyan-400 outline-none">
+                  ${DIFFICULTIES.map(d => `<option value="${d.id}">${d.label}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <button id="btn-launch-exam" class="w-full rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 py-3.5 text-sm font-extrabold text-white shadow-lg transition">
+              Prüfungssimulation jetzt starten
+            </button>
+          </div>
+
+          ${lastExams.length ? `
+            <div class="cockpit-card rounded-2xl p-6">
+              <h4 class="text-sm font-bold text-white mb-3">Letzte Prüfungsergebnisse</h4>
+              <div class="space-y-2">
+                ${lastExams.map(ex => {
+                  const pct = Math.round((ex.correct / ex.total) * 100);
+                  return `
+                    <div class="flex items-center justify-between rounded-xl bg-navy-950/70 border border-slate-800 px-4 py-3 text-xs">
+                      <span class="text-slate-300 font-mono">${new Date(ex.date).toLocaleDateString('de-DE')} · ${ex.total} Aufgaben</span>
+                      <span class="font-bold font-mono ${pct >= 75 ? 'text-emerald-400' : pct >= 50 ? 'text-amber-400' : 'text-rose-400'}">${pct}% (${ex.correct}/${ex.total})</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      document.getElementById('btn-launch-exam').onclick = () => {
+        const count = Number(document.getElementById('exam-count').value);
+        const diff = document.getElementById('exam-diff').value;
+        startExamSession(count, diff);
+      };
+    }
+
+    function startExamSession(totalCount, difficulty) {
+      clearAllTimers();
+      const examCats = ['math', 'physics', 'tech', 'spatial', 'concentration', 'english'];
+      const tasks = Array.from({ length: totalCount }, () => generateTask(pick(examCats), difficulty));
+      const answers = [];
+      let idx = 0;
+      const examStart = Date.now();
+      let remainingSec = totalCount * 24;
+      let qStart = Date.now();
+
+      const container = document.getElementById('content-area');
+
+      function finishExam() {
+        clearAllTimers();
+        const correctCount = answers.filter(a => a.correct).length;
+        const pct = Math.round((correctCount / totalCount) * 100);
+        const avgMs = answers.length ? Math.round(answers.reduce((s, a) => s + a.timeMs, 0) / answers.length) : 0;
+        const errors = answers.filter(a => !a.correct);
+
+        // In Prüfungs-Historie speichern
+        appData.exams.push({
+          id: 'ex-' + Date.now(),
+          date: new Date().toISOString(),
+          total: totalCount,
+          correct: correctCount,
+          avgTimeMs: avgMs,
+          difficulty
+        });
+        saveData(appData);
+        updateTopBar();
+
+        // Auswertung nach Testbereich
+        const byCat = {};
+        answers.forEach(a => {
+          if (!byCat[a.category]) byCat[a.category] = { ok: 0, total: 0 };
+          byCat[a.category].total++;
+          if (a.correct) byCat[a.category].ok++;
+        });
+
+        container.innerHTML = `
+          <div class="fade-in max-w-4xl mx-auto space-y-6">
+            <div class="cockpit-card rounded-2xl p-6 sm:p-8 text-center">
+              <span class="text-xs font-mono text-cyan-400 uppercase tracking-widest">Auswertung abgeschlossen</span>
+              <h3 class="mt-2 text-3xl font-extrabold text-white">${pct}% Trefferquote</h3>
+              <p class="mt-1 text-sm text-slate-300">${correctCount} von ${totalCount} Aufgaben richtig · Ø ${(avgMs / 1000).toFixed(1)}s pro Aufgabe</p>
+              <div class="mt-6 flex justify-center gap-3">
+                <button onclick="navigateTo('exam')" class="rounded-xl bg-cyan-600 hover:bg-cyan-500 px-5 py-2.5 text-xs font-bold text-white">Neue Prüfung</button>
+                <button onclick="navigateTo('dashboard')" class="rounded-xl border border-slate-600 hover:bg-slate-800 px-5 py-2.5 text-xs font-semibold text-slate-200">Zum Dashboard</button>
+              </div>
+            </div>
+
+            <div class="cockpit-card rounded-2xl p-6">
+              <h4 class="text-base font-bold text-white mb-4">Leistung nach Testbereich</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${Object.entries(byCat).map(([cid, st]) => {
+                  const cat = CATEGORIES.find(c => c.id === cid);
+                  const cp = Math.round((st.ok / st.total) * 100);
+                  return `
+                    <div class="rounded-xl bg-navy-950 border border-slate-800 p-4">
+                      <div class="text-xs text-slate-400">${cat ? cat.short : cid}</div>
+                      <div class="mt-1 text-xl font-mono font-bold ${cp >= 75 ? 'text-emerald-400' : cp >= 50 ? 'text-amber-400' : 'text-rose-400'}">${cp}% (${st.ok}/${st.total})</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="cockpit-card rounded-2xl p-6">
+              <h4 class="text-base font-bold text-white mb-4">Fehleranalyse (${errors.length})</h4>
+              ${errors.length === 0
+                ? `<p class="text-sm text-emerald-400 font-semibold">Perfekt! Keine Fehler in dieser Prüfungssimulation.</p>`
+                : `<div class="space-y-3">
+                    ${errors.map(err => `
+                      <div class="rounded-xl bg-rose-950/20 border border-rose-500/30 p-4 text-xs space-y-1">
+                        <div class="font-semibold text-white whitespace-pre-line">${err.prompt}</div>
+                        <div class="text-rose-300">Deine Antwort: <strong>${err.userAnswer}</strong></div>
+                        <div class="text-emerald-300">Richtige Lösung: <strong>${err.expectedAnswer}</strong></div>
+                        <div class="text-slate-300 pt-1">${err.explanation}</div>
+                      </div>
+                    `).join('')}
+                  </div>`
+              }
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCurrentQ() {
+        if (idx >= tasks.length) { finishExam(); return; }
+        const t = tasks[idx];
+        const cat = CATEGORIES.find(c => c.id === t.category);
+        qStart = Date.now();
+        const pct = Math.round((idx / tasks.length) * 100);
+
+        container.innerHTML = `
+          <div class="fade-in max-w-3xl mx-auto space-y-5">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="text-slate-300">AUFGABE ${idx + 1} / ${tasks.length} · ${cat ? cat.short.toUpperCase() : ''}</span>
+              <span id="exam-countdown" class="rounded-lg bg-navy-800 border border-cyan-500/40 px-3 py-1 text-cyan-300 font-bold"></span>
+            </div>
+            <div class="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full bg-cyan-500 transition-all" style="width:${pct}%"></div>
+            </div>
+
+            <div class="cockpit-card rounded-2xl p-6 sm:p-8 space-y-6">
+              <div class="text-lg font-semibold text-white whitespace-pre-line leading-relaxed">${t.prompt}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${t.options.map(opt => `
+                  <button data-opt="${opt.replace(/"/g, '&quot;')}" class="ex-opt rounded-xl border border-slate-700 bg-navy-900 hover:border-cyan-400 hover:bg-navy-800 p-4 text-left text-sm font-semibold text-slate-100 transition">
+                    ${opt}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button id="btn-abort-exam" class="rounded-lg border border-rose-500/40 px-4 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-950/50">Prüfung abbrechen</button>
+            </div>
+          </div>
+        `;
+
+        const fmtTime = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+        const cdEl = document.getElementById('exam-countdown');
+        if (cdEl) cdEl.textContent = `⏱ ${fmtTime(Math.max(0, remainingSec))}`;
+
+        document.querySelectorAll('.ex-opt').forEach(btn => {
+          btn.onclick = () => {
+            const chosen = btn.dataset.opt;
+            const isOk = chosen === t.answer;
+            const timeMs = Date.now() - qStart;
+            answers.push({
+              category: t.category, prompt: t.prompt, correct: isOk,
+              timeMs, userAnswer: chosen, expectedAnswer: t.answer, explanation: t.explanation
+            });
+            recordAnswer(t.category, difficulty, isOk, timeMs, 'exam', chosen, t.answer, t.explanation);
+            idx++;
+            renderCurrentQ();
+          };
+        });
+
+        document.getElementById('btn-abort-exam').onclick = () => {
+          showConfirm('Prüfung abbrechen', 'Möchtest du die laufende Prüfung wirklich abbrechen? Bisher beantwortete Fragen werden ausgewertet.', finishExam);
+        };
+      }
+
+      const timer = setInterval(() => {
+        remainingSec--;
+        const cdEl = document.getElementById('exam-countdown');
+        if (cdEl) cdEl.textContent = `⏱ ${Math.floor(Math.max(0, remainingSec) / 60)}:${String(Math.max(0, remainingSec) % 60).padStart(2, '0')}`;
+        if (remainingSec <= 0) {
+          showToast('Zeit abgelaufen! Prüfung wird ausgewertet.', 'info');
+          finishExam();
+        }
+      }, 1000);
+      activeTimers.push(timer);
+
+      renderCurrentQ();
+    }
+
+    // =========================================================================
+    // 6. INITIALISIERUNG
+    // =========================================================================
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => navigateTo(btn.dataset.page));
+    });
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('main-nav').classList.toggle('hidden');
+    });
+
+    window.addEventListener('resize', () => {
+      if (currentPage === 'dashboard') drawPerfChart(appData.history);
+    });
+
+    // App starten
+    navigateTo('dashboard');
+  </script>
+</body>
+</html>
